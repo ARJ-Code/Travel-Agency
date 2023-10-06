@@ -13,5 +13,5 @@ public class Tourist : User
 
     [Required] public string Nacionality { get; set; } = null!;
 
-    [Required] public override Roles Role { get; set; } = Roles.User;
+    [Required] public override Roles Role { get; set; } = Roles.Tourist;
 }
