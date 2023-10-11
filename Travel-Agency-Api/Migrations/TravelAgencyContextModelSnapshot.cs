@@ -18,7 +18,7 @@ namespace Travel_Agency_Api.Migrations
                 .HasAnnotation("ProductVersion", "7.0.9")
                 .HasAnnotation("Relational:MaxIdentifierLength", 64);
 
-            modelBuilder.Entity("Travel_Agency_Api.Models.User", b =>
+            modelBuilder.Entity("Travel_Agency_Api.Models.User.User", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
