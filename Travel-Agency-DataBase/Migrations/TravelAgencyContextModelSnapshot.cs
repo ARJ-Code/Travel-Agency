@@ -73,7 +73,7 @@ namespace Travel_Agency_DataBase.Migrations
                     b.ToTable("Agencies");
                 });
 
-            modelBuilder.Entity("Travel_Agency_Domain.Offers.ExcursionOffer", b =>
+            modelBuilder.Entity("Travel_Agency_Domain.Offers.Offer", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -83,63 +83,23 @@ namespace Travel_Agency_DataBase.Migrations
                         .IsRequired()
                         .HasColumnType("longtext");
 
-                    b.Property<int>("ExcursionId")
-                        .HasColumnType("int");
-
-                    b.Property<double>("Price")
-                        .HasColumnType("double");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("ExcursionId");
-
-                    b.ToTable("ExcursionOffer");
-                });
-
-            modelBuilder.Entity("Travel_Agency_Domain.Offers.FlightOffer", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
-
-                    b.Property<string>("Description")
+                    b.Property<string>("Discriminator")
                         .IsRequired()
                         .HasColumnType("longtext");
 
-                    b.Property<int>("FlightId")
-                        .HasColumnType("int");
-
                     b.Property<double>("Price")
                         .HasColumnType("double");
 
                     b.HasKey("Id");
 
-                    b.HasIndex("FlightId");
+                    b.HasIndex("Id")
+                        .IsUnique();
 
-                    b.ToTable("FlightOffer");
-                });
+                    b.ToTable("Offer");
 
-            modelBuilder.Entity("Travel_Agency_Domain.Offers.HotelOffer", b =>
-                {
-                    b.Property<int>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("int");
+                    b.HasDiscriminator<string>("Discriminator").HasValue("Offer");
 
-                    b.Property<string>("Description")
-                        .IsRequired()
-                        .HasColumnType("longtext");
-
-                    b.Property<int>("HotelId")
-                        .HasColumnType("int");
-
-                    b.Property<double>("Price")
-                        .HasColumnType("double");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("HotelId");
-
-                    b.ToTable("HotelOffer");
+                    b.UseTphMappingStrategy();
                 });
 
             modelBuilder.Entity("Travel_Agency_Domain.Services.Excursion", b =>
@@ -313,6 +273,42 @@ namespace Travel_Agency_DataBase.Migrations
                     b.UseTphMappingStrategy();
                 });
 
+            modelBuilder.Entity("Travel_Agency_Domain.Offers.ExcursionOffer", b =>
+                {
+                    b.HasBaseType("Travel_Agency_Domain.Offers.Offer");
+
+                    b.Property<int>("ExcursionId")
+                        .HasColumnType("int");
+
+                    b.HasIndex("ExcursionId");
+
+                    b.HasDiscriminator().HasValue("ExcursionOffer");
+                });
+
+            modelBuilder.Entity("Travel_Agency_Domain.Offers.FlightOffer", b =>
+                {
+                    b.HasBaseType("Travel_Agency_Domain.Offers.Offer");
+
+                    b.Property<int>("FlightId")
+                        .HasColumnType("int");
+
+                    b.HasIndex("FlightId");
+
+                    b.HasDiscriminator().HasValue("FlightOffer");
+                });
+
+            modelBuilder.Entity("Travel_Agency_Domain.Offers.HotelOffer", b =>
+                {
+                    b.HasBaseType("Travel_Agency_Domain.Offers.Offer");
+
+                    b.Property<int>("HotelId")
+                        .HasColumnType("int");
+
+                    b.HasIndex("HotelId");
+
+                    b.HasDiscriminator().HasValue("HotelOffer");
+                });
+
             modelBuilder.Entity("Travel_Agency_Domain.Services.OverNightExcursion", b =>
                 {
                     b.HasBaseType("Travel_Agency_Domain.Services.Excursion");
@@ -378,39 +374,6 @@ namespace Travel_Agency_DataBase.Migrations
                         .IsRequired();
                 });
 
-            modelBuilder.Entity("Travel_Agency_Domain.Offers.ExcursionOffer", b =>
-                {
-                    b.HasOne("Travel_Agency_Domain.Services.Excursion", "Excursion")
-                        .WithMany("Offers")
-                        .HasForeignKey("ExcursionId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("Excursion");
-                });
-
-            modelBuilder.Entity("Travel_Agency_Domain.Offers.FlightOffer", b =>
-                {
-                    b.HasOne("Travel_Agency_Domain.Services.Flight", "Flight")
-                        .WithMany("Offers")
-                        .HasForeignKey("FlightId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("Flight");
-                });
-
-            modelBuilder.Entity("Travel_Agency_Domain.Offers.HotelOffer", b =>
-                {
-                    b.HasOne("Travel_Agency_Domain.Services.Hotel", "Hotel")
-                        .WithMany("Offers")
-                        .HasForeignKey("HotelId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("Hotel");
-                });
-
             modelBuilder.Entity("Travel_Agency_Domain.Services.Flight", b =>
                 {
                     b.HasOne("Travel_Agency_Domain.Services.TouristPlace", "Place1")
@@ -470,6 +433,39 @@ namespace Travel_Agency_DataBase.Migrations
 
                     b.Navigation("Address")
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("Travel_Agency_Domain.Offers.ExcursionOffer", b =>
+                {
+                    b.HasOne("Travel_Agency_Domain.Services.Excursion", "Excursion")
+                        .WithMany("Offers")
+                        .HasForeignKey("ExcursionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Excursion");
+                });
+
+            modelBuilder.Entity("Travel_Agency_Domain.Offers.FlightOffer", b =>
+                {
+                    b.HasOne("Travel_Agency_Domain.Services.Flight", "Flight")
+                        .WithMany("Offers")
+                        .HasForeignKey("FlightId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Flight");
+                });
+
+            modelBuilder.Entity("Travel_Agency_Domain.Offers.HotelOffer", b =>
+                {
+                    b.HasOne("Travel_Agency_Domain.Services.Hotel", "Hotel")
+                        .WithMany("Offers")
+                        .HasForeignKey("HotelId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Hotel");
                 });
 
             modelBuilder.Entity("Travel_Agency_Domain.Services.OverNightExcursion", b =>
