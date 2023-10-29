@@ -48,6 +48,21 @@ namespace Travel_Agency_DataBase.Migrations
                     b.ToTable("ExcursionTouristPlace");
                 });
 
+            modelBuilder.Entity("OfferPackage", b =>
+                {
+                    b.Property<int>("OffersId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("PackagesId")
+                        .HasColumnType("int");
+
+                    b.HasKey("OffersId", "PackagesId");
+
+                    b.HasIndex("PackagesId");
+
+                    b.ToTable("OfferPackage");
+                });
+
             modelBuilder.Entity("Travel_Agency_Domain.Agency", b =>
                 {
                     b.Property<int>("Id")
@@ -97,6 +112,82 @@ namespace Travel_Agency_DataBase.Migrations
                     b.ToTable("Offer");
 
                     b.HasDiscriminator<string>("Discriminator").HasValue("Offer");
+
+                    b.UseTphMappingStrategy();
+                });
+
+            modelBuilder.Entity("Travel_Agency_Domain.Packages.Package", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasColumnType("longtext");
+
+                    b.Property<long>("Duration")
+                        .HasColumnType("bigint");
+
+                    b.Property<double>("Price")
+                        .HasColumnType("double");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Id")
+                        .IsUnique();
+
+                    b.ToTable("Packages");
+                });
+
+            modelBuilder.Entity("Travel_Agency_Domain.Payments.Payment", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    b.Property<string>("Discriminator")
+                        .IsRequired()
+                        .HasColumnType("longtext");
+
+                    b.Property<double>("Price")
+                        .HasColumnType("double");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Id")
+                        .IsUnique();
+
+                    b.ToTable("Payments");
+
+                    b.HasDiscriminator<string>("Discriminator").HasValue("Payment");
+
+                    b.UseTphMappingStrategy();
+                });
+
+            modelBuilder.Entity("Travel_Agency_Domain.Payments.Reserve", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    b.Property<string>("Discriminator")
+                        .IsRequired()
+                        .HasColumnType("longtext");
+
+                    b.Property<int>("PackageId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Id")
+                        .IsUnique();
+
+                    b.HasIndex("PackageId");
+
+                    b.ToTable("Reserves");
+
+                    b.HasDiscriminator<string>("Discriminator").HasValue("Reserve");
 
                     b.UseTphMappingStrategy();
                 });
@@ -231,7 +322,7 @@ namespace Travel_Agency_DataBase.Migrations
                     b.ToTable("TouristPlaces");
                 });
 
-            modelBuilder.Entity("Travel_Agency_Domain.User.User", b =>
+            modelBuilder.Entity("Travel_Agency_Domain.Users.User", b =>
                 {
                     b.Property<int>("Id")
                         .ValueGeneratedOnAdd()
@@ -308,6 +399,66 @@ namespace Travel_Agency_DataBase.Migrations
                     b.HasDiscriminator().HasValue("HotelOffer");
                 });
 
+            modelBuilder.Entity("Travel_Agency_Domain.Payments.PaymentOnline", b =>
+                {
+                    b.HasBaseType("Travel_Agency_Domain.Payments.Payment");
+
+                    b.Property<long>("CreditCard")
+                        .HasColumnType("bigint");
+
+                    b.HasDiscriminator().HasValue("PaymentOnline");
+                });
+
+            modelBuilder.Entity("Travel_Agency_Domain.Payments.PaymentTicket", b =>
+                {
+                    b.HasBaseType("Travel_Agency_Domain.Payments.Payment");
+
+                    b.HasDiscriminator().HasValue("PaymentTicket");
+                });
+
+            modelBuilder.Entity("Travel_Agency_Domain.Payments.ReserveTicket", b =>
+                {
+                    b.HasBaseType("Travel_Agency_Domain.Payments.Reserve");
+
+                    b.Property<int>("PaymentId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("int");
+
+                    b.HasIndex("PaymentId");
+
+                    b.HasIndex("UserId");
+
+                    b.HasDiscriminator().HasValue("ReserveTicket");
+                });
+
+            modelBuilder.Entity("Travel_Agency_Domain.Payments.ReserveTourist", b =>
+                {
+                    b.HasBaseType("Travel_Agency_Domain.Payments.Reserve");
+
+                    b.Property<int>("PaymentId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("int");
+
+                    b.HasIndex("PaymentId");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("Reserves", t =>
+                        {
+                            t.Property("PaymentId")
+                                .HasColumnName("ReserveTourist_PaymentId");
+
+                            t.Property("UserId")
+                                .HasColumnName("ReserveTourist_UserId");
+                        });
+
+                    b.HasDiscriminator().HasValue("ReserveTourist");
+                });
+
             modelBuilder.Entity("Travel_Agency_Domain.Services.OverNightExcursion", b =>
                 {
                     b.HasBaseType("Travel_Agency_Domain.Services.Excursion");
@@ -320,9 +471,9 @@ namespace Travel_Agency_DataBase.Migrations
                     b.HasDiscriminator().HasValue("OverNightExcursion");
                 });
 
-            modelBuilder.Entity("Travel_Agency_Domain.User.Tourist", b =>
+            modelBuilder.Entity("Travel_Agency_Domain.Users.Tourist", b =>
                 {
-                    b.HasBaseType("Travel_Agency_Domain.User.User");
+                    b.HasBaseType("Travel_Agency_Domain.Users.User");
 
                     b.Property<string>("Nationality")
                         .IsRequired()
@@ -331,9 +482,9 @@ namespace Travel_Agency_DataBase.Migrations
                     b.HasDiscriminator().HasValue("Tourist");
                 });
 
-            modelBuilder.Entity("Travel_Agency_Domain.User.UserAgency", b =>
+            modelBuilder.Entity("Travel_Agency_Domain.Users.UserAgency", b =>
                 {
-                    b.HasBaseType("Travel_Agency_Domain.User.User");
+                    b.HasBaseType("Travel_Agency_Domain.Users.User");
 
                     b.Property<int>("AgencyId")
                         .HasColumnType("int");
@@ -371,6 +522,94 @@ namespace Travel_Agency_DataBase.Migrations
                         .HasForeignKey("PlacesId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("OfferPackage", b =>
+                {
+                    b.HasOne("Travel_Agency_Domain.Offers.Offer", null)
+                        .WithMany()
+                        .HasForeignKey("OffersId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Travel_Agency_Domain.Packages.Package", null)
+                        .WithMany()
+                        .HasForeignKey("PackagesId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Travel_Agency_Domain.Payments.Payment", b =>
+                {
+                    b.OwnsOne("Travel_Agency_Domain.Others.UserIdentity", "UserIdentity", b1 =>
+                        {
+                            b1.Property<int>("PaymentId")
+                                .HasColumnType("int");
+
+                            b1.Property<string>("Address")
+                                .IsRequired()
+                                .HasColumnType("longtext");
+
+                            b1.Property<string>("IdentityDocument")
+                                .IsRequired()
+                                .HasColumnType("longtext");
+
+                            b1.Property<string>("Name")
+                                .IsRequired()
+                                .HasColumnType("longtext");
+
+                            b1.HasKey("PaymentId");
+
+                            b1.ToTable("Payments");
+
+                            b1.WithOwner()
+                                .HasForeignKey("PaymentId");
+                        });
+
+                    b.Navigation("UserIdentity")
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Travel_Agency_Domain.Payments.Reserve", b =>
+                {
+                    b.HasOne("Travel_Agency_Domain.Packages.Package", "Package")
+                        .WithMany("Reserves")
+                        .HasForeignKey("PackageId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.OwnsMany("Travel_Agency_Domain.Others.UserIdentity", "UserIdentities", b1 =>
+                        {
+                            b1.Property<int>("ReserveId")
+                                .HasColumnType("int");
+
+                            b1.Property<int>("Id")
+                                .ValueGeneratedOnAdd()
+                                .HasColumnType("int");
+
+                            b1.Property<string>("Address")
+                                .IsRequired()
+                                .HasColumnType("longtext");
+
+                            b1.Property<string>("IdentityDocument")
+                                .IsRequired()
+                                .HasColumnType("longtext");
+
+                            b1.Property<string>("Name")
+                                .IsRequired()
+                                .HasColumnType("longtext");
+
+                            b1.HasKey("ReserveId", "Id");
+
+                            b1.ToTable("Reserves_UserIdentities");
+
+                            b1.WithOwner()
+                                .HasForeignKey("ReserveId");
+                        });
+
+                    b.Navigation("Package");
+
+                    b.Navigation("UserIdentities");
                 });
 
             modelBuilder.Entity("Travel_Agency_Domain.Services.Flight", b =>
@@ -467,6 +706,44 @@ namespace Travel_Agency_DataBase.Migrations
                     b.Navigation("Hotel");
                 });
 
+            modelBuilder.Entity("Travel_Agency_Domain.Payments.ReserveTicket", b =>
+                {
+                    b.HasOne("Travel_Agency_Domain.Payments.PaymentTicket", "Payment")
+                        .WithMany("ReserveTickets")
+                        .HasForeignKey("PaymentId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Travel_Agency_Domain.Users.UserAgency", "User")
+                        .WithMany("Reserves")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Payment");
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("Travel_Agency_Domain.Payments.ReserveTourist", b =>
+                {
+                    b.HasOne("Travel_Agency_Domain.Payments.PaymentOnline", "Payment")
+                        .WithMany("ReserveTourists")
+                        .HasForeignKey("PaymentId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Travel_Agency_Domain.Users.Tourist", "User")
+                        .WithMany("Reserves")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Payment");
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("Travel_Agency_Domain.Services.OverNightExcursion", b =>
                 {
                     b.HasOne("Travel_Agency_Domain.Services.Hotel", "Hotel")
@@ -478,7 +755,7 @@ namespace Travel_Agency_DataBase.Migrations
                     b.Navigation("Hotel");
                 });
 
-            modelBuilder.Entity("Travel_Agency_Domain.User.UserAgency", b =>
+            modelBuilder.Entity("Travel_Agency_Domain.Users.UserAgency", b =>
                 {
                     b.HasOne("Travel_Agency_Domain.Agency", "Agency")
                         .WithMany("Users")
@@ -492,6 +769,11 @@ namespace Travel_Agency_DataBase.Migrations
             modelBuilder.Entity("Travel_Agency_Domain.Agency", b =>
                 {
                     b.Navigation("Users");
+                });
+
+            modelBuilder.Entity("Travel_Agency_Domain.Packages.Package", b =>
+                {
+                    b.Navigation("Reserves");
                 });
 
             modelBuilder.Entity("Travel_Agency_Domain.Services.Excursion", b =>
@@ -518,6 +800,26 @@ namespace Travel_Agency_DataBase.Migrations
                     b.Navigation("Flights2");
 
                     b.Navigation("Hotels");
+                });
+
+            modelBuilder.Entity("Travel_Agency_Domain.Payments.PaymentOnline", b =>
+                {
+                    b.Navigation("ReserveTourists");
+                });
+
+            modelBuilder.Entity("Travel_Agency_Domain.Payments.PaymentTicket", b =>
+                {
+                    b.Navigation("ReserveTickets");
+                });
+
+            modelBuilder.Entity("Travel_Agency_Domain.Users.Tourist", b =>
+                {
+                    b.Navigation("Reserves");
+                });
+
+            modelBuilder.Entity("Travel_Agency_Domain.Users.UserAgency", b =>
+                {
+                    b.Navigation("Reserves");
                 });
 #pragma warning restore 612, 618
         }
