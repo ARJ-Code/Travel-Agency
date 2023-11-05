@@ -93,6 +93,9 @@ namespace Travel_Agency_DataBase.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("int");
 
+                    b.Property<int>("AgencyId")
+                        .HasColumnType("int");
+
                     b.Property<int>("Availability")
                         .HasColumnType("int");
 
