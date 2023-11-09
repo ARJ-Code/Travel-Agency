@@ -142,11 +142,11 @@ namespace Travel_Agency_DataBase.Migrations
                         .IsRequired()
                         .HasColumnType("longtext");
 
+                    b.Property<double>("Discount")
+                        .HasColumnType("double");
+
                     b.Property<long>("Duration")
                         .HasColumnType("bigint");
-
-                    b.Property<double>("Price")
-                        .HasColumnType("double");
 
                     b.HasKey("Id");
 
@@ -398,7 +398,17 @@ namespace Travel_Agency_DataBase.Migrations
                     b.Property<int>("ExcursionId")
                         .HasColumnType("int");
 
+                    b.Property<string>("Facilities")
+                        .IsRequired()
+                        .HasColumnType("longtext");
+
                     b.HasIndex("ExcursionId");
+
+                    b.ToTable("Offers", t =>
+                        {
+                            t.Property("Facilities")
+                                .HasColumnName("ExcursionOffer_Facilities");
+                        });
 
                     b.HasDiscriminator().HasValue("ExcursionOffer");
                 });
@@ -407,10 +417,20 @@ namespace Travel_Agency_DataBase.Migrations
                 {
                     b.HasBaseType("Travel_Agency_Domain.Offers.Offer");
 
+                    b.Property<string>("Facilities")
+                        .IsRequired()
+                        .HasColumnType("longtext");
+
                     b.Property<int>("FlightId")
                         .HasColumnType("int");
 
                     b.HasIndex("FlightId");
+
+                    b.ToTable("Offers", t =>
+                        {
+                            t.Property("Facilities")
+                                .HasColumnName("FlightOffer_Facilities");
+                        });
 
                     b.HasDiscriminator().HasValue("FlightOffer");
                 });
@@ -418,6 +438,10 @@ namespace Travel_Agency_DataBase.Migrations
             modelBuilder.Entity("Travel_Agency_Domain.Offers.HotelOffer", b =>
                 {
                     b.HasBaseType("Travel_Agency_Domain.Offers.Offer");
+
+                    b.Property<string>("Facilities")
+                        .IsRequired()
+                        .HasColumnType("longtext");
 
                     b.Property<int>("HotelId")
                         .HasColumnType("int");
