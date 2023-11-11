@@ -145,9 +145,6 @@ namespace Travel_Agency_DataBase.Migrations
                     b.Property<double>("Discount")
                         .HasColumnType("double");
 
-                    b.Property<long>("Duration")
-                        .HasColumnType("bigint");
-
                     b.HasKey("Id");
 
                     b.HasIndex("Id")
