@@ -48,6 +48,27 @@ namespace Travel_Agency_DataBase.Migrations
                     b.ToTable("ExcursionTouristPlace");
                 });
 
+            modelBuilder.Entity("Image", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    b.Property<string>("Url")
+                        .IsRequired()
+                        .HasColumnType("varchar(255)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Id")
+                        .IsUnique();
+
+                    b.HasIndex("Url")
+                        .IsUnique();
+
+                    b.ToTable("Images");
+                });
+
             modelBuilder.Entity("OfferPackage", b =>
                 {
                     b.Property<int>("OffersId")
@@ -110,6 +131,9 @@ namespace Travel_Agency_DataBase.Migrations
                     b.Property<long>("EndDate")
                         .HasColumnType("bigint");
 
+                    b.Property<int>("ImageId")
+                        .HasColumnType("int");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasColumnType("longtext");
@@ -124,6 +148,8 @@ namespace Travel_Agency_DataBase.Migrations
 
                     b.HasIndex("Id")
                         .IsUnique();
+
+                    b.HasIndex("ImageId");
 
                     b.ToTable("Offers");
 
@@ -191,6 +217,9 @@ namespace Travel_Agency_DataBase.Migrations
                     b.Property<int>("PackageId")
                         .HasColumnType("int");
 
+                    b.Property<int>("UserId")
+                        .HasColumnType("int");
+
                     b.HasKey("Id");
 
                     b.HasIndex("Id")
@@ -215,6 +244,9 @@ namespace Travel_Agency_DataBase.Migrations
                         .IsRequired()
                         .HasColumnType("longtext");
 
+                    b.Property<int>("ImageId")
+                        .HasColumnType("int");
+
                     b.Property<bool>("IsOverNight")
                         .HasColumnType("tinyint(1)");
 
@@ -226,6 +258,8 @@ namespace Travel_Agency_DataBase.Migrations
 
                     b.HasIndex("Id")
                         .IsUnique();
+
+                    b.HasIndex("ImageId");
 
                     b.HasIndex("Name")
                         .IsUnique();
@@ -247,26 +281,26 @@ namespace Travel_Agency_DataBase.Migrations
                         .IsRequired()
                         .HasColumnType("longtext");
 
+                    b.Property<int>("DestinationId")
+                        .HasColumnType("int");
+
                     b.Property<long>("Duration")
                         .HasColumnType("bigint");
 
                     b.Property<int>("FlightCategory")
                         .HasColumnType("int");
 
-                    b.Property<int>("Place1Id")
-                        .HasColumnType("int");
-
-                    b.Property<int>("Place2Id")
+                    b.Property<int>("OriginId")
                         .HasColumnType("int");
 
                     b.HasKey("Id");
 
+                    b.HasIndex("DestinationId");
+
                     b.HasIndex("Id")
                         .IsUnique();
 
-                    b.HasIndex("Place1Id");
-
-                    b.HasIndex("Place2Id");
+                    b.HasIndex("OriginId");
 
                     b.ToTable("Flights");
                 });
@@ -280,6 +314,9 @@ namespace Travel_Agency_DataBase.Migrations
                     b.Property<int>("Category")
                         .HasColumnType("int");
 
+                    b.Property<int>("ImageId")
+                        .HasColumnType("int");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasColumnType("varchar(255)");
@@ -291,6 +328,8 @@ namespace Travel_Agency_DataBase.Migrations
 
                     b.HasIndex("Id")
                         .IsUnique();
+
+                    b.HasIndex("ImageId");
 
                     b.HasIndex("Name")
                         .IsUnique();
@@ -310,6 +349,9 @@ namespace Travel_Agency_DataBase.Migrations
                         .IsRequired()
                         .HasColumnType("longtext");
 
+                    b.Property<int>("ImageId")
+                        .HasColumnType("int");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasColumnType("varchar(255)");
@@ -318,6 +360,8 @@ namespace Travel_Agency_DataBase.Migrations
 
                     b.HasIndex("Id")
                         .IsUnique();
+
+                    b.HasIndex("ImageId");
 
                     b.HasIndex("Name")
                         .IsUnique();
@@ -335,6 +379,9 @@ namespace Travel_Agency_DataBase.Migrations
                         .IsRequired()
                         .HasColumnType("longtext");
 
+                    b.Property<int>("ImageId")
+                        .HasColumnType("int");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasColumnType("varchar(255)");
@@ -343,6 +390,8 @@ namespace Travel_Agency_DataBase.Migrations
 
                     b.HasIndex("Id")
                         .IsUnique();
+
+                    b.HasIndex("ImageId");
 
                     b.HasIndex("Name")
                         .IsUnique();
@@ -475,9 +524,6 @@ namespace Travel_Agency_DataBase.Migrations
                     b.Property<int>("PaymentId")
                         .HasColumnType("int");
 
-                    b.Property<int>("UserId")
-                        .HasColumnType("int");
-
                     b.HasIndex("PaymentId");
 
                     b.HasIndex("UserId");
@@ -492,9 +538,6 @@ namespace Travel_Agency_DataBase.Migrations
                     b.Property<int>("PaymentId")
                         .HasColumnType("int");
 
-                    b.Property<int>("UserId")
-                        .HasColumnType("int");
-
                     b.HasIndex("PaymentId");
 
                     b.HasIndex("UserId");
@@ -503,9 +546,6 @@ namespace Travel_Agency_DataBase.Migrations
                         {
                             t.Property("PaymentId")
                                 .HasColumnName("ReserveTourist_PaymentId");
-
-                            t.Property("UserId")
-                                .HasColumnName("ReserveTourist_UserId");
                         });
 
                     b.HasDiscriminator().HasValue("ReserveTourist");
@@ -591,16 +631,23 @@ namespace Travel_Agency_DataBase.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("Travel_Agency_Domain.Offers.Offer", b =>
+                {
+                    b.HasOne("Image", "Image")
+                        .WithMany()
+                        .HasForeignKey("ImageId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Image");
+                });
+
             modelBuilder.Entity("Travel_Agency_Domain.Payments.Payment", b =>
                 {
                     b.OwnsOne("Travel_Agency_Domain.Others.UserIdentity", "UserIdentity", b1 =>
                         {
                             b1.Property<int>("PaymentId")
                                 .HasColumnType("int");
-
-                            b1.Property<string>("Address")
-                                .IsRequired()
-                                .HasColumnType("longtext");
 
                             b1.Property<string>("IdentityDocument")
                                 .IsRequired()
@@ -639,10 +686,6 @@ namespace Travel_Agency_DataBase.Migrations
                                 .ValueGeneratedOnAdd()
                                 .HasColumnType("int");
 
-                            b1.Property<string>("Address")
-                                .IsRequired()
-                                .HasColumnType("longtext");
-
                             b1.Property<string>("IdentityDocument")
                                 .IsRequired()
                                 .HasColumnType("longtext");
@@ -664,38 +707,74 @@ namespace Travel_Agency_DataBase.Migrations
                     b.Navigation("UserIdentities");
                 });
 
+            modelBuilder.Entity("Travel_Agency_Domain.Services.Excursion", b =>
+                {
+                    b.HasOne("Image", "Image")
+                        .WithMany()
+                        .HasForeignKey("ImageId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Image");
+                });
+
             modelBuilder.Entity("Travel_Agency_Domain.Services.Flight", b =>
                 {
-                    b.HasOne("Travel_Agency_Domain.Services.TouristPlace", "Place1")
-                        .WithMany("Flights1")
-                        .HasForeignKey("Place1Id")
+                    b.HasOne("Travel_Agency_Domain.Services.TouristPlace", "Destination")
+                        .WithMany("DestinationFlights")
+                        .HasForeignKey("DestinationId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.HasOne("Travel_Agency_Domain.Services.TouristPlace", "Place2")
-                        .WithMany("Flights2")
-                        .HasForeignKey("Place2Id")
+                    b.HasOne("Travel_Agency_Domain.Services.TouristPlace", "Origin")
+                        .WithMany("OriginFlights")
+                        .HasForeignKey("OriginId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.Navigation("Place1");
+                    b.Navigation("Destination");
 
-                    b.Navigation("Place2");
+                    b.Navigation("Origin");
                 });
 
             modelBuilder.Entity("Travel_Agency_Domain.Services.Hotel", b =>
                 {
+                    b.HasOne("Image", "Image")
+                        .WithMany()
+                        .HasForeignKey("ImageId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
                     b.HasOne("Travel_Agency_Domain.Services.TouristPlace", "TouristPlace")
                         .WithMany("Hotels")
                         .HasForeignKey("TouristPlaceId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.Navigation("Image");
+
                     b.Navigation("TouristPlace");
+                });
+
+            modelBuilder.Entity("Travel_Agency_Domain.Services.TouristActivity", b =>
+                {
+                    b.HasOne("Image", "Image")
+                        .WithMany()
+                        .HasForeignKey("ImageId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Image");
                 });
 
             modelBuilder.Entity("Travel_Agency_Domain.Services.TouristPlace", b =>
                 {
+                    b.HasOne("Image", "Image")
+                        .WithMany()
+                        .HasForeignKey("ImageId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
                     b.OwnsOne("Travel_Agency_Domain.Others.Address", "Address", b1 =>
                         {
                             b1.Property<int>("TouristPlaceId")
@@ -723,6 +802,8 @@ namespace Travel_Agency_DataBase.Migrations
 
                     b.Navigation("Address")
                         .IsRequired();
+
+                    b.Navigation("Image");
                 });
 
             modelBuilder.Entity("Travel_Agency_Domain.Offers.ExcursionOffer", b =>
@@ -847,11 +928,11 @@ namespace Travel_Agency_DataBase.Migrations
 
             modelBuilder.Entity("Travel_Agency_Domain.Services.TouristPlace", b =>
                 {
-                    b.Navigation("Flights1");
-
-                    b.Navigation("Flights2");
+                    b.Navigation("DestinationFlights");
 
                     b.Navigation("Hotels");
+
+                    b.Navigation("OriginFlights");
                 });
 
             modelBuilder.Entity("Travel_Agency_Domain.Payments.PaymentOnline", b =>
