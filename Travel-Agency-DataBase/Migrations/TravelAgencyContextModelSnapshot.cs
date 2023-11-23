@@ -238,6 +238,37 @@ namespace Travel_Agency_DataBase.Migrations
                     b.UseTphMappingStrategy();
                 });
 
+            modelBuilder.Entity("Travel_Agency_Domain.Reactions.Reaction", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    b.Property<string>("Comment")
+                        .HasColumnType("longtext");
+
+                    b.Property<bool>("Liked")
+                        .HasColumnType("tinyint(1)");
+
+                    b.Property<int>("OfferId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("TouristId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Id")
+                        .IsUnique();
+
+                    b.HasIndex("TouristId");
+
+                    b.HasIndex("OfferId", "TouristId")
+                        .IsUnique();
+
+                    b.ToTable("Reactions");
+                });
+
             modelBuilder.Entity("Travel_Agency_Domain.Services.Excursion", b =>
                 {
                     b.Property<int>("Id")
@@ -711,6 +742,25 @@ namespace Travel_Agency_DataBase.Migrations
                     b.Navigation("UserIdentities");
                 });
 
+            modelBuilder.Entity("Travel_Agency_Domain.Reactions.Reaction", b =>
+                {
+                    b.HasOne("Travel_Agency_Domain.Offers.Offer", "Offer")
+                        .WithMany("Reactions")
+                        .HasForeignKey("OfferId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Travel_Agency_Domain.Users.Tourist", "Tourist")
+                        .WithMany("Reactions")
+                        .HasForeignKey("TouristId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Offer");
+
+                    b.Navigation("Tourist");
+                });
+
             modelBuilder.Entity("Travel_Agency_Domain.Services.Excursion", b =>
                 {
                     b.HasOne("Travel_Agency_Domain.Images.Image", "Image")
@@ -908,6 +958,11 @@ namespace Travel_Agency_DataBase.Migrations
                     b.Navigation("Users");
                 });
 
+            modelBuilder.Entity("Travel_Agency_Domain.Offers.Offer", b =>
+                {
+                    b.Navigation("Reactions");
+                });
+
             modelBuilder.Entity("Travel_Agency_Domain.Packages.Package", b =>
                 {
                     b.Navigation("Reserves");
@@ -951,6 +1006,8 @@ namespace Travel_Agency_DataBase.Migrations
 
             modelBuilder.Entity("Travel_Agency_Domain.Users.Tourist", b =>
                 {
+                    b.Navigation("Reactions");
+
                     b.Navigation("Reserves");
                 });
 
