@@ -322,9 +322,6 @@ namespace Travel_Agency_DataBase.Migrations
                     b.Property<long>("Duration")
                         .HasColumnType("bigint");
 
-                    b.Property<int>("FlightCategory")
-                        .HasColumnType("int");
-
                     b.Property<int>("OriginId")
                         .HasColumnType("int");
 
