@@ -148,6 +148,9 @@ namespace Travel_Agency_DataBase.Migrations
                     b.Property<long>("StartDate")
                         .HasColumnType("bigint");
 
+                    b.Property<int>("Type")
+                        .HasColumnType("int");
+
                     b.HasKey("Id");
 
                     b.HasIndex("Id")
