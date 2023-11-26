@@ -175,6 +175,9 @@ namespace Travel_Agency_DataBase.Migrations
                     b.Property<double>("Discount")
                         .HasColumnType("double");
 
+                    b.Property<int>("ReactionState")
+                        .HasColumnType("int");
+
                     b.HasKey("Id");
 
                     b.HasIndex("Id")
