@@ -244,13 +244,10 @@ namespace Travel_Agency_DataBase.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("int");
 
-                    b.Property<string>("Comment")
-                        .HasColumnType("longtext");
-
-                    b.Property<bool>("Liked")
-                        .HasColumnType("tinyint(1)");
-
                     b.Property<int>("OfferId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("ReactionState")
                         .HasColumnType("int");
 
                     b.Property<int>("TouristId")
