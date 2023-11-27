@@ -209,6 +209,10 @@ namespace Travel_Agency_DataBase.Migrations
                     b.Property<double>("Discount")
                         .HasColumnType("double");
 
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("longtext");
+
                     b.HasKey("Id");
 
                     b.HasIndex("Id")
