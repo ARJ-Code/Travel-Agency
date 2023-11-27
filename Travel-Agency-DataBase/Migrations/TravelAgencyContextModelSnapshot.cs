@@ -19,6 +19,21 @@ namespace Travel_Agency_DataBase.Migrations
                 .HasAnnotation("ProductVersion", "7.0.9")
                 .HasAnnotation("Relational:MaxIdentifierLength", 64);
 
+            modelBuilder.Entity("ExcursionOfferPackage", b =>
+                {
+                    b.Property<Guid>("ExcursionOffersId")
+                        .HasColumnType("char(36)");
+
+                    b.Property<Guid>("PackagesId")
+                        .HasColumnType("char(36)");
+
+                    b.HasKey("ExcursionOffersId", "PackagesId");
+
+                    b.HasIndex("PackagesId");
+
+                    b.ToTable("ExcursionOfferPackage");
+                });
+
             modelBuilder.Entity("ExcursionTouristActivity", b =>
                 {
                     b.Property<Guid>("ActivitiesId")
@@ -49,19 +64,34 @@ namespace Travel_Agency_DataBase.Migrations
                     b.ToTable("ExcursionTouristPlace");
                 });
 
-            modelBuilder.Entity("OfferPackage", b =>
+            modelBuilder.Entity("FlightOfferPackage", b =>
                 {
-                    b.Property<Guid>("OffersId")
+                    b.Property<Guid>("FlightOffersId")
                         .HasColumnType("char(36)");
 
                     b.Property<Guid>("PackagesId")
                         .HasColumnType("char(36)");
 
-                    b.HasKey("OffersId", "PackagesId");
+                    b.HasKey("FlightOffersId", "PackagesId");
 
                     b.HasIndex("PackagesId");
 
-                    b.ToTable("OfferPackage");
+                    b.ToTable("FlightOfferPackage");
+                });
+
+            modelBuilder.Entity("HotelOfferPackage", b =>
+                {
+                    b.Property<Guid>("HotelOffersId")
+                        .HasColumnType("char(36)");
+
+                    b.Property<Guid>("PackagesId")
+                        .HasColumnType("char(36)");
+
+                    b.HasKey("HotelOffersId", "PackagesId");
+
+                    b.HasIndex("PackagesId");
+
+                    b.ToTable("HotelOfferPackage");
                 });
 
             modelBuilder.Entity("Travel_Agency_Domain.Agency", b =>
@@ -604,6 +634,21 @@ namespace Travel_Agency_DataBase.Migrations
                     b.HasDiscriminator().HasValue("UserAgency");
                 });
 
+            modelBuilder.Entity("ExcursionOfferPackage", b =>
+                {
+                    b.HasOne("Travel_Agency_Domain.Offers.ExcursionOffer", null)
+                        .WithMany()
+                        .HasForeignKey("ExcursionOffersId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Travel_Agency_Domain.Packages.Package", null)
+                        .WithMany()
+                        .HasForeignKey("PackagesId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("ExcursionTouristActivity", b =>
                 {
                     b.HasOne("Travel_Agency_Domain.Services.TouristActivity", null)
@@ -634,11 +679,26 @@ namespace Travel_Agency_DataBase.Migrations
                         .IsRequired();
                 });
 
-            modelBuilder.Entity("OfferPackage", b =>
+            modelBuilder.Entity("FlightOfferPackage", b =>
                 {
-                    b.HasOne("Travel_Agency_Domain.Offers.Offer", null)
+                    b.HasOne("Travel_Agency_Domain.Offers.FlightOffer", null)
                         .WithMany()
-                        .HasForeignKey("OffersId")
+                        .HasForeignKey("FlightOffersId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Travel_Agency_Domain.Packages.Package", null)
+                        .WithMany()
+                        .HasForeignKey("PackagesId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("HotelOfferPackage", b =>
+                {
+                    b.HasOne("Travel_Agency_Domain.Offers.HotelOffer", null)
+                        .WithMany()
+                        .HasForeignKey("HotelOffersId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
