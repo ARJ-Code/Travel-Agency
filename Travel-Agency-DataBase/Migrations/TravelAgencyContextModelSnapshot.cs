@@ -79,6 +79,21 @@ namespace Travel_Agency_DataBase.Migrations
                     b.ToTable("ExcursionTouristPlace");
                 });
 
+            modelBuilder.Entity("FacilityOffer", b =>
+                {
+                    b.Property<Guid>("FacilitiesId")
+                        .HasColumnType("char(36)");
+
+                    b.Property<Guid>("OffersId")
+                        .HasColumnType("char(36)");
+
+                    b.HasKey("FacilitiesId", "OffersId");
+
+                    b.HasIndex("OffersId");
+
+                    b.ToTable("FacilityOffer");
+                });
+
             modelBuilder.Entity("FlightOfferPackage", b =>
                 {
                     b.Property<Guid>("FlightOffersId")
@@ -156,6 +171,30 @@ namespace Travel_Agency_DataBase.Migrations
                         .IsUnique();
 
                     b.ToTable("Images");
+                });
+
+            modelBuilder.Entity("Travel_Agency_Domain.Offers.Facility", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("char(36)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("varchar(255)");
+
+                    b.Property<int>("Type")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Id")
+                        .IsUnique();
+
+                    b.HasIndex("Name")
+                        .IsUnique();
+
+                    b.ToTable("Facilities");
                 });
 
             modelBuilder.Entity("Travel_Agency_Domain.Offers.Offer", b =>
@@ -520,17 +559,7 @@ namespace Travel_Agency_DataBase.Migrations
                     b.Property<Guid>("ExcursionId")
                         .HasColumnType("char(36)");
 
-                    b.Property<string>("Facilities")
-                        .IsRequired()
-                        .HasColumnType("longtext");
-
                     b.HasIndex("ExcursionId");
-
-                    b.ToTable("Offers", t =>
-                        {
-                            t.Property("Facilities")
-                                .HasColumnName("ExcursionOffer_Facilities");
-                        });
 
                     b.HasDiscriminator().HasValue("ExcursionOffer");
                 });
@@ -539,20 +568,10 @@ namespace Travel_Agency_DataBase.Migrations
                 {
                     b.HasBaseType("Travel_Agency_Domain.Offers.Offer");
 
-                    b.Property<string>("Facilities")
-                        .IsRequired()
-                        .HasColumnType("longtext");
-
                     b.Property<Guid>("FlightId")
                         .HasColumnType("char(36)");
 
                     b.HasIndex("FlightId");
-
-                    b.ToTable("Offers", t =>
-                        {
-                            t.Property("Facilities")
-                                .HasColumnName("FlightOffer_Facilities");
-                        });
 
                     b.HasDiscriminator().HasValue("FlightOffer");
                 });
@@ -560,10 +579,6 @@ namespace Travel_Agency_DataBase.Migrations
             modelBuilder.Entity("Travel_Agency_Domain.Offers.HotelOffer", b =>
                 {
                     b.HasBaseType("Travel_Agency_Domain.Offers.Offer");
-
-                    b.Property<string>("Facilities")
-                        .IsRequired()
-                        .HasColumnType("longtext");
 
                     b.Property<Guid>("HotelId")
                         .HasColumnType("char(36)");
@@ -703,6 +718,21 @@ namespace Travel_Agency_DataBase.Migrations
                     b.HasOne("Travel_Agency_Domain.Services.TouristPlace", null)
                         .WithMany()
                         .HasForeignKey("PlacesId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("FacilityOffer", b =>
+                {
+                    b.HasOne("Travel_Agency_Domain.Offers.Facility", null)
+                        .WithMany()
+                        .HasForeignKey("FacilitiesId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Travel_Agency_Domain.Offers.Offer", null)
+                        .WithMany()
+                        .HasForeignKey("OffersId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });
