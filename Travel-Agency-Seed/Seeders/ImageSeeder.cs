@@ -5,14 +5,9 @@ namespace Travel_Agency_Seed.Seeders;
 
 public class ImageSeeder : SeederBase<Image>
 {
-    public ImageSeeder() : base("images")
+    public ImageSeeder() : base("image")
     {
     }
 
-    protected override async Task ConfigureSeed(TravelAgencyContext dbContext)
-    {
-        Console.WriteLine(Data[0].Name);
-        await dbContext.Images.AddRangeAsync(Data);
-        await dbContext.SaveChangesAsync();
-    }
+    protected override async Task ConfigureSeed(TravelAgencyContext dbContext) => await SingleData(dbContext);
 }
