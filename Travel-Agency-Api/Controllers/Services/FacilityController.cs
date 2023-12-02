@@ -30,7 +30,6 @@ public class FacilityController : TravelAgencyController
     [AllowAnonymous]
     public async Task<IActionResult> Get(ODataQueryOptions<Facility> options)
     {
-        Console.WriteLine("aaa");
         var user = GetUser().Value!;
         var response = await _query.Get(user);
 
