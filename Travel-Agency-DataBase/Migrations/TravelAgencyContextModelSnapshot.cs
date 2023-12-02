@@ -124,6 +124,21 @@ namespace Travel_Agency_DataBase.Migrations
                     b.ToTable("HotelOfferPackage");
                 });
 
+            modelBuilder.Entity("OfferReserve", b =>
+                {
+                    b.Property<Guid>("OffersId")
+                        .HasColumnType("char(36)");
+
+                    b.Property<Guid>("ReservesId")
+                        .HasColumnType("char(36)");
+
+                    b.HasKey("OffersId", "ReservesId");
+
+                    b.HasIndex("ReservesId");
+
+                    b.ToTable("OfferReserve");
+                });
+
             modelBuilder.Entity("Travel_Agency_Domain.Agency", b =>
                 {
                     b.Property<Guid>("Id")
@@ -757,6 +772,21 @@ namespace Travel_Agency_DataBase.Migrations
                     b.HasOne("Travel_Agency_Domain.Packages.Package", null)
                         .WithMany()
                         .HasForeignKey("PackagesId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("OfferReserve", b =>
+                {
+                    b.HasOne("Travel_Agency_Domain.Offers.Offer", null)
+                        .WithMany()
+                        .HasForeignKey("OffersId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Travel_Agency_Domain.Payments.Reserve", null)
+                        .WithMany()
+                        .HasForeignKey("ReservesId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });
