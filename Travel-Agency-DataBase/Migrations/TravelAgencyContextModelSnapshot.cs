@@ -265,7 +265,7 @@ namespace Travel_Agency_DataBase.Migrations
 
                     b.Property<string>("Name")
                         .IsRequired()
-                        .HasColumnType("longtext");
+                        .HasColumnType("varchar(255)");
 
                     b.Property<double>("Price")
                         .HasColumnType("double");
@@ -284,6 +284,9 @@ namespace Travel_Agency_DataBase.Migrations
                         .IsUnique();
 
                     b.HasIndex("ImageId");
+
+                    b.HasIndex("Name")
+                        .IsUnique();
 
                     b.ToTable("Offers");
 
@@ -310,11 +313,14 @@ namespace Travel_Agency_DataBase.Migrations
 
                     b.Property<string>("Name")
                         .IsRequired()
-                        .HasColumnType("longtext");
+                        .HasColumnType("varchar(255)");
 
                     b.HasKey("Id");
 
                     b.HasIndex("Id")
+                        .IsUnique();
+
+                    b.HasIndex("Name")
                         .IsUnique();
 
                     b.ToTable("Packages");
