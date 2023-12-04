@@ -160,6 +160,10 @@ namespace Travel_Agency_DataBase.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("char(36)");
 
+                    b.Property<string>("Address")
+                        .IsRequired()
+                        .HasColumnType("longtext");
+
                     b.Property<long>("FaxNumber")
                         .HasColumnType("bigint");
 
@@ -602,22 +606,22 @@ namespace Travel_Agency_DataBase.Migrations
 
                     b.Property<string>("IdentityDocument")
                         .IsRequired()
-                        .HasColumnType("longtext");
+                        .HasColumnType("varchar(255)");
 
                     b.Property<string>("Name")
                         .IsRequired()
-                        .HasColumnType("varchar(255)");
+                        .HasColumnType("longtext");
 
                     b.Property<string>("Nationality")
                         .IsRequired()
-                        .HasColumnType("longtext");
+                        .HasColumnType("varchar(255)");
 
                     b.HasKey("Id");
 
                     b.HasIndex("Id")
                         .IsUnique();
 
-                    b.HasIndex("Name")
+                    b.HasIndex("IdentityDocument", "Nationality")
                         .IsUnique();
 
                     b.ToTable("UserIdentities");
