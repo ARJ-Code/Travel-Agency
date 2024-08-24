@@ -11,7 +11,7 @@ var serviceCollection = new ServiceCollection();
 serviceCollection.AddLogging(builder => { builder.AddConsole(); });
 
 
-var connectionString = "Host=***REMOVED***;Port=5432;database=travel_agency_hq44;Username=travel_agency;Password=***REMOVED***";
+var connectionString = "Host=***REMOVED***;Port=5432;database=travel-agency;Username=travel-agency_owner;Password=***REMOVED***";
 
 var optionsBuilder = new DbContextOptionsBuilder<TravelAgencyContext>();
 optionsBuilder.UseNpgsql(connectionString);
