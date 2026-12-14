@@ -61,7 +61,7 @@ jobs:
       - uses: docker/build-push-action@v6
         with:
           context: .
-          file: Travel-Agency-Api/Dockerfile
+          file: TravelAgency.Api/Dockerfile
           push: true
           tags: |
             ${{ steps.image.outputs.name }}:${{ env.VERSION }}

@@ -23,7 +23,7 @@ services:
   seed:
     build:
       context: .
-      dockerfile: Travel-Agency-Seed/Dockerfile
+      dockerfile: TravelAgency.Seed/Dockerfile
     environment:
       <<: *database
     depends_on:
@@ -33,10 +33,10 @@ services:
   api:
     build:
       context: .
-      dockerfile: Travel-Agency-Api/Dockerfile
+      dockerfile: TravelAgency.Api/Dockerfile
     environment:
       <<: *database
-      Jwt__Issuer: Travel-Agency-Api
+      Jwt__Issuer: TravelAgency.Api
       Jwt__Audience: Travel-Agency
       Jwt__Key: ${JWT_KEY:-local-development-key-change-me-it-must-have-at-least-64-characters-for-hs512}
       Admin__User: ${ADMIN_USER:-admin@travelagency.com}

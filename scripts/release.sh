@@ -62,7 +62,7 @@ trap 'git checkout -- Directory.Build.props CHANGELOG.md 2>/dev/null; die "abort
 today="$(date +%Y-%m-%d)"
 perl -0pi -e "s:<Version>[^<]*</Version>:<Version>$new</Version>:" Directory.Build.props
 perl -0pi -e "s/^## \[Unreleased\]\n/## [Unreleased]\n\n## [$new] - $today\n/m" CHANGELOG.md
-dotnet test Travel-Agency.sln --nologo --verbosity quiet
+dotnet test TravelAgency.sln --nologo --verbosity quiet
 
 # [skip ci]: the push to develop must not run CI; the release workflow on main tests the same code
 git commit -q -am "Release v$new [skip ci]"

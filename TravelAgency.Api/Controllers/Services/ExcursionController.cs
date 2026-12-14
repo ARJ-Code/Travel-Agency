@@ -1,0 +1,70 @@
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.OData.Formatter;
+using Microsoft.AspNetCore.OData.Query;
+using TravelAgency.Api.Core;
+using TravelAgency.Core;
+using TravelAgency.DataBase.Core;
+using TravelAgency.Domain.Services;
+using TravelAgency.Logic.Core;
+using TravelAgency.Logic.Request;
+
+namespace TravelAgency.Api.Controllers.Services;
+
+[ApiController]
+[Route("[controller]")]
+[Authorize(Policy = Policies.App)]
+public class ExcursionController : TravelAgencyController
+{
+    private readonly IExcursionService _excursionService;
+
+    private readonly IQueryEntity<Excursion> _query;
+
+    public ExcursionController(IExcursionService excursionService, IQueryEntity<Excursion> query)
+    {
+        _excursionService = excursionService;
+        _query = query;
+    }
+
+    [HttpGet]
+    [AllowAnonymous]
+    public async Task<IActionResult> Get(ODataQueryOptions<Excursion> options)
+    {
+        var user = CurrentUser;
+        var response = await _query.Get(user);
+
+        return OdataResponse(response, options);
+    }
+
+    [HttpGet("{key}")]
+    [AllowAnonymous]
+    public async Task<IActionResult> Get([FromODataUri] Guid key, ODataQueryOptions<Excursion> options)
+    {
+        var user = CurrentUser;
+        var response = await _query.Get(user);
+
+        return OdataSingleResponse(response, options, x => x.Id == key);
+    }
+
+
+    [HttpPost]
+    public async Task<IActionResult> CreateExcursion([FromBody] ExcursionRequest excursion)
+    {
+        var user = CurrentUser;
+        return ToResponse(await _excursionService.CreateExcursion(excursion, user!));
+    }
+
+    [HttpPut("{id}")]
+    public async Task<IActionResult> UpdateExcursion(Guid id, [FromBody] ExcursionRequest excursion)
+    {
+        var user = CurrentUser;
+        return ToResponse(await _excursionService.UpdateExcursion(id, excursion, user!));
+    }
+
+    [HttpDelete("{id}")]
+    public async Task<IActionResult> DeleteExcursion(Guid id)
+    {
+        var user = CurrentUser;
+        return ToResponse(await _excursionService.DeleteExcursion(id, user!));
+    }
+}

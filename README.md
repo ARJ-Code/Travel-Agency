@@ -27,7 +27,7 @@ make restore
 
 - Crear un usario en **MySql Server** con las credenciales del script de conexión especificado en el
   archivo `appsettings.json`
-  de la carpeta `Travel-Agency-Api` o modificar el scrpit de conexión con las credenciales del usuario deseado.
+  de la carpeta `TravelAgency.Api` o modificar el scrpit de conexión con las credenciales del usuario deseado.
 - Ejecutar el comando:
 
 ```

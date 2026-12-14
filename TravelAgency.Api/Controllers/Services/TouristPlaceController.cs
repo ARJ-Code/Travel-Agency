@@ -1,0 +1,68 @@
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.OData.Formatter;
+using Microsoft.AspNetCore.OData.Query;
+using TravelAgency.Api.Core;
+using TravelAgency.Core;
+using TravelAgency.DataBase.Core;
+using TravelAgency.Domain.Services;
+using TravelAgency.Logic.Core;
+using TravelAgency.Logic.Request;
+
+namespace TravelAgency.Api.Controllers.Services;
+
+[ApiController]
+[Route("[controller]")]
+[Authorize(Policy = Policies.App)]
+public class TouristPlaceController : TravelAgencyController
+{
+    private readonly IQueryEntity<TouristPlace> _query;
+    private readonly ITouristPlaceService _touristPlaceService;
+
+    public TouristPlaceController(ITouristPlaceService touristPlaceService, IQueryEntity<TouristPlace> query)
+    {
+        _touristPlaceService = touristPlaceService;
+        _query = query;
+    }
+
+    [HttpGet]
+    [AllowAnonymous]
+    public async Task<IActionResult> Get(ODataQueryOptions<TouristPlace> options)
+    {
+        var user = CurrentUser;
+        var response = await _query.Get(user);
+
+        return OdataResponse(response, options);
+    }
+
+    [HttpGet("{key}")]
+    [AllowAnonymous]
+    public async Task<IActionResult> Get([FromODataUri] Guid key, ODataQueryOptions<TouristPlace> options)
+    {
+        var user = CurrentUser;
+        var response = await _query.Get(user);
+
+        return OdataSingleResponse(response, options, x => x.Id == key);
+    }
+
+    [HttpPost]
+    public async Task<IActionResult> CreateTouristPlace([FromBody] TouristPlaceRequest touristPlace)
+    {
+        var user = CurrentUser;
+        return ToResponse(await _touristPlaceService.CreateTouristPlace(touristPlace, user!));
+    }
+
+    [HttpPut("{id}")]
+    public async Task<IActionResult> UpdateTouristPlace(Guid id, [FromBody] TouristPlaceRequest touristPlace)
+    {
+        var user = CurrentUser;
+        return ToResponse(await _touristPlaceService.UpdateTouristPlace(id, touristPlace, user!));
+    }
+
+    [HttpDelete("{id}")]
+    public async Task<IActionResult> DeleteTouristPlace(Guid id)
+    {
+        var user = CurrentUser;
+        return ToResponse(await _touristPlaceService.DeleteTouristPlace(id, user!));
+    }
+}
