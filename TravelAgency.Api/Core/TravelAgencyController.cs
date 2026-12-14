@@ -58,6 +58,9 @@ public abstract class TravelAgencyController : ControllerBase
     public const int DefaultPageSize = 50;
     public const int MaxPageSize = 100;
 
+    // $expand can nest up to this many levels (the client uses 3: package -> hotelOffers -> hotel -> image)
+    public const int MaxExpansionDepth = 4;
+
     // With $count=true, the number of elements that match $filter (of every page) goes in this header.
     public const string TotalCountHeader = "X-Total-Count";
 
@@ -71,7 +74,10 @@ public abstract class TravelAgencyController : ControllerBase
         IQueryable<object> query;
         try
         {
-            options.Validate(new ODataValidationSettings { MaxTop = MaxPageSize });
+            options.Validate(new ODataValidationSettings
+            {
+                MaxTop = MaxPageSize, MaxExpansionDepth = MaxExpansionDepth
+            });
 
             var hidden = HiddenData(options.SelectExpand?.SelectExpandClause, options.Context.Model,
                 IsUser(typeof(T)));
