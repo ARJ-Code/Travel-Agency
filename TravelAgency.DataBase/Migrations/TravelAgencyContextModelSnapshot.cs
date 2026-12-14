@@ -274,6 +274,9 @@ namespace TravelAgency.DataBase.Migrations
                     b.Property<double>("Price")
                         .HasColumnType("double precision");
 
+                    b.Property<int>("Reserved")
+                        .HasColumnType("integer");
+
                     b.Property<long>("StartDate")
                         .HasColumnType("bigint");
 

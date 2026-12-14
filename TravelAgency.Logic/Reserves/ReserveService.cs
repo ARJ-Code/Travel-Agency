@@ -57,13 +57,13 @@ public abstract class ReserveService<T1, T2> : IReserveService<T1, T2> where T1 
         var offers = Offers(package).ToList();
 
         // The offers stay locked until the commit, so concurrent reserves of the same offers wait for
-        // each other and every one sees the places taken by the previous ones (in the order of the
+        // each other and every one sees the places reserved by the previous ones (in the order of the
         // ids, so two packages that share offers cannot deadlock).
         var offerIds = offers.Select(o => o.Id).ToArray();
         await Context.Database.ExecuteSqlInterpolatedAsync(
             $"SELECT 1 FROM \"Offers\" WHERE \"Id\" = ANY({offerIds}) ORDER BY \"Id\" FOR UPDATE");
 
-        if (!await CheckAvailability(offers, request.UserIdentities.Count))
+        if (!await TakePlaces(offers, request.UserIdentities.Count))
         {
             Logger.LogInformation("Reserve of {People} people rejected: package {PackageId} has no availability",
                 request.UserIdentities.Count, package.Id);
@@ -99,18 +99,20 @@ public abstract class ReserveService<T1, T2> : IReserveService<T1, T2> where T1 
         identityRequests.Select(x => new { x.Name, x.Nationality, x.IdentityDocument }).Distinct().Count() ==
         identityRequests.Count;
 
-    // the places taken are counted in the database (one query for every offer of the package), not
-    // from reserves loaded before the lock
-    private async Task<bool> CheckAvailability(ICollection<Offer> offers, int quantity)
+    // Reads the places reserved after the lock (the offers of the package were loaded before it) and,
+    // if they all fit, reserves them.
+    private async Task<bool> TakePlaces(ICollection<Offer> offers, int quantity)
     {
         var ids = offers.Select(o => o.Id).ToArray();
-        var taken = await Context.Reserves
-            .SelectMany(r => r.Offers.Where(o => ids.Contains(o.Id)), (r, o) => new { OfferId = o.Id, r.Quantity })
-            .GroupBy(x => x.OfferId)
-            .Select(g => new { OfferId = g.Key, Taken = g.Sum(x => x.Quantity) })
-            .ToDictionaryAsync(x => x.OfferId, x => x.Taken);
+        var reserved = await Context.Offers.AsNoTracking().Where(o => ids.Contains(o.Id))
+            .ToDictionaryAsync(o => o.Id, o => o.Reserved);
 
-        return offers.All(o => taken.GetValueOrDefault(o.Id) + quantity <= o.Availability);
+        if (offers.Any(o => reserved[o.Id] + quantity > o.Availability)) return false;
+
+        foreach (var offer in offers)
+            offer.Reserved = reserved[offer.Id] + quantity;
+
+        return true;
     }
 
     private static IEnumerable<Offer> Offers(Package package) =>

@@ -1,3 +1,4 @@
+using System.Text.Json.Serialization;
 using TravelAgency.Core;
 
 namespace TravelAgency.Domain.Users;
@@ -16,6 +17,8 @@ public class User : Entity
 
     public string Email { get; set; }
 
+    // the hash, never in a response (the queries also refuse to select it)
+    [JsonIgnore]
     public string Password { get; set; }
 
     public string Role { get; set; }

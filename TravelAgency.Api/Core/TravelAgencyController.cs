@@ -4,8 +4,13 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.OData.Query;
 using Microsoft.AspNetCore.OData.Query.Validator;
 using Microsoft.OData;
+using Microsoft.OData.Edm;
+using Microsoft.OData.ModelBuilder;
+using Microsoft.OData.UriParser;
 using TravelAgency.Core;
 using TravelAgency.Logic;
+// ControllerBase.User is the ClaimsPrincipal of the request
+using DomainUser = TravelAgency.Domain.Users.User;
 
 namespace TravelAgency.Api.Core;
 
@@ -68,6 +73,10 @@ public abstract class TravelAgencyController : ControllerBase
         {
             options.Validate(new ODataValidationSettings { MaxTop = MaxPageSize });
 
+            var hidden = HiddenData(options.SelectExpand?.SelectExpandClause, options.Context.Model,
+                IsUser(typeof(T)));
+            if (hidden is not null) return ToProblem(HttpStatusCode.BadRequest, hidden);
+
             // without $top, the first page; the order is made stable (by key) whenever a page is taken
             var settings = new ODataQuerySettings { PageSize = options.Top is null && !single ? DefaultPageSize : null };
             query = (IQueryable<object>)options.ApplyTo(source, settings);
@@ -91,6 +100,43 @@ public abstract class TravelAgencyController : ControllerBase
         var value = query.SingleOrDefault();
         return value is null ? ToProblem(HttpStatusCode.NotFound, "Not found element") : Ok(value);
     }
+
+    // navigations that no query can expand: the reserves of offers, packages and identities (they are read
+    // from /ReserveTourist and /ReserveTicket, with their permissions), the users of an agency and the
+    // tourist of a reaction
+    private static readonly string[] HiddenNavigations = ["Reserves", "Users", "Tourist"];
+
+    // Why a $select/$expand would expose private data, or null. Users (their email, their password
+    // hash) only travel with an explicit $select, never the password.
+    private static string? HiddenData(SelectExpandClause? clause, IEdmModel model, bool usersType)
+    {
+        if (clause is null) return null;
+
+        if (usersType && clause.AllSelected)
+            return "The fields of a user must be chosen with $select";
+
+        foreach (var item in clause.SelectedItems)
+        {
+            if (item is PathSelectItem { SelectedPath.LastSegment: PropertySegment property } &&
+                property.Property.Name.Equals(nameof(DomainUser.Password), StringComparison.OrdinalIgnoreCase))
+                return "The password of a user cannot be selected";
+
+            if (item is not ExpandedNavigationSelectItem expanded) continue;
+
+            var navigation = expanded.PathToNavigationProperty.OfType<NavigationPropertySegment>().Last()
+                .NavigationProperty;
+            if (HiddenNavigations.Contains(navigation.Name, StringComparer.OrdinalIgnoreCase))
+                return $"{navigation.Name} cannot be expanded";
+
+            var target = model.GetAnnotationValue<ClrTypeAnnotation>(navigation.ToEntityType())?.ClrType;
+            var nested = HiddenData(expanded.SelectAndExpand, model, target is not null && IsUser(target));
+            if (nested is not null) return nested;
+        }
+
+        return null;
+    }
+
+    private static bool IsUser(Type type) => typeof(DomainUser).IsAssignableFrom(type);
 
     // The user of the token, which the authentication middleware already validated; null when the
     // request has no valid token (only possible in [AllowAnonymous] endpoints).

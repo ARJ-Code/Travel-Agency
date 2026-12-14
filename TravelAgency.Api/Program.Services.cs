@@ -6,8 +6,6 @@ using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.OData;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
-using Microsoft.OData.Edm;
-using Microsoft.OData.ModelBuilder;
 using TravelAgency.Core;
 using TravelAgency.DataBase;
 using TravelAgency.DataBase.Core;
@@ -140,11 +138,12 @@ public static class ProgramServices
         });
     }
 
+    // OData query options ($filter, $select, $expand, $orderby, $top, $skip, $count) on the routes of the
+    // controllers; the responses are plain JSON (TravelAgencyController.OdataResponse), not the OData format
     public static void ConfigureOdata(this IServiceCollection services)
     {
         services.AddControllers().AddOData(opt =>
-            opt.Select().Count().Filter().Expand().OrderBy().SetMaxTop(TravelAgencyController.MaxPageSize)
-                .AddRouteComponents("odata", GetEdmModel()));
+            opt.Select().Count().Filter().Expand().OrderBy().SetMaxTop(TravelAgencyController.MaxPageSize));
     }
 
     public static void ConfigurePolicies(this IServiceCollection service)
@@ -163,36 +162,5 @@ public static class ProgramServices
         service.AddAuthorization(options =>
             options.AddPolicy(Policies.ReserveTouristAgency,
                 policy => policy.RequireRole(Roles.AdminAgency, Roles.ManagerAgency, Roles.EmployeeAgency, Roles.Tourist)));
-    }
-
-    private static IEdmModel GetEdmModel()
-    {
-        var builder = new ODataConventionModelBuilder();
-
-        // Configure entities
-        builder.EntitySet<UserAgency>("UserAgency");
-        builder.EntitySet<User>("UserApp");
-
-        builder.EntitySet<Flight>("Flight");
-        builder.EntitySet<Excursion>("Excursion");
-        builder.EntitySet<Hotel>("Hotel");
-        builder.EntitySet<TouristPlace>("TouristPlace");
-        builder.EntitySet<TouristActivity>("TouristActivity");
-        builder.EntitySet<Facility>("Facility");
-        builder.EntitySet<City>("City");
-
-        builder.EntitySet<HotelOffer>("HotelOffer");
-        builder.EntitySet<ExcursionOffer>("ExcursionOffer");
-        builder.EntitySet<FlightOffer>("FlightOffer");
-
-        builder.EntitySet<Package>("Package");
-
-        builder.EntitySet<ReserveTicket>("ReserveTicket");
-        builder.EntitySet<ReserveTourist>("ReserveTourist");
-
-        builder.EntitySet<Image>("Image");
-        builder.EntitySet<Reaction>("Reaction");
-
-        return builder.GetEdmModel();
     }
 }

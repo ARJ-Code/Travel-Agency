@@ -28,10 +28,10 @@ public class ValidationTests
         Assert.Equal("application/problem+json", response.Content.Headers.ContentType?.MediaType);
         var problem = await Scenario.Value(response);
         var errors = problem.GetProperty("errors");
-        Assert.True(errors.TryGetProperty("Email", out _));
-        Assert.True(errors.TryGetProperty("Password", out _));
-        Assert.True(errors.TryGetProperty("Name", out _));
-        Assert.True(errors.TryGetProperty("UserIdentity.IdentityDocument", out _));
+        Assert.True(errors.TryGetProperty("email", out _));
+        Assert.True(errors.TryGetProperty("password", out _));
+        Assert.True(errors.TryGetProperty("name", out _));
+        Assert.True(errors.TryGetProperty("userIdentity.identityDocument", out _));
         Assert.False(string.IsNullOrEmpty(problem.GetProperty("detail").GetString()));
     }
 
@@ -48,7 +48,7 @@ public class ValidationTests
         });
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
-        Assert.True((await Scenario.Value(response)).GetProperty("errors").TryGetProperty("EndDate", out _));
+        Assert.True((await Scenario.Value(response)).GetProperty("errors").TryGetProperty("endDate", out _));
     }
 
     [Fact]
@@ -64,7 +64,7 @@ public class ValidationTests
         });
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
-        Assert.True((await Scenario.Value(response)).GetProperty("errors").TryGetProperty("CreditCard", out _));
+        Assert.True((await Scenario.Value(response)).GetProperty("errors").TryGetProperty("creditCard", out _));
     }
 
     [Fact]

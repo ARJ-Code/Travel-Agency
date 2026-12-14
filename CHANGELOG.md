@@ -49,6 +49,15 @@ follows [Semantic Versioning](https://semver.org/).
   through the pages, in a stable order. With `$count=true` the total number
   of elements that match `$filter` comes in the `X-Total-Count` header
   (exposed by CORS).
+- **Breaking:** one route for each resource: the `odata/...` routes, which
+  answered the same queries in the OData format (`@odata.context`, PascalCase
+  keys), are removed; OData queries work on the routes of the controllers
+  (`/HotelOffer?$filter=...`). Responses with `$select` and `$expand` and the
+  keys of validation errors are camelCase, like the rest.
+- **Breaking:** `cant` of reserves is `quantity`.
+- **Breaking:** offers have `reserved` (the places reserved), so the
+  availability is `availability - reserved`; the reserves of offers and
+  packages can no longer be expanded.
 - An invalid OData query is a 400 with the reason; other errors of a query
   are no longer reported as an invalid query.
 - Projects, folders and namespaces follow the .NET naming: `TravelAgency.Api`,
@@ -103,6 +112,13 @@ follows [Semantic Versioning](https://semver.org/).
   `Microsoft.AspNetCore.Mvc.NewtonsoftJson`.
 
 ### Security
+
+- Public queries exposed private data through `$expand`: the reserves of
+  every offer and package (with the user and payment of each one), the users
+  of the agencies and the tourists of the reactions, with their email and
+  password hash. Those navigations can no longer be expanded, a user is only
+  expanded with an explicit `$select`, and the password hash is never in a
+  response (it was in `/UserAgency` and `/UserApp`).
 
 - The seed no longer has the connection string of the hosted database in
   its source.
