@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
 using TravelAgency.Core;
 using TravelAgency.DataBase;
 using TravelAgency.Domain.Offers;
@@ -14,9 +15,12 @@ public abstract class ReserveService<T1, T2> : IReserveService<T1, T2> where T1 
 {
     protected readonly TravelAgencyContext Context;
 
-    public ReserveService(TravelAgencyContext context)
+    protected readonly ILogger Logger;
+
+    public ReserveService(TravelAgencyContext context, ILogger logger)
     {
         Context = context;
+        Logger = logger;
     }
 
     public async Task<ApiResponse<IdResponse>> CreateReserve(ReserveRequest<T1, T2> request, UserBasic userBasic)
@@ -60,7 +64,11 @@ public abstract class ReserveService<T1, T2> : IReserveService<T1, T2> where T1 
             $"SELECT 1 FROM \"Offers\" WHERE \"Id\" = ANY({offerIds}) ORDER BY \"Id\" FOR UPDATE");
 
         if (!await CheckAvailability(offers, request.UserIdentities.Count))
+        {
+            Logger.LogInformation("Reserve of {People} people rejected: package {PackageId} has no availability",
+                request.UserIdentities.Count, package.Id);
             return new BadRequest<IdResponse>("There is no availability for this package");
+        }
 
         var price = package.Price();
 
@@ -80,6 +88,9 @@ public abstract class ReserveService<T1, T2> : IReserveService<T1, T2> where T1 
         await Context.SaveChangesAsync();
 
         await transaction.CommitAsync();
+
+        Logger.LogInformation("Reserve {ReserveId} of package {PackageId}: {People} people, {Price} paid by user {UserId}",
+            reserve.Id, package.Id, request.UserIdentities.Count, price, userBasic.Id);
 
         return new ApiResponse<IdResponse>(new IdResponse { Id = reserve.Id });
     }

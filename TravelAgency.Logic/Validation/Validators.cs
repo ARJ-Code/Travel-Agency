@@ -1,0 +1,187 @@
+using FluentValidation;
+using TravelAgency.Core;
+using TravelAgency.Domain.Offers;
+using TravelAgency.Domain.Payments;
+using TravelAgency.Logic.Request;
+
+namespace TravelAgency.Logic.Validation;
+
+// The shape of the requests, checked before the services (a 400 with every error). The rules that
+// need the database (unique names, permissions, availability) stay in the services.
+
+public static class Rules
+{
+    public const int MinPasswordLength = 6;
+
+    public static IRuleBuilderOptions<T, string> Password<T>(this IRuleBuilder<T, string> rule) =>
+        rule.NotEmpty().MinimumLength(MinPasswordLength);
+
+    public static IRuleBuilderOptions<T, string> Email<T>(this IRuleBuilder<T, string> rule) =>
+        rule.NotEmpty().EmailAddress().MaximumLength(254);
+
+    public static IRuleBuilderOptions<T, string> Text<T>(this IRuleBuilder<T, string> rule, int maxLength = 200) =>
+        rule.NotEmpty().MaximumLength(maxLength);
+}
+
+public class LoginRequestValidator : AbstractValidator<LoginRequest>
+{
+    public LoginRequestValidator()
+    {
+        RuleFor(x => x.Email).NotEmpty();
+        RuleFor(x => x.Password).NotEmpty();
+    }
+}
+
+public class UserIdentityRequestValidator : AbstractValidator<UserIdentityRequest>
+{
+    public UserIdentityRequestValidator()
+    {
+        RuleFor(x => x.Name).Text();
+        RuleFor(x => x.IdentityDocument).Text(50);
+        RuleFor(x => x.Nationality).Text(100);
+    }
+}
+
+public class RegisterTouristRequestValidator : AbstractValidator<RegisterTouristRequest>
+{
+    public RegisterTouristRequestValidator()
+    {
+        RuleFor(x => x.Email).Email();
+        RuleFor(x => x.Password).Password();
+        RuleFor(x => x.Name).Text();
+        RuleFor(x => x.UserIdentity).NotNull().SetValidator(new UserIdentityRequestValidator());
+    }
+}
+
+public class RegisterAgencyRequestValidator : AbstractValidator<RegisterAgencyRequest>
+{
+    public RegisterAgencyRequestValidator()
+    {
+        RuleFor(x => x.Email).Email();
+        RuleFor(x => x.Password).Password();
+        RuleFor(x => x.Name).Text();
+        RuleFor(x => x.NameAgency).Text();
+        RuleFor(x => x.Address).Text(300);
+        RuleFor(x => x.FaxNumber).GreaterThan(0);
+    }
+}
+
+public class RegisterUserAgencyRequestValidator : AbstractValidator<RegisterUserAgencyRequest>
+{
+    public RegisterUserAgencyRequestValidator()
+    {
+        RuleFor(x => x.Email).Email();
+        RuleFor(x => x.Password).Password();
+        RuleFor(x => x.Name).Text();
+        RuleFor(x => x.Role).Must(role => role is Roles.EmployeeAgency or Roles.ManagerAgency)
+            .WithMessage($"'Role' must be {Roles.EmployeeAgency} or {Roles.ManagerAgency}.");
+    }
+}
+
+public class RegisterUserAppRequestValidator : AbstractValidator<RegisterUserAppRequest>
+{
+    public RegisterUserAppRequestValidator()
+    {
+        RuleFor(x => x.Email).Email();
+        RuleFor(x => x.Password).Password();
+        RuleFor(x => x.Name).Text();
+    }
+}
+
+public class ChangePasswordRequestValidator : AbstractValidator<ChangePasswordRequest>
+{
+    public ChangePasswordRequestValidator()
+    {
+        RuleFor(x => x.OldPassword).NotEmpty();
+        RuleFor(x => x.NewPassword).Password();
+    }
+}
+
+public abstract class OfferRequestValidator<TRequest, TOffer> : AbstractValidator<TRequest>
+    where TRequest : OfferRequest<TOffer> where TOffer : Offer
+{
+    protected OfferRequestValidator()
+    {
+        RuleFor(x => x.Name).Text();
+        RuleFor(x => x.Description).Text(2000);
+        RuleFor(x => x.Availability).GreaterThanOrEqualTo(0);
+        RuleFor(x => x.Price).GreaterThanOrEqualTo(0);
+        RuleFor(x => x.StartDate).GreaterThan(0);
+        RuleFor(x => x.EndDate).GreaterThanOrEqualTo(x => x.StartDate)
+            .WithMessage("'End Date' must not be before 'Start Date'.");
+        RuleFor(x => x.ImageId).NotEmpty();
+        RuleFor(x => x.Facilities).NotNull();
+    }
+}
+
+public class HotelOfferRequestValidator : OfferRequestValidator<HotelOfferRequest, HotelOffer>
+{
+    public HotelOfferRequestValidator()
+    {
+        RuleFor(x => x.HotelId).NotEmpty();
+    }
+}
+
+public class ExcursionOfferRequestValidator : OfferRequestValidator<ExcursionOfferRequest, ExcursionOffer>
+{
+    public ExcursionOfferRequestValidator()
+    {
+        RuleFor(x => x.ExcursionId).NotEmpty();
+    }
+}
+
+public class FlightOfferRequestValidator : OfferRequestValidator<FlightOfferRequest, FlightOffer>
+{
+    public FlightOfferRequestValidator()
+    {
+        RuleFor(x => x.FlightId).NotEmpty();
+    }
+}
+
+public class PackageRequestValidator : AbstractValidator<PackageRequest>
+{
+    public PackageRequestValidator()
+    {
+        RuleFor(x => x.Name).Text();
+        RuleFor(x => x.Description).Text(2000);
+        RuleFor(x => x.Discount).InclusiveBetween(0, 100);
+        RuleFor(x => x.HotelOffers).NotNull();
+        RuleFor(x => x.ExcursionOffers).NotNull();
+        RuleFor(x => x.FlightOffers).NotNull();
+    }
+}
+
+public abstract class ReserveRequestValidator<TRequest, TReserve, TPayment> : AbstractValidator<TRequest>
+    where TRequest : ReserveRequest<TReserve, TPayment> where TReserve : Reserve where TPayment : Payment
+{
+    protected ReserveRequestValidator()
+    {
+        RuleFor(x => x.Id).NotEmpty();
+        RuleFor(x => x.UserIdentity).NotNull().SetValidator(new UserIdentityRequestValidator());
+        RuleFor(x => x.UserIdentities).NotEmpty()
+            .WithMessage("A reserve must have at least one person.");
+        RuleForEach(x => x.UserIdentities).SetValidator(new UserIdentityRequestValidator());
+    }
+}
+
+public class ReserveTouristRequestValidator
+    : ReserveRequestValidator<ReserveTouristRequest, ReserveTourist, PaymentOnline>
+{
+    public ReserveTouristRequestValidator()
+    {
+        RuleFor(x => x.CreditCard).NotEmpty().Matches("^[0-9]{12,19}$")
+            .WithMessage("'Credit Card' must have between 12 and 19 digits.");
+    }
+}
+
+public class ReserveTicketRequestValidator
+    : ReserveRequestValidator<ReserveTicketRequest, ReserveTicket, PaymentTicket>;
+
+public class ReactionRequestValidator : AbstractValidator<ReactionRequest>
+{
+    public ReactionRequestValidator()
+    {
+        RuleFor(x => x.OfferId).NotEmpty();
+        RuleFor(x => x.ReactionState).IsInEnum();
+    }
+}

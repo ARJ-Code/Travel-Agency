@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Logging;
 using TravelAgency.Core;
 using TravelAgency.DataBase;
 using TravelAgency.Domain.Packages;
@@ -7,7 +8,7 @@ namespace TravelAgency.Logic.Reserves;
 
 public class ReserveTicketService : ReserveService<ReserveTicket, PaymentTicket>
 {
-    public ReserveTicketService(TravelAgencyContext context) : base(context)
+    public ReserveTicketService(TravelAgencyContext context, ILogger<ReserveTicketService> logger) : base(context, logger)
     {
     }
 

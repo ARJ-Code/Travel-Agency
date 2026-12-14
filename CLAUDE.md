@@ -91,6 +91,13 @@ query in `AddAllServices`.
   empty.
 - Controllers get the user with `CurrentUser` (claims already validated by
   the JWT middleware); never decode the Authorization header by hand.
+- The shape of a request (required fields, lengths, ranges) is validated in
+  `TravelAgency.Logic/Validation` (FluentValidation, applied to every action
+  by `ValidationFilter`); rules that need the database stay in the services.
+  A new request type gets its validator and a test.
+- Log business events with structured parameters
+  (`LogInformation("Reserve {ReserveId} ...", id)`), never passwords, tokens
+  or credit cards.
 - Operations that save more than once (reserves, offers with their package)
   run in a transaction.
 - Schema changes go through a new EF Core migration; never edit a migration
