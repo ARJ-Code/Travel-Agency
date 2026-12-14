@@ -41,6 +41,9 @@ public class OfferService<T> : IOfferService<T> where T : Offer
         var response = await BuildRequest(offer, agencyId);
         if (!response.Ok) return response.ConvertApiResponse<IdResponse>();
 
+        // the offer and its single offer package are saved together or not at all
+        await using var transaction = await _context.Database.BeginTransactionAsync();
+
         var entity = response.Value!;
         _context.Set<T>().Add(entity);
         await _context.SaveChangesAsync();
@@ -62,7 +65,10 @@ public class OfferService<T> : IOfferService<T> where T : Offer
             HotelOffers = hotelOffers, ExcursionOffers = excursionOffers, FlightOffers = flightOffers
         };
 
-        await _packageService.CreatePackage(package, user, true);
+        var packageResponse = await _packageService.CreatePackage(package, user, entity.Id);
+        if (!packageResponse.Ok) return packageResponse;
+
+        await transaction.CommitAsync();
 
         return new ApiResponse<IdResponse>(new IdResponse { Id = entity.Id });
     }
@@ -88,13 +94,13 @@ public class OfferService<T> : IOfferService<T> where T : Offer
         if (!await CheckDependency(id))
             return new BadRequest("The offer is in use");
         
-        var package = await _context.Packages.Where(x => x.Name == offer.Name).FirstOrDefaultAsync();
+        var package = await _context.Packages.FirstOrDefaultAsync(x => x.SingleOfferId == offer.Id);
         if (package is null) return new BadRequest("The offer is not a single offer");
 
         var response = await BuildRequest(offerRequest, offer.AgencyId, offer);
         if (!response.Ok) return response.ConvertApiResponse();
         
-        package.Name= offerRequest.Name;
+        package.Name = offerRequest.Name;
         
         _context.Packages.Update(package);
         _context.Update(response.Value!);
@@ -117,7 +123,7 @@ public class OfferService<T> : IOfferService<T> where T : Offer
         if (!await CheckDependency(id))
             return new BadRequest("The offer is in use");
 
-        var package = await _context.Packages.Where(x => x.Name == offer.Name).FirstOrDefaultAsync();
+        var package = await _context.Packages.FirstOrDefaultAsync(x => x.SingleOfferId == offer.Id);
 
         if (package is null) return new BadRequest("The offer is not a single offer");
 

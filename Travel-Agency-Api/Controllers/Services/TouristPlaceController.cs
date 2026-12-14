@@ -29,7 +29,7 @@ public class TouristPlaceController : TravelAgencyController
     [AllowAnonymous]
     public async Task<IActionResult> Get(ODataQueryOptions<TouristPlace> options)
     {
-        var user = GetUser().Value!;
+        var user = CurrentUser;
         var response = await _query.Get(user);
 
         return OdataResponse(response, options);
@@ -39,7 +39,7 @@ public class TouristPlaceController : TravelAgencyController
     [AllowAnonymous]
     public async Task<IActionResult> Get([FromODataUri] Guid key, ODataQueryOptions<TouristPlace> options)
     {
-        var user = GetUser().Value!;
+        var user = CurrentUser;
         var response = await _query.Get(user);
 
         return OdataSingleResponse(response, options, x => x.Id == key);
@@ -48,21 +48,21 @@ public class TouristPlaceController : TravelAgencyController
     [HttpPost]
     public async Task<IActionResult> CreateTouristPlace([FromBody] TouristPlaceRequest touristPlace)
     {
-        var user = GetUser().Value;
+        var user = CurrentUser;
         return ToResponse(await _touristPlaceService.CreateTouristPlace(touristPlace, user!));
     }
 
     [HttpPut("{id}")]
     public async Task<IActionResult> UpdateTouristPlace(Guid id, [FromBody] TouristPlaceRequest touristPlace)
     {
-        var user = GetUser().Value;
+        var user = CurrentUser;
         return ToResponse(await _touristPlaceService.UpdateTouristPlace(id, touristPlace, user!));
     }
 
     [HttpDelete("{id}")]
     public async Task<IActionResult> DeleteTouristPlace(Guid id)
     {
-        var user = GetUser().Value;
+        var user = CurrentUser;
         return ToResponse(await _touristPlaceService.DeleteTouristPlace(id, user!));
     }
 }

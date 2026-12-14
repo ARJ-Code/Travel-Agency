@@ -41,7 +41,7 @@ public class AuthController : TravelAgencyController
     [Authorize]
     public async Task<IActionResult> ChangePassword([FromBody] ChangePasswordRequest request)
     {
-        var user = GetUser().Value!;
+        var user = CurrentUser!;
         return ToResponse(await _authService.ChangePassword(request, user));
     }
 
@@ -49,7 +49,7 @@ public class AuthController : TravelAgencyController
     [Authorize]
     public async Task<IActionResult> Renew()
     {
-        var user = GetUser().Value!;
+        var user = CurrentUser!;
         return LoginResponse(await _authService.Renew(user));
     }
 

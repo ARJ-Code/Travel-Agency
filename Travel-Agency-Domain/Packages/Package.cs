@@ -20,6 +20,11 @@ public class Package : Entity
 
     public bool IsSingleOffer { get; set; }
 
+    // the offer of a single offer package, created and removed with it
+    public Guid? SingleOfferId { get; set; }
+
+    public Offer? SingleOffer { get; set; }
+
     public ICollection<HotelOffer> HotelOffers { get; set; } = null!;
 
     public ICollection<ExcursionOffer> ExcursionOffers { get; set; } = null!;

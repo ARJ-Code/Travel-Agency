@@ -13,7 +13,7 @@ public class PublicQuery<T> : IQueryEntity<T> where T : Entity
         _context = context;
     }
 
-    public Task<ApiResponse<IQueryable<T>>> Get(UserBasic _)
+    public Task<ApiResponse<IQueryable<T>>> Get(UserBasic? _)
     {
         return Task.FromResult(new ApiResponse<IQueryable<T>>(_context.Set<T>().AsNoTracking()));
     }

@@ -29,7 +29,7 @@ public class ReserveTouristController : TravelAgencyController
     [Authorize(Policy = Policies.ReserveTouristAgency)]
     public async Task<IActionResult> Get(ODataQueryOptions<ReserveTourist> options)
     {
-        var user = GetUser().Value!;
+        var user = CurrentUser;
         var response = await _query.Get(user);
 
         return OdataResponse(response, options);
@@ -39,7 +39,7 @@ public class ReserveTouristController : TravelAgencyController
     [Authorize(Policy = Policies.ReserveTouristAgency)]
     public async Task<IActionResult> Get([FromODataUri] Guid key, ODataQueryOptions<ReserveTourist> options)
     {
-        var user = GetUser().Value!;
+        var user = CurrentUser;
         var response = await _query.Get(user);
 
         return OdataSingleResponse(response, options, x => x.Id == key);
@@ -50,7 +50,7 @@ public class ReserveTouristController : TravelAgencyController
     [Authorize(Roles = Roles.Tourist)]
     public async Task<IActionResult> CreateReserveTourist([FromBody] ReserveTouristRequest reserveTourist)
     {
-        var user = GetUser().Value;
+        var user = CurrentUser;
         return ToResponse(await _reserveTouristService.CreateReserve(reserveTourist, user!));
     }
 }

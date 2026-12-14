@@ -14,9 +14,9 @@ public class UserAppQuery : IQueryEntity<User>
         _context = context;
     }
 
-    public Task<ApiResponse<IQueryable<User>>> Get(UserBasic userBasic)
+    public Task<ApiResponse<IQueryable<User>>> Get(UserBasic? userBasic)
     {
-        if (userBasic.Role != Roles.AdminApp)
+        if (userBasic?.Role != Roles.AdminApp)
             return Task.FromResult(
                 new Unauthorized<IQueryable<User>>("You are not an admin app") as ApiResponse<IQueryable<User>>);
 

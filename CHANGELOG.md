@@ -13,6 +13,8 @@ follows [Semantic Versioning](https://semver.org/).
 - Release workflow: every version merged into `main` publishes the GitHub
   release `vX.Y.Z` and the API image `ghcr.io/arj-code/travel-agency-api`.
 - `develop` branch, `CHANGELOG.md` and `scripts/release.sh`.
+- Integration tests (`Travel-Agency-Tests`): the API on a real PostgreSQL
+  with Testcontainers.
 
 ### Changed
 
@@ -27,6 +29,36 @@ follows [Semantic Versioning](https://semver.org/).
 - The seed reads the connection string from
   `ConnectionStrings__DefaultConnection`, by default the local database.
 - The `makefile` works on macOS and Linux.
+- The API reads its configuration the standard way (`appsettings.json`,
+  `appsettings.{Environment}.json`, user secrets in Development and
+  environment variables); `appsettings.Development.json` is no longer
+  required. `Jwt:Key` must have at least 64 bytes (HS512).
+- The tourist of a reaction is the user of the token; `touristId` in the
+  request is ignored.
+- Updating a reaction only changes its state.
+- Users of the agencies with the role `EmployeeAgency` can read the reserves
+  of their agency (they could sell tickets but not see them).
+- New migration `SingleOfferForeignKey`: a single offer package points to its
+  offer (`SingleOfferId`) instead of sharing its name.
+
+### Fixed
+
+- A malformed token in a public endpoint answered 500.
+- Concurrent reserves could sell more places than the availability of an
+  offer, and a failed reserve could leave its payment saved: reserves are
+  one transaction that locks the offers.
+- A reserve without people was accepted.
+- An offer could be saved without its single offer package.
+- Reactions: a tourist could change or delete the reactions of another, or
+  react in the name of another; updating used the wrong reaction; a repeated
+  reaction answered 404 (now 409).
+- Registering or removing users of an agency whose admin no longer exists
+  failed with a server error.
+- Changing the password accepted a password that registration rejects.
+- The admin of the app got a different id on every login.
+- A user of the agencies that no longer exists could match packages without
+  offers.
+- The JWT was signed with the key in ASCII and validated in UTF-8.
 
 ### Removed
 
@@ -39,4 +71,7 @@ follows [Semantic Versioning](https://semver.org/).
   its source.
 - Patched versions of Npgsql, `System.IdentityModel.Tokens.Jwt` and
   `Microsoft.Bcl.Cryptography`, which had known vulnerabilities.
-- Passwords are compared in constant time.
+- Passwords are compared in constant time, also the one of the admin.
+- The user of a request comes from the token validated by the authentication
+  middleware, no longer from decoding the header again without checking it.
+- Login answers the same to an unknown email and to a wrong password.

@@ -30,7 +30,7 @@ public class FacilityController : TravelAgencyController
     [AllowAnonymous]
     public async Task<IActionResult> Get(ODataQueryOptions<Facility> options)
     {
-        var user = GetUser().Value!;
+        var user = CurrentUser;
         var response = await _query.Get(user);
 
         return OdataResponse(response, options);
@@ -40,7 +40,7 @@ public class FacilityController : TravelAgencyController
     [AllowAnonymous]
     public async Task<IActionResult> Get([FromODataUri] Guid key, ODataQueryOptions<Facility> options)
     {
-        var user = GetUser().Value!;
+        var user = CurrentUser;
         var response = await _query.Get(user);
 
         return OdataSingleResponse(response, options, x => x.Id == key);
@@ -50,21 +50,21 @@ public class FacilityController : TravelAgencyController
     [HttpPost]
     public async Task<IActionResult> CreateFacility([FromBody] FacilityRequest facility)
     {
-        var user = GetUser().Value;
+        var user = CurrentUser;
         return ToResponse(await _facilityService.CreateFacility(facility, user!));
     }
 
     [HttpPut("{id}")]
     public async Task<IActionResult> UpdateFacility(Guid id, [FromBody] FacilityRequest facility)
     {
-        var user = GetUser().Value;
+        var user = CurrentUser;
         return ToResponse(await _facilityService.UpdateFacility(id, facility, user!));
     }
 
     [HttpDelete("{id}")]
     public async Task<IActionResult> DeleteFacility(Guid id)
     {
-        var user = GetUser().Value;
+        var user = CurrentUser;
         return ToResponse(await _facilityService.DeleteFacility(id, user!));
     }
 }

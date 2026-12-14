@@ -19,7 +19,7 @@ public class PackageService : IPackageService
     }
 
     public async Task<ApiResponse<IdResponse>> CreatePackage(PackageRequest request, UserBasic userBasic,
-        bool isSingleOffer = false)
+        Guid? singleOfferId = null)
     {
         var responsePermissions = await CheckPermissions(userBasic);
         if (!responsePermissions.Ok) return responsePermissions.ConvertApiResponse<IdResponse>();
@@ -31,7 +31,8 @@ public class PackageService : IPackageService
         if (!response.Ok) return response.ConvertApiResponse<IdResponse>();
 
         var package = response.Value!;
-        package.IsSingleOffer = isSingleOffer;
+        package.IsSingleOffer = singleOfferId is not null;
+        package.SingleOfferId = singleOfferId;
 
         _context.Packages.Add(package);
         await _context.SaveChangesAsync();
@@ -100,14 +101,15 @@ public class PackageService : IPackageService
         if (userBasic.Role != Roles.AdminAgency && userBasic.Role != Roles.ManagerAgency)
             return new Unauthorized<Guid>("You don't have permissions");
 
-        var agencyId = await _context.UserAgencies.Where(u => u.Id == userBasic.Id).Select(u => u.AgencyId)
+        var agencyId = await _context.UserAgencies.Where(u => u.Id == userBasic.Id).Select(u => (Guid?)u.AgencyId)
             .FirstOrDefaultAsync();
+        if (agencyId is null) return new Unauthorized<Guid>("You don't have permissions");
 
-        if (id is null) return new ApiResponse<Guid>(agencyId);
+        if (id is null) return new ApiResponse<Guid>(agencyId.Value);
 
         return id != agencyId
             ? new Unauthorized<Guid>("You don't have permissions")
-            : new ApiResponse<Guid>(agencyId);
+            : new ApiResponse<Guid>(agencyId.Value);
     }
 
     private async Task<ApiResponse<Package>> CheckRequest(PackageRequest request, Guid agencyId,

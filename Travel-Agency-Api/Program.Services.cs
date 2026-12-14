@@ -84,7 +84,7 @@ public static class ProgramServices
         services.AddScoped<SecurityService>();
     }
 
-    public static void AddDataBase(this IServiceCollection services, IConfigurationRoot configuration)
+    public static void AddDataBase(this IServiceCollection services, IConfiguration configuration)
     {
         // Obtener la cadena de conexión desde la configuración
         var connectionString = configuration.GetConnectionString("DefaultConnection");
@@ -99,8 +99,12 @@ public static class ProgramServices
         services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
             .AddJwtBearer(options =>
             {
+                // keep the claims of SecurityService.JwtAuth (id, name, role) with their own names
+                options.MapInboundClaims = false;
                 options.TokenValidationParameters = new TokenValidationParameters
                 {
+                    NameClaimType = MyClaims.Name,
+                    RoleClaimType = MyClaims.Role,
                     ValidateIssuer = true,
                     ValidateAudience = true,
                     ValidateLifetime = true,
@@ -136,7 +140,7 @@ public static class ProgramServices
                 policy => policy.RequireRole(Roles.AdminAgency, Roles.ManagerAgency, Roles.EmployeeAgency)));
         service.AddAuthorization(options =>
             options.AddPolicy(Policies.ReserveTouristAgency,
-                policy => policy.RequireRole(Roles.AdminAgency, Roles.ManagerAgency, Roles.Tourist)));
+                policy => policy.RequireRole(Roles.AdminAgency, Roles.ManagerAgency, Roles.EmployeeAgency, Roles.Tourist)));
     }
 
     private static IEdmModel GetEdmModel()

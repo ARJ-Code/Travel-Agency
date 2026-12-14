@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Travel_Agency_Core;
 using Travel_Agency_DataBase;
+using Travel_Agency_Domain.Reactions;
 using Travel_Agency_Logic.Core;
 using Travel_Agency_Logic.Request;
 using Travel_Agency_Logic.Response;
@@ -21,48 +22,30 @@ public class ReactionService : IReactionService
         if (!CheckPermissions(user))
             return new Unauthorized<IdResponse>("You don't have permissions");
 
-        var exists = await _context.Reactions
-            .AnyAsync(r => r.OfferId == reaction.OfferId && r.TouristId == reaction.TouristId);
-        if (exists)
-            return new NotFound<IdResponse>("Reaction already exists");
-
         var offer = await _context.Offers.FindAsync(reaction.OfferId);
         if (offer is null)
             return new NotFound<IdResponse>("Offer not found");
 
-        var tourist = await _context.Tourists.FindAsync(reaction.TouristId);
-        if (tourist is null)
-            return new NotFound<IdResponse>("Tourist not found");
+        var exists = await _context.Reactions
+            .AnyAsync(r => r.OfferId == reaction.OfferId && r.TouristId == user.Id);
+        if (exists)
+            return new Conflict<IdResponse>("Reaction already exists");
 
-        var entity = reaction.Reaction();
+        var entity = reaction.Reaction(user.Id);
         _context.Reactions.Add(entity);
         await _context.SaveChangesAsync();
 
         return new ApiResponse<IdResponse>(new IdResponse { Id = entity.Id });
     }
 
+    // only the state changes: a reaction stays on its offer
     public async Task<ApiResponse> UpdateReaction(Guid id, ReactionRequest reaction, UserBasic user)
     {
-        if (!CheckPermissions(user))
-            return new Unauthorized("You don't have permissions");
+        var check = await OwnReaction(id, user);
+        if (!check.Ok) return check.ConvertApiResponse();
 
-        var exists = await _context.Reactions
-            .AnyAsync(r => r.OfferId == reaction.OfferId && r.TouristId == reaction.TouristId);
-        if (!exists)
-            return new NotFound("Reaction not found");
-
-        var offer = await _context.Offers.FindAsync(reaction.OfferId);
-        if (offer is null)
-            return new NotFound("Offer not found");
-
-        var tourist = await _context.Tourists.FindAsync(reaction.TouristId);
-        if (tourist is null)
-            return new NotFound("Tourist not found");
-
-        var entity = reaction.Reaction(await _context.Reactions.FindAsync(id));
-        entity.Id = id;
-
-        _context.Update(entity);
+        var entity = check.Value!;
+        entity.ReactionState = reaction.ReactionState;
         await _context.SaveChangesAsync();
 
         return new ApiResponse();
@@ -70,17 +53,28 @@ public class ReactionService : IReactionService
 
     public async Task<ApiResponse> DeleteReaction(Guid id, UserBasic user)
     {
-        if (!CheckPermissions(user))
-            return new Unauthorized("You don't have permissions");
+        var check = await OwnReaction(id, user);
+        if (!check.Ok) return check.ConvertApiResponse();
 
-        var reaction = await _context.Reactions.FindAsync(id);
-        if (reaction is null)
-            return new NotFound("Reaction not found");
-
-        _context.Reactions.Remove(reaction);
+        _context.Reactions.Remove(check.Value!);
         await _context.SaveChangesAsync();
 
         return new ApiResponse();
+    }
+
+    private async Task<ApiResponse<Reaction>> OwnReaction(Guid id, UserBasic user)
+    {
+        if (!CheckPermissions(user))
+            return new Unauthorized<Reaction>("You don't have permissions");
+
+        var reaction = await _context.Reactions.FindAsync(id);
+        if (reaction is null)
+            return new NotFound<Reaction>("Reaction not found");
+
+        if (reaction.TouristId != user.Id)
+            return new Unauthorized<Reaction>("You don't have permissions");
+
+        return new ApiResponse<Reaction>(reaction);
     }
 
     private static bool CheckPermissions(UserBasic user)

@@ -30,7 +30,7 @@ public class HotelOfferController : TravelAgencyController
     [AllowAnonymous]
     public async Task<IActionResult> Get(ODataQueryOptions<HotelOffer> options)
     {
-        var user = GetUser().Value!;
+        var user = CurrentUser;
         var response = await _query.Get(user);
 
         return OdataResponse(response, options);
@@ -40,7 +40,7 @@ public class HotelOfferController : TravelAgencyController
     [AllowAnonymous]
     public async Task<IActionResult> Get([FromODataUri] Guid key, ODataQueryOptions<HotelOffer> options)
     {
-        var user = GetUser().Value!;
+        var user = CurrentUser;
         var response = await _query.Get(user);
 
         return OdataSingleResponse(response, options, x => x.Id == key);
@@ -50,21 +50,21 @@ public class HotelOfferController : TravelAgencyController
     [HttpPost]
     public async Task<IActionResult> CreateHotelOffer([FromBody] HotelOfferRequest hotelOffer)
     {
-        var user = GetUser().Value;
+        var user = CurrentUser;
         return ToResponse(await _hotelOfferService.CreateOffer(hotelOffer, user!));
     }
 
     [HttpPut("{id}")]
     public async Task<IActionResult> UpdateHotelOffer(Guid id, [FromBody] HotelOfferRequest hotelOffer)
     {
-        var user = GetUser().Value;
+        var user = CurrentUser;
         return ToResponse(await _hotelOfferService.UpdateOffer(id, hotelOffer, user!));
     }
 
     [HttpDelete("{id}")]
     public async Task<IActionResult> DeleteHotelOffer(Guid id)
     {
-        var user = GetUser().Value;
+        var user = CurrentUser;
         return ToResponse(await _hotelOfferService.DeleteOffer(id, user!));
     }
 }

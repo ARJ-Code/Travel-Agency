@@ -26,11 +26,10 @@ public class AuthenticationService : IAuthenticationService
         var response = LoginAdmin(request);
         if (response.Ok) return response;
 
+        // the same answer for an unknown email and a wrong password, so the emails cannot be discovered
         var user = await _context.Users.Where(u => u.Email == request.Email).SingleOrDefaultAsync();
-        if (user is null) return new NotFound<LoginResponse>("Incorrect email or password");
-
-        if (!SecurityService.CheckPassword(user.Password, request.Password))
-            return new BadRequest<LoginResponse>("Incorrect password or password");
+        if (user is null || !SecurityService.CheckPassword(user.Password, request.Password))
+            return new BadRequest<LoginResponse>("Incorrect email or password");
 
         return await LoginResponse(user.Id, user.Name, user.Role);
     }
@@ -81,6 +80,7 @@ public class AuthenticationService : IAuthenticationService
             return new Unauthorized<IdResponse>("You are not an admin of this agency");
 
         var admin = await _context.UserAgencies.FindAsync(user.Id);
+        if (admin is null) return new Unauthorized<IdResponse>("You are not an admin of this agency");
 
         if (userAgencyRequest.Role != Roles.EmployeeAgency && userAgencyRequest.Role != Roles.ManagerAgency)
             return new BadRequest<IdResponse>("Invalid role");
@@ -90,7 +90,7 @@ public class AuthenticationService : IAuthenticationService
 
         var entity = new UserAgency(userAgencyRequest.Name, userAgencyRequest.Email,
             SecurityService.EncryptPassword(userAgencyRequest.Password), userAgencyRequest.Role,
-            admin!.AgencyId);
+            admin.AgencyId);
 
         _context.Add(entity);
         await _context.SaveChangesAsync();
@@ -108,7 +108,7 @@ public class AuthenticationService : IAuthenticationService
 
         var admin = await _context.UserAgencies.FindAsync(userBasic.Id);
 
-        if (user.AgencyId != admin!.AgencyId)
+        if (admin is null || user.AgencyId != admin.AgencyId)
             return new Unauthorized("You are not an admin of this agency");
 
         if (admin.Id == user.Id)
@@ -168,6 +168,9 @@ public class AuthenticationService : IAuthenticationService
         if (!SecurityService.CheckPassword(user.Password, request.OldPassword))
             return new BadRequest("Incorrect password");
 
+        var valid = CheckPassword(request.NewPassword);
+        if (!valid.Ok) return valid;
+
         user.Password = SecurityService.EncryptPassword(request.NewPassword);
 
         _context.Update(user);
@@ -181,17 +184,23 @@ public class AuthenticationService : IAuthenticationService
         if (await _context.Users.CountAsync(u => u.Email == email) != 0)
             return new BadRequest("There is already a user with same email");
 
-        return password.Length <= 5 ? new BadRequest("The password is too short") : new ApiResponse();
+        return CheckPassword(password);
     }
+
+    private static ApiResponse CheckPassword(string password) =>
+        password.Length <= 5 ? new BadRequest("The password is too short") : new ApiResponse();
 
     private ApiResponse<LoginResponse> LoginAdmin(LoginRequest request)
     {
         var (user, password) = _securityService.AdminCredentials();
 
-        if (user != request.Email || password != request.Password) return new BadRequest<LoginResponse>();
+        if (string.IsNullOrEmpty(user) || string.IsNullOrEmpty(password) || user != request.Email ||
+            !SecurityService.SameSecret(password, request.Password))
+            return new BadRequest<LoginResponse>();
 
-        return new ApiResponse<LoginResponse>(new LoginResponse(Guid.NewGuid(), "Admin",
-            _securityService.JwtAuth(Guid.NewGuid(), "admin", Roles.AdminApp), Roles.AdminApp));
+        // a fixed id, so the admin keeps the same identity between logins and renewals
+        return new ApiResponse<LoginResponse>(new LoginResponse(SecurityService.AdminId, "Admin",
+            _securityService.JwtAuth(SecurityService.AdminId, "Admin", Roles.AdminApp), Roles.AdminApp));
     }
 
     private async Task<ApiResponse<LoginResponse>> LoginResponse(Guid id, string name, string role)

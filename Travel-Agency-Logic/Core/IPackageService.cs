@@ -7,7 +7,7 @@ namespace Travel_Agency_Logic.Core;
 public interface IPackageService
 {
     Task<ApiResponse<IdResponse>>
-        CreatePackage(PackageRequest request, UserBasic userBasic, bool isSingleOffer = false);
+        CreatePackage(PackageRequest request, UserBasic userBasic, Guid? singleOfferId = null);
 
     Task<ApiResponse> UpdatePackage(Guid id, PackageRequest request, UserBasic userBasic);
 
