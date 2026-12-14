@@ -11,9 +11,9 @@ The React client is the submodule `Travel-Agency-Client`
 ```sh
 dotnet build                     # build the solution
 dotnet test                      # integration tests (need Docker: PostgreSQL in Testcontainers)
-make dev                         # run the API (Travel-Agency-Api)
+make dev                         # run the API (TravelAgency.Api)
 make db                          # apply the EF Core migrations
-make migrate name=<Name>         # add a migration in Travel-Agency-DataBase
+make migrate name=<Name>         # add a migration in TravelAgency.DataBase
 make seed                        # migrate and seed the database with test data
 make client                      # run the React client (submodule)
 docker compose up                # PostgreSQL, seed and the API on http://localhost:5000
@@ -22,22 +22,22 @@ docker compose up                # PostgreSQL, seed and the API on http://localh
 ## Layout
 
 ```
-Travel-Agency-Core/        ApiResponse, Entity, UserBasic, Roles, Policies, enums
-Travel-Agency-Domain/      entities: Agency, City, Offers, Packages, Payments (reserves), Services, Users
-Travel-Agency-DataBase/    TravelAgencyContext, Configurations (Fluent API), Migrations,
+TravelAgency.Core/        ApiResponse, Entity, UserBasic, Roles, Policies, enums
+TravelAgency.Domain/      entities: Agency, City, Offers, Packages, Payments (reserves), Services, Users
+TravelAgency.DataBase/    TravelAgencyContext, Configurations (Fluent API), Migrations,
                            Queries (IQueryEntity<T>: what each user can read)
-Travel-Agency-Logic/       services (commands): Auth, Offers, Packages, Reserves, Services,
+TravelAgency.Logic/       services (commands): Auth, Offers, Packages, Reserves, Services,
                            Images (Cloudinary), Reactions; Request/Response DTOs; SecurityService (JWT, hashing)
-Travel-Agency-Api/         controllers (TravelAgencyController base), Program.Services.cs (DI,
+TravelAgency.Api/         controllers (TravelAgencyController base), Program.Services.cs (DI,
                            auth, OData EDM model, policies)
-Travel-Agency-Seed/        console app that migrates and seeds from Data/*.json
-Travel-Agency-Tests/       integration tests: ApiFactory (the API on PostgreSQL 16 in Testcontainers),
+TravelAgency.Seed/        console app that migrates and seeds from Data/*.json
+TravelAgency.Tests/       integration tests: ApiFactory (the API on PostgreSQL 16 in Testcontainers),
                            Scenario (builds users, offers and reserves through the API)
 ```
 
 Reads go through `IQueryEntity<T>` and are exposed with OData
 (`OdataResponse` in `TravelAgencyController`); writes go through the
-services of `Travel-Agency-Logic`, which return `ApiResponse` /
+services of `TravelAgency.Logic`, which return `ApiResponse` /
 `ApiResponse<T>` and the controllers turn them into HTTP with `ToResponse`.
 Every entity exposed with OData must be registered in `GetEdmModel` and its
 query in `AddAllServices`.

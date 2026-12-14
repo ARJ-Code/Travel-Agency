@@ -1,0 +1,158 @@
+using System.Net.Http.Headers;
+using System.Net.Http.Json;
+using System.Text.Json;
+using TravelAgency.Core.Enums;
+using TravelAgency.Domain;
+using TravelAgency.Domain.Images;
+using TravelAgency.Domain.Services;
+using TravelAgency.Logic.Request;
+
+namespace TravelAgency.Tests.Infrastructure;
+
+public record Session(Guid Id, string Token, Guid? AgencyId = null);
+
+// Builds the data of a test through the API (users, offers, reserves) and the database (the
+// services that the app admin manages). Every name is unique, so tests can share the database.
+public class Scenario
+{
+    private readonly ApiFactory _factory;
+
+    public Scenario(ApiFactory factory)
+    {
+        _factory = factory;
+    }
+
+    public static string Unique(string prefix) => $"{prefix}-{Guid.NewGuid():N}";
+
+    public static long InDays(int days) => DateTimeOffset.UtcNow.AddDays(days).ToUnixTimeMilliseconds();
+
+    public HttpClient Client(Session? session = null) => Client(session?.Token);
+
+    public HttpClient Client(string? token)
+    {
+        var client = _factory.CreateClient();
+        if (token is not null)
+            client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
+        return client;
+    }
+
+    public static async Task<JsonElement> Value(HttpResponseMessage response)
+    {
+        var body = await response.Content.ReadFromJsonAsync<JsonElement>();
+        return body.GetProperty("value");
+    }
+
+    public static UserIdentityRequest Identity() => new()
+    {
+        Name = Unique("person"), IdentityDocument = Unique("document"), Nationality = "Cuba"
+    };
+
+    public async Task<Session> Tourist()
+    {
+        var response = await Client().PostAsJsonAsync("auth/register/tourist", new RegisterTouristRequest
+        {
+            Email = $"{Unique("tourist")}@tests.com", Password = "password", Name = "Tourist",
+            UserIdentity = Identity()
+        });
+        response.EnsureSuccessStatusCode();
+        var value = await Value(response);
+
+        return new Session(value.GetProperty("id").GetGuid(), value.GetProperty("token").GetString()!);
+    }
+
+    // the admin of a new agency
+    public async Task<Session> Agency()
+    {
+        var response = await Client().PostAsJsonAsync("auth/register/agency", new RegisterAgencyRequest
+        {
+            Email = $"{Unique("agency")}@tests.com", Password = "password", Name = "Admin",
+            NameAgency = Unique("agency"), FaxNumber = 1, Address = "Address"
+        });
+        response.EnsureSuccessStatusCode();
+        var value = await Value(response);
+
+        return new Session(value.GetProperty("id").GetGuid(), value.GetProperty("token").GetString()!,
+            value.GetProperty("agencyId").GetGuid());
+    }
+
+    // a user of the agency with the role (EmployeeAgency or ManagerAgency), logged in
+    public async Task<Session> AgencyUser(Session admin, string role)
+    {
+        var email = $"{Unique("user")}@tests.com";
+        var register = await Client(admin).PostAsJsonAsync("UserAgency", new RegisterUserAgencyRequest
+        {
+            Email = email, Password = "password", Name = "User", Role = role
+        });
+        register.EnsureSuccessStatusCode();
+
+        return await Login(email, "password");
+    }
+
+    public async Task<Session> Login(string email, string password)
+    {
+        var response = await Client().PostAsJsonAsync("auth/login", new LoginRequest
+        {
+            Email = email, Password = password
+        });
+        response.EnsureSuccessStatusCode();
+        var value = await Value(response);
+
+        return new Session(value.GetProperty("id").GetGuid(), value.GetProperty("token").GetString()!);
+    }
+
+    public async Task<Guid> Hotel()
+    {
+        return await _factory.WithContext(async context =>
+        {
+            var image = new Image(Unique("image"), $"https://images.tests.com/{Guid.NewGuid():N}");
+            context.Add(image);
+            var city = new City(Unique("city"), "Cuba", image.Id);
+            context.Add(city);
+            await context.SaveChangesAsync();
+
+            var place = new TouristPlace(Unique("place"), "Description", "Address", city.Id, image.Id);
+            context.Add(place);
+            await context.SaveChangesAsync();
+
+            var hotel = new Hotel(Unique("hotel"), HotelCategory.FiveStars, place.Id, image.Id);
+            context.Add(hotel);
+            await context.SaveChangesAsync();
+
+            return hotel.Id;
+        });
+    }
+
+    public async Task<Guid> Image()
+    {
+        return await _factory.WithContext(async context =>
+        {
+            var image = new Image(Unique("image"), $"https://images.tests.com/{Guid.NewGuid():N}");
+            context.Add(image);
+            await context.SaveChangesAsync();
+            return image.Id;
+        });
+    }
+
+    // a hotel offer of the agency, which also creates its single offer package
+    public async Task<Guid> HotelOffer(Session agency, int availability = 10, double price = 100)
+    {
+        var response = await Client(agency).PostAsJsonAsync("HotelOffer", new HotelOfferRequest
+        {
+            Name = Unique("offer"), Availability = availability, Description = "Description", Price = price,
+            StartDate = InDays(10), EndDate = InDays(15), ImageId = await Image(), Facilities = [],
+            HotelId = await Hotel()
+        });
+        response.EnsureSuccessStatusCode();
+
+        return (await Value(response)).GetProperty("id").GetGuid();
+    }
+
+    public Task<HttpResponseMessage> ReserveOffer(Session tourist, Guid offerId, int people = 1)
+    {
+        return Client(tourist).PostAsJsonAsync("ReserveTourist", new ReserveTouristRequest
+        {
+            Id = offerId, IsSingleOffer = true, CreditCard = "4242424242424242", UserIdentity = Identity(),
+            UserIdentities = Enumerable.Range(0, people).Select(_ => Identity()).ToList()
+        });
+    }
+}

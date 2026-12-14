@@ -34,11 +34,11 @@ jobs:
           key: nuget-${{ hashFiles('**/*.csproj', 'Directory.Build.props') }}
           restore-keys: nuget-
       - name: Restore
-        run: dotnet restore Travel-Agency.sln
+        run: dotnet restore TravelAgency.sln
       - name: Build
-        run: dotnet build Travel-Agency.sln --no-restore -c Release
+        run: dotnet build TravelAgency.sln --no-restore -c Release
       - name: Test
-        run: dotnet test Travel-Agency.sln --no-build -c Release
+        run: dotnet test TravelAgency.sln --no-build -c Release
 
   docker:
     name: Docker image (API)
@@ -50,7 +50,7 @@ jobs:
       - uses: docker/build-push-action@v6
         with:
           context: .
-          file: Travel-Agency-Api/Dockerfile
+          file: TravelAgency.Api/Dockerfile
           push: false
           cache-from: type=gha
           cache-to: type=gha,mode=max

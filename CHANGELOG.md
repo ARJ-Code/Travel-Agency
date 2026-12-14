@@ -13,11 +13,15 @@ follows [Semantic Versioning](https://semver.org/).
 - Release workflow: every version merged into `main` publishes the GitHub
   release `vX.Y.Z` and the API image `ghcr.io/arj-code/travel-agency-api`.
 - `develop` branch, `CHANGELOG.md` and `scripts/release.sh`.
-- Integration tests (`Travel-Agency-Tests`): the API on a real PostgreSQL
+- Integration tests (`TravelAgency.Tests`): the API on a real PostgreSQL
   with Testcontainers.
 
 ### Changed
 
+- Projects, folders and namespaces follow the .NET naming: `TravelAgency.Api`,
+  `TravelAgency.Core`, `TravelAgency.DataBase`, `TravelAgency.Domain`,
+  `TravelAgency.Logic`, `TravelAgency.Seed`, `TravelAgency.Tests` and
+  `TravelAgency.sln` (they were `Travel-Agency-X` and `Travel_Agency_X`).
 - .NET 10 (was .NET 7, out of support), with EF Core 10, Npgsql 10, OData 9
   and the JWT packages updated; the target framework is set once in
   `Directory.Build.props`.
