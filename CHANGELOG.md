@@ -86,6 +86,12 @@ follows [Semantic Versioning](https://semver.org/).
   of their agency (they could sell tickets but not see them).
 - New migration `SingleOfferForeignKey`: a single offer package points to its
   offer (`SingleOfferId`) instead of sharing its name.
+- New migrations `RenameReserveQuantity` (renames the column `Cant` of
+  `Reserves`) and `OfferReservedPlaces` (adds `Offers.Reserved`, filled with
+  the places already reserved). Every migration of this version keeps the
+  data: apply them with `make db` (or `dotnet ef database update`).
+- The availability of a package and the dependencies of an offer are checked
+  in one or two queries instead of one per offer.
 
 ### Fixed
 
@@ -108,8 +114,7 @@ follows [Semantic Versioning](https://semver.org/).
 
 ### Removed
 
-- Unused packages: Swashbuckle, `Microsoft.AspNetCore.OpenApi` and
-  `Microsoft.AspNetCore.Mvc.NewtonsoftJson`.
+- Unused packages: Swashbuckle and `Microsoft.AspNetCore.Mvc.NewtonsoftJson`.
 
 ### Security
 
@@ -119,7 +124,6 @@ follows [Semantic Versioning](https://semver.org/).
   password hash. Those navigations can no longer be expanded, a user is only
   expanded with an explicit `$select`, and the password hash is never in a
   response (it was in `/UserAgency` and `/UserApp`).
-
 - The seed no longer has the connection string of the hosted database in
   its source.
 - Patched versions of Npgsql, `System.IdentityModel.Tokens.Jwt` and
