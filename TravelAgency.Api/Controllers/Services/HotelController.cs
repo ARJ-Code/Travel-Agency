@@ -50,7 +50,7 @@ public class HotelController : TravelAgencyController
     public async Task<IActionResult> CreateHotel([FromBody] HotelRequest hotel)
     {
         var user = CurrentUser;
-        return ToResponse(await _hotelService.CreateHotel(hotel, user!));
+        return ToCreated(await _hotelService.CreateHotel(hotel, user!));
     }
 
     [HttpPut("{id}")]

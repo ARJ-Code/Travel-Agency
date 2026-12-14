@@ -18,7 +18,7 @@ public class UserAppQuery : IQueryEntity<User>
     {
         if (userBasic?.Role != Roles.AdminApp)
             return Task.FromResult(
-                new Unauthorized<IQueryable<User>>("You are not an admin app") as ApiResponse<IQueryable<User>>);
+                new Forbidden<IQueryable<User>>("You are not an admin app") as ApiResponse<IQueryable<User>>);
 
         return Task.FromResult(new ApiResponse<IQueryable<User>>(
             _context.Users.AsNoTracking().Where(x => x.Role == Roles.EmployeeApp)));

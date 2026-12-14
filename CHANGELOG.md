@@ -18,6 +18,18 @@ follows [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- **Breaking:** standard HTTP responses instead of the `{ ok, value, message }`
+  envelope with 202 for everything. Reads answer 200 with the value itself
+  (the array or the object), creations 201 with `{ "id": ... }`, the
+  `auth` endpoints 200 with the session, updates and deletes 204 without a
+  body. Errors are ProblemDetails (`application/problem+json`) with the
+  message in `detail`; unhandled errors are a 500 without internal details.
+- **Breaking:** refusals of an authenticated user are 403 (they were 401);
+  401 is only for a missing or invalid token. A repeated reaction is 409.
+- **Breaking:** CORS only allows the origins of `Cors:Origins` (by default
+  `http://localhost:3000`, the client in development); it allowed any.
+- An invalid OData query is a 400 with the reason; other errors of a query
+  are no longer reported as an invalid query.
 - Projects, folders and namespaces follow the .NET naming: `TravelAgency.Api`,
   `TravelAgency.Core`, `TravelAgency.DataBase`, `TravelAgency.Domain`,
   `TravelAgency.Logic`, `TravelAgency.Seed`, `TravelAgency.Tests` and

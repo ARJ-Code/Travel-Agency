@@ -36,7 +36,8 @@ public class AccountTests
 
         Assert.Equal(HttpStatusCode.BadRequest, unknown.StatusCode);
         Assert.Equal(unknown.StatusCode, wrong.StatusCode);
-        Assert.Equal(await unknown.Content.ReadAsStringAsync(), await wrong.Content.ReadAsStringAsync());
+        Assert.Equal((await Scenario.Value(unknown)).GetProperty("detail").GetString(),
+            (await Scenario.Value(wrong)).GetProperty("detail").GetString());
     }
 
     [Fact]
@@ -78,6 +79,6 @@ public class AccountTests
             Role = Roles.EmployeeAgency
         });
 
-        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
     }
 }

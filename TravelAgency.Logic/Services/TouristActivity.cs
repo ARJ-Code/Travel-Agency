@@ -20,7 +20,7 @@ public class TouristActivityService : ITouristActivityService
         UserBasic user)
     {
         if (!Helpers.CheckPermissions(user))
-            return new Unauthorized<IdResponse>("You don't have permissions");
+            return new Forbidden<IdResponse>("You don't have permissions");
 
         if (await _context.TouristActivities.AnyAsync(ta => ta.Name == touristActivity.Name))
             return new NotFound<IdResponse>("The tourist activity with same name already exists");
@@ -36,7 +36,7 @@ public class TouristActivityService : ITouristActivityService
         UserBasic user)
     {
         if (!Helpers.CheckPermissions(user))
-            return new Unauthorized("You don't have permissions");
+            return new Forbidden("You don't have permissions");
 
         var touristActivity = await _context.TouristActivities.FindAsync(id);
         if (touristActivity is null) return new NotFound("Tourist activity not found");
@@ -59,7 +59,7 @@ public class TouristActivityService : ITouristActivityService
     public async Task<ApiResponse> DeleteTouristActivity(Guid id, UserBasic user)
     {
         if (!Helpers.CheckPermissions(user))
-            return new Unauthorized("You don't have permissions");
+            return new Forbidden("You don't have permissions");
 
         var inUse = await CheckDependency(id);
         if (!inUse.Ok) return inUse;

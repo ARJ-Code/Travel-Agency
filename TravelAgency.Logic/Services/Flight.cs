@@ -19,7 +19,7 @@ public class FlightService : IFlightService
     public async Task<ApiResponse<IdResponse>> CreateFlight(FlightRequest flight, UserBasic user)
     {
         if (!Helpers.CheckPermissions(user))
-            return new Unauthorized<IdResponse>("You don't have permissions");
+            return new Forbidden<IdResponse>("You don't have permissions");
 
         if (await CheckIfFlightExists(flight))
             return new NotFound<IdResponse>("The flight already exists");
@@ -37,7 +37,7 @@ public class FlightService : IFlightService
     public async Task<ApiResponse> UpdateFlight(Guid id, FlightRequest flightRequest, UserBasic user)
     {
         if (!Helpers.CheckPermissions(user))
-            return new Unauthorized("You don't have permissions");
+            return new Forbidden("You don't have permissions");
 
         var flight = await _context.Flights.FindAsync(id);
         if (flight is null)
@@ -64,7 +64,7 @@ public class FlightService : IFlightService
     public async Task<ApiResponse> DeleteFlight(Guid id, UserBasic user)
     {
         if (!Helpers.CheckPermissions(user))
-            return new Unauthorized("You don't have permissions");
+            return new Forbidden("You don't have permissions");
 
         var inUse = await CheckDependency(id);
         if (!inUse.Ok) return inUse;

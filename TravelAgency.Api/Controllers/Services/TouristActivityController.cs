@@ -50,7 +50,7 @@ public class TouristActivityController : TravelAgencyController
     public async Task<IActionResult> CreateTouristActivity([FromBody] TouristActivityRequest touristActivity)
     {
         var user = CurrentUser;
-        return ToResponse(await _touristActivityService.CreateTouristActivity(touristActivity, user!));
+        return ToCreated(await _touristActivityService.CreateTouristActivity(touristActivity, user!));
     }
 
     [HttpPut("{id}")]

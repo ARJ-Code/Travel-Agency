@@ -20,7 +20,7 @@ public class HotelService : IHotelService
     public async Task<ApiResponse<IdResponse>> CreateHotel(HotelRequest hotel, UserBasic user)
     {
         if (!Helpers.CheckPermissions(user))
-            return new Unauthorized<IdResponse>("You don't have permissions");
+            return new Forbidden<IdResponse>("You don't have permissions");
 
         if (await _context.Hotels.AnyAsync(h => h.Name == hotel.Name))
             return new NotFound<IdResponse>("The hotel with same name already exists");
@@ -38,7 +38,7 @@ public class HotelService : IHotelService
     public async Task<ApiResponse> UpdateHotel(Guid id, HotelRequest hotelRequest, UserBasic user)
     {
         if (!Helpers.CheckPermissions(user))
-            return new Unauthorized("You don't have permissions");
+            return new Forbidden("You don't have permissions");
 
         var hotel = await _context.Hotels.Include(x => x.TouristPlace).Include(x => x.OverNightExcursions)
             .Include(x => x.Offers).Where(x => x.Id == id).FirstOrDefaultAsync();
@@ -66,7 +66,7 @@ public class HotelService : IHotelService
     public async Task<ApiResponse> DeleteHotel(Guid id, UserBasic user)
     {
         if (!Helpers.CheckPermissions(user))
-            return new Unauthorized("You don't have permissions");
+            return new Forbidden("You don't have permissions");
 
         var hotel = await _context.Hotels.Include(x => x.TouristPlace).Include(x => x.OverNightExcursions)
             .Include(x => x.Offers).Where(x => x.Id == id).FirstOrDefaultAsync();

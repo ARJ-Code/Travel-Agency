@@ -99,16 +99,16 @@ public class PackageService : IPackageService
     private async Task<ApiResponse<Guid>> CheckPermissions(UserBasic userBasic, Guid? id = null)
     {
         if (userBasic.Role != Roles.AdminAgency && userBasic.Role != Roles.ManagerAgency)
-            return new Unauthorized<Guid>("You don't have permissions");
+            return new Forbidden<Guid>("You don't have permissions");
 
         var agencyId = await _context.UserAgencies.Where(u => u.Id == userBasic.Id).Select(u => (Guid?)u.AgencyId)
             .FirstOrDefaultAsync();
-        if (agencyId is null) return new Unauthorized<Guid>("You don't have permissions");
+        if (agencyId is null) return new Forbidden<Guid>("You don't have permissions");
 
         if (id is null) return new ApiResponse<Guid>(agencyId.Value);
 
         return id != agencyId
-            ? new Unauthorized<Guid>("You don't have permissions")
+            ? new Forbidden<Guid>("You don't have permissions")
             : new ApiResponse<Guid>(agencyId.Value);
     }
 
@@ -129,7 +129,7 @@ public class PackageService : IPackageService
         {
             var offer = await _context.HotelOffers.FindAsync(item);
             if (offer is null) return new NotFound<Package>("Hotel offer not found");
-            if (offer.AgencyId != agencyId) return new Unauthorized<Package>("You don't have permissions");
+            if (offer.AgencyId != agencyId) return new Forbidden<Package>("You don't have permissions");
 
             if (!Helpers.ValidDate(offer.StartDate)) return new BadRequest<Package>("The offer has expired");
 
@@ -142,7 +142,7 @@ public class PackageService : IPackageService
         {
             var offer = await _context.ExcursionOffers.FindAsync(item);
             if (offer is null) return new NotFound<Package>("Excursion offer not found");
-            if (offer.AgencyId != agencyId) return new Unauthorized<Package>("You don't have permissions");
+            if (offer.AgencyId != agencyId) return new Forbidden<Package>("You don't have permissions");
 
             if (!Helpers.ValidDate(offer.StartDate)) return new BadRequest<Package>("The offer has expired");
 
@@ -155,7 +155,7 @@ public class PackageService : IPackageService
         {
             var offer = await _context.FlightOffers.FindAsync(item);
             if (offer is null) return new NotFound<Package>("Flight offer not found");
-            if (offer.AgencyId != agencyId) return new Unauthorized<Package>("You don't have permissions");
+            if (offer.AgencyId != agencyId) return new Forbidden<Package>("You don't have permissions");
 
             if (!Helpers.ValidDate(offer.StartDate)) return new BadRequest<Package>("The offer has expired");
 

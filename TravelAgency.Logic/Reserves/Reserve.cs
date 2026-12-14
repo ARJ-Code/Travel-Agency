@@ -45,7 +45,7 @@ public abstract class ReserveService<T1, T2> : IReserveService<T1, T2> where T1 
             return new NotFound<IdResponse>("Package not found");
 
         if (!await CheckPermissions(userBasic, package))
-            return new Unauthorized<IdResponse>("You don't have permissions");
+            return new Forbidden<IdResponse>("You don't have permissions");
 
         if (!Helpers.ValidDate(package.StartDate()))
             return new BadRequest<IdResponse>($"The {(package.IsSingleOffer ? "offer" : "package")} has expired");

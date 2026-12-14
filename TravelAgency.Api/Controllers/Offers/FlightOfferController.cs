@@ -51,7 +51,7 @@ public class FlightOfferController : TravelAgencyController
     public async Task<IActionResult> CreateFlightOffer([FromBody] FlightOfferRequest flightOffer)
     {
         var user = CurrentUser;
-        return ToResponse(await _flightOfferService.CreateOffer(flightOffer, user!));
+        return ToCreated(await _flightOfferService.CreateOffer(flightOffer, user!));
     }
 
     [HttpPut("{id}")]

@@ -63,7 +63,7 @@ public class AuthTests
     {
         var response = await _scenario.Client("not-a-jwt").GetAsync("HotelOffer");
 
-        Assert.Equal(HttpStatusCode.Accepted, response.StatusCode);
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
     }
 
     [Fact]

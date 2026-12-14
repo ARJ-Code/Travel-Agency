@@ -49,7 +49,7 @@ public class UserAppController : TravelAgencyController
     public async Task<IActionResult> RegisterUser([FromBody] RegisterUserAppRequest request)
     {
         var user = CurrentUser!;
-        return ToResponse(await _authService.RegisterUserApp(request, user));
+        return ToCreated(await _authService.RegisterUserApp(request, user));
     }
 
     [HttpDelete("{id}")]

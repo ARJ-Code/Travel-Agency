@@ -52,7 +52,7 @@ public class PackageController : TravelAgencyController
     public async Task<IActionResult> CreatePackage([FromBody] PackageRequest request)
     {
         var user = CurrentUser;
-        return ToResponse(await _packageService.CreatePackage(request, user!));
+        return ToCreated(await _packageService.CreatePackage(request, user!));
     }
 
     [HttpPut("{id}")]

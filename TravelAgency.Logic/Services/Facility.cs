@@ -19,7 +19,7 @@ public class FacilityService : IFacilityService
     public async Task<ApiResponse<IdResponse>> CreateFacility(FacilityRequest request, UserBasic user)
     {
         if (!Helpers.CheckPermissions(user))
-            return new Unauthorized<IdResponse>("You don't have permissions");
+            return new Forbidden<IdResponse>("You don't have permissions");
 
         if (await _context.Facilities.AnyAsync(a => a.Name == request.Name))
             return new NotFound<IdResponse>("The facility with same name already exists");
@@ -34,7 +34,7 @@ public class FacilityService : IFacilityService
     public async Task<ApiResponse> UpdateFacility(Guid id, FacilityRequest request, UserBasic user)
     {
         if (!Helpers.CheckPermissions(user))
-            return new Unauthorized("You don't have permissions");
+            return new Forbidden("You don't have permissions");
 
         var facility = await _context.Facilities.Include(x => x.Offers).Where(x => x.Id == id).FirstOrDefaultAsync();
         if (facility is null) return new NotFound("Facility not found");
@@ -56,7 +56,7 @@ public class FacilityService : IFacilityService
     public async Task<ApiResponse> DeleteFacility(Guid id, UserBasic user)
     {
         if (!Helpers.CheckPermissions(user))
-            return new Unauthorized("You don't have permissions");
+            return new Forbidden("You don't have permissions");
 
         var facility = await _context.Facilities.Include(x => x.Offers).Where(x => x.Id == id).FirstOrDefaultAsync();
         if (facility is null) return new NotFound("Facility not found");

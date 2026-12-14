@@ -51,7 +51,7 @@ public class ReactionController : TravelAgencyController
     public async Task<IActionResult> CreateReaction([FromBody] ReactionRequest request)
     {
         var user = CurrentUser;
-        return ToResponse(await _reactionService.CreateReaction(request, user!));
+        return ToCreated(await _reactionService.CreateReaction(request, user!));
     }
 
     [HttpPut("{id}")]

@@ -49,7 +49,7 @@ public class TouristPlaceController : TravelAgencyController
     public async Task<IActionResult> CreateTouristPlace([FromBody] TouristPlaceRequest touristPlace)
     {
         var user = CurrentUser;
-        return ToResponse(await _touristPlaceService.CreateTouristPlace(touristPlace, user!));
+        return ToCreated(await _touristPlaceService.CreateTouristPlace(touristPlace, user!));
     }
 
     [HttpPut("{id}")]

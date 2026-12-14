@@ -51,7 +51,7 @@ public class CityController : TravelAgencyController
     public async Task<IActionResult> CreateFacility([FromBody] CityRequest city)
     {
         var user = CurrentUser;
-        return ToResponse(await _cityService.CreateCity(city, user!));
+        return ToCreated(await _cityService.CreateCity(city, user!));
     }
 
     [HttpPut("{id}")]

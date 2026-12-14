@@ -51,7 +51,7 @@ public class FacilityController : TravelAgencyController
     public async Task<IActionResult> CreateFacility([FromBody] FacilityRequest facility)
     {
         var user = CurrentUser;
-        return ToResponse(await _facilityService.CreateFacility(facility, user!));
+        return ToCreated(await _facilityService.CreateFacility(facility, user!));
     }
 
     [HttpPut("{id}")]

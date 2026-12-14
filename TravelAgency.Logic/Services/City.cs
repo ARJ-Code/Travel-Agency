@@ -19,7 +19,7 @@ public class CityService : ICityService
     public async Task<ApiResponse<IdResponse>> CreateCity(CityRequest cityRequest, UserBasic userBasic)
     {
         if (!Helpers.CheckPermissions(userBasic))
-            return new Unauthorized<IdResponse>("You don't have permissions");
+            return new Forbidden<IdResponse>("You don't have permissions");
 
         if (await _context.Cities.AnyAsync(c => c.Name == cityRequest.Name && c.Country == cityRequest.Country))
             return new BadRequest<IdResponse>("The city with same name and country already exists");
@@ -34,7 +34,7 @@ public class CityService : ICityService
     public async Task<ApiResponse> UpdateCity(Guid id, CityRequest cityRequest, UserBasic userBasic)
     {
         if (!Helpers.CheckPermissions(userBasic))
-            return new Unauthorized("You don't have permissions");
+            return new Forbidden("You don't have permissions");
 
         var city = await _context.Cities.FindAsync(id);
         if (city is null) return new NotFound("City not found");
@@ -57,7 +57,7 @@ public class CityService : ICityService
     public async Task<ApiResponse> DeleteCity(Guid id, UserBasic userBasic)
     {
         if (!Helpers.CheckPermissions(userBasic))
-            return new Unauthorized("You don't have permissions");
+            return new Forbidden("You don't have permissions");
 
         var city = await _context.Cities.FindAsync(id);
         if (city is null) return new NotFound("City not found");

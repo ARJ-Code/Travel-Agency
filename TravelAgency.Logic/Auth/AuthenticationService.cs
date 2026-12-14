@@ -77,10 +77,10 @@ public class AuthenticationService : IAuthenticationService
         UserBasic user)
     {
         if (user.Role != Roles.AdminAgency)
-            return new Unauthorized<IdResponse>("You are not an admin of this agency");
+            return new Forbidden<IdResponse>("You are not an admin of this agency");
 
         var admin = await _context.UserAgencies.FindAsync(user.Id);
-        if (admin is null) return new Unauthorized<IdResponse>("You are not an admin of this agency");
+        if (admin is null) return new Forbidden<IdResponse>("You are not an admin of this agency");
 
         if (userAgencyRequest.Role != Roles.EmployeeAgency && userAgencyRequest.Role != Roles.ManagerAgency)
             return new BadRequest<IdResponse>("Invalid role");
@@ -101,7 +101,7 @@ public class AuthenticationService : IAuthenticationService
     public async Task<ApiResponse> RemoveUserAgency(Guid id, UserBasic userBasic)
     {
         if (userBasic.Role != Roles.AdminAgency)
-            return new Unauthorized("You are not an admin of this agency");
+            return new Forbidden("You are not an admin of this agency");
 
         var user = await _context.UserAgencies.FindAsync(id);
         if (user is null) return new NotFound("Not found user");
@@ -109,7 +109,7 @@ public class AuthenticationService : IAuthenticationService
         var admin = await _context.UserAgencies.FindAsync(userBasic.Id);
 
         if (admin is null || user.AgencyId != admin.AgencyId)
-            return new Unauthorized("You are not an admin of this agency");
+            return new Forbidden("You are not an admin of this agency");
 
         if (admin.Id == user.Id)
             return new BadRequest("You can't eliminate yourself");
@@ -124,7 +124,7 @@ public class AuthenticationService : IAuthenticationService
         UserBasic user)
     {
         if (user.Role != Roles.AdminApp)
-            return new Unauthorized<IdResponse>("You are not an admin of app");
+            return new Forbidden<IdResponse>("You are not an admin of app");
 
         var check = await CheckRegister(userAppRequest.Email, userAppRequest.Password);
         if (!check.Ok) return check.ConvertApiResponse<IdResponse>();
@@ -141,7 +141,7 @@ public class AuthenticationService : IAuthenticationService
     public async Task<ApiResponse> RemoveUserApp(Guid id, UserBasic userBasic)
     {
         if (userBasic.Role != Roles.AdminApp)
-            return new Unauthorized("You are not an admin of app");
+            return new Forbidden("You are not an admin of app");
 
         var user = await _context.Users.FindAsync(id);
         if (user is null) return new NotFound("Not found user");

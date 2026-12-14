@@ -1,6 +1,8 @@
 using System.Linq.Expressions;
+using System.Net;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.OData.Query;
+using Microsoft.OData;
 using TravelAgency.Core;
 using TravelAgency.Logic;
 
@@ -8,20 +10,30 @@ namespace TravelAgency.Api.Core;
 
 public abstract class TravelAgencyController : ControllerBase
 {
+    // 200 with the value, 204 without one, or the error as ProblemDetails (the message in "detail")
     protected IActionResult ToResponse<T>(ApiResponse<T> response)
     {
-        if (response.Value is null)
-            return StatusCode((int)response.Status,
-                new { ok = response.Ok, message = response.Message });
+        if (!response.Ok) return ToProblem(response.Status, response.Message);
 
-        return StatusCode((int)response.Status,
-            new { ok = response.Ok, value = response.Value, message = response.Message });
+        return response.Value is null ? NoContent() : Ok(response.Value);
     }
 
     protected IActionResult ToResponse(ApiResponse response)
     {
-        return StatusCode((int)response.Status,
-            new { ok = response.Ok, message = response.Message });
+        return response.Ok ? NoContent() : ToProblem(response.Status, response.Message);
+    }
+
+    // 201 with the created resource (usually its id)
+    protected IActionResult ToCreated<T>(ApiResponse<T> response)
+    {
+        if (!response.Ok) return ToProblem(response.Status, response.Message);
+
+        return StatusCode(StatusCodes.Status201Created, response.Value);
+    }
+
+    private ObjectResult ToProblem(HttpStatusCode status, string message)
+    {
+        return Problem(detail: message, statusCode: (int)status);
     }
 
     protected IActionResult OdataResponse<T>(ApiResponse<IQueryable<T>> response, ODataQueryOptions<T> options,
@@ -39,27 +51,24 @@ public abstract class TravelAgencyController : ControllerBase
     private IActionResult OdataResponse<T>(ApiResponse<IQueryable<T>> response, ODataQueryOptions<T> options,
         Expression<Func<T, bool>>? filter, bool single)
     {
-        if (response.Value is null)
-            return StatusCode((int)response.Status,
-                new { ok = response.Ok, message = response.Message });
+        if (!response.Ok) return ToProblem(response.Status, response.Message);
 
+        IQueryable<object> query;
         try
         {
-            var query = options.ApplyTo(response.Value.Where(filter ?? (_ => true)))
-                .AsQueryable() as IQueryable<object>;
-            var value = single ? query!.SingleOrDefault() : query;
-            if (value is null)
-                return NotFound(new { ok = false, message = "Not found element" });
-
-            return StatusCode((int)response.Status,
-                new { ok = response.Ok, value, message = response.Message });
+            query = (IQueryable<object>)options.ApplyTo(response.Value!.Where(filter ?? (_ => true)));
         }
-        catch
+        catch (ODataException e)
         {
-            return BadRequest(new { ok = false, message = "Invalid query" });
+            // only the errors of the query itself; anything else is a server error
+            return ToProblem(HttpStatusCode.BadRequest, $"Invalid query: {e.Message}");
         }
-    }
 
+        if (!single) return Ok(query);
+
+        var value = query.SingleOrDefault();
+        return value is null ? ToProblem(HttpStatusCode.NotFound, "Not found element") : Ok(value);
+    }
 
     // The user of the token, which the authentication middleware already validated; null when the
     // request has no valid token (only possible in [AllowAnonymous] endpoints).
