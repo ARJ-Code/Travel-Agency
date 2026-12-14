@@ -27,6 +27,8 @@ follows [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- README in English: features, architecture, design decisions, getting
+  started with Docker, configuration, the API contract, tests and CI/CD.
 - **Breaking:** standard HTTP responses instead of the `{ ok, value, message }`
   envelope with 202 for everything. Reads answer 200 with the value itself
   (the array or the object), creations 201 with `{ "id": ... }`, the
