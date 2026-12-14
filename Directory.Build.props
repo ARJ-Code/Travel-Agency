@@ -2,7 +2,7 @@
     <!-- Version of the whole solution: scripts/release.sh bumps it and the
          release workflow publishes vX.Y.Z when it has no tag yet. -->
     <PropertyGroup>
-        <Version>0.0.0</Version>
+        <Version>1.0.1</Version>
         <TargetFramework>net10.0</TargetFramework>
         <ImplicitUsings>enable</ImplicitUsings>
         <Nullable>enable</Nullable>
