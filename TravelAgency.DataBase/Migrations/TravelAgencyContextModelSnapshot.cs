@@ -274,6 +274,9 @@ namespace TravelAgency.DataBase.Migrations
                     b.Property<double>("Price")
                         .HasColumnType("double precision");
 
+                    b.Property<int>("Reserved")
+                        .HasColumnType("integer");
+
                     b.Property<long>("StartDate")
                         .HasColumnType("bigint");
 
@@ -373,9 +376,6 @@ namespace TravelAgency.DataBase.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
-                    b.Property<int>("Cant")
-                        .HasColumnType("integer");
-
                     b.Property<string>("Discriminator")
                         .IsRequired()
                         .HasMaxLength(21)
@@ -386,6 +386,9 @@ namespace TravelAgency.DataBase.Migrations
 
                     b.Property<Guid>("PaymentId")
                         .HasColumnType("uuid");
+
+                    b.Property<int>("Quantity")
+                        .HasColumnType("integer");
 
                     b.Property<Guid>("UserId")
                         .HasColumnType("uuid");

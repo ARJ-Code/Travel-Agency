@@ -26,7 +26,7 @@ public class ReserveTests
 
         Assert.True(response.IsSuccessStatusCode);
         var reserved = await _factory.WithContext(context =>
-            context.Reserves.Where(r => r.Offers.Any(o => o.Id == offer)).SumAsync(r => r.Cant));
+            context.Reserves.Where(r => r.Offers.Any(o => o.Id == offer)).SumAsync(r => r.Quantity));
         Assert.Equal(2, reserved);
     }
 
@@ -67,8 +67,25 @@ public class ReserveTests
         Assert.All(responses.Where(r => !r.IsSuccessStatusCode),
             r => Assert.Equal(HttpStatusCode.BadRequest, r.StatusCode));
         var reserved = await _factory.WithContext(context =>
-            context.Reserves.Where(r => r.Offers.Any(o => o.Id == offer)).SumAsync(r => r.Cant));
+            context.Reserves.Where(r => r.Offers.Any(o => o.Id == offer)).SumAsync(r => r.Quantity));
         Assert.Equal(availability, reserved);
+        Assert.Equal(availability, await _factory.WithContext(context =>
+            context.Offers.Where(o => o.Id == offer).Select(o => o.Reserved).SingleAsync()));
+    }
+
+    [Fact]
+    public async Task An_offer_shows_its_reserved_places_but_not_its_reserves()
+    {
+        var offer = await _scenario.HotelOffer(await _scenario.Agency(), availability: 5);
+        (await _scenario.ReserveOffer(await _scenario.Tourist(), offer, people: 2)).EnsureSuccessStatusCode();
+
+        var read = await _scenario.Client().GetAsync($"HotelOffer/{offer}?$select=availability,reserved");
+        var expand = await _scenario.Client().GetAsync($"HotelOffer/{offer}?$expand=reserves");
+
+        var value = await Scenario.Value(read);
+        Assert.Equal(5, value.GetProperty("availability").GetInt32());
+        Assert.Equal(2, value.GetProperty("reserved").GetInt32());
+        Assert.Equal(HttpStatusCode.BadRequest, expand.StatusCode);
     }
 
     [Fact]

@@ -43,7 +43,10 @@ services of `TravelAgency.Logic`, which return `ApiResponse` /
 (200 with the value, 204 without one) or `ToCreated` (201), and errors as
 ProblemDetails with the message in `detail`. Services answer `BadRequest`,
 `NotFound`, `Forbidden` (an authenticated user without permission) or
-`Conflict`; 401 is left to the JWT middleware. OData lists are paginated
+`Conflict`; 401 is left to the JWT middleware. `OdataResponse` refuses queries that expose private data (`HiddenData`):
+navigations in `HiddenNavigations` cannot be expanded and users only travel
+with an explicit `$select`, never the password; a new navigation to private
+data goes there, with a test in `PrivacyTests`. OData lists are paginated
 (`DefaultPageSize` 50, `$top` up to `MaxPageSize` 100, total in the
 `X-Total-Count` header with `$count=true`). The client
 (`Travel-Agency-Client`) depends on this contract: tell it about changes.

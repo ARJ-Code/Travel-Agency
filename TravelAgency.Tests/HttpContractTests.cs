@@ -106,4 +106,13 @@ public class HttpContractTests
 
         Assert.Equal(allowed, response.Headers.Contains("Access-Control-Allow-Origin"));
     }
+
+    [Fact]
+    public async Task There_is_one_route_for_each_resource()
+    {
+        // the OData routes (odata/...) answered the same queries in another format
+        var response = await _scenario.Client().GetAsync("odata/HotelOffer");
+
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+    }
 }

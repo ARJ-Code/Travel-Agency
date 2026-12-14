@@ -1,3 +1,4 @@
+using System.Text.Json;
 using FluentValidation;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Filters;
@@ -27,7 +28,10 @@ public class ValidationFilter : IAsyncActionFilter
             var result = await validator.ValidateAsync(new ValidationContext<object>(argument));
             if (result.IsValid) continue;
 
-            var problem = new ValidationProblemDetails(result.ToDictionary())
+            var errors = result.Errors
+                .GroupBy(e => CamelCasePath(e.PropertyName))
+                .ToDictionary(g => g.Key, g => g.Select(e => e.ErrorMessage).ToArray());
+            var problem = new ValidationProblemDetails(errors)
             {
                 Status = StatusCodes.Status400BadRequest,
                 Detail = string.Join(" ", result.Errors.Select(e => e.ErrorMessage))
@@ -41,4 +45,8 @@ public class ValidationFilter : IAsyncActionFilter
 
         await next();
     }
+
+    // the names of the fields as the client sends them: UserIdentities[0].Name -> userIdentities[0].name
+    private static string CamelCasePath(string path) =>
+        string.Join('.', path.Split('.').Select(segment => JsonNamingPolicy.CamelCase.ConvertName(segment)));
 }

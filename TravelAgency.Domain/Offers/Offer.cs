@@ -30,6 +30,10 @@ public class Offer : Entity
 
     public int Availability { get; set; }
 
+    // the places already reserved (the sum of the quantities of its reserves), kept by the reserves
+    // in the same transaction, so the availability is read without loading the reserves
+    public int Reserved { get; set; }
+
     public Guid AgencyId { get; set; }
 
     public Agency Agency { get; set; } = null!;
