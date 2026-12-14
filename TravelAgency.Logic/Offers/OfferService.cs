@@ -156,29 +156,16 @@ public class OfferService<T> : IOfferService<T> where T : Offer
                Helpers.ValidDate(offer.StartDate);
     }
 
+    // an offer cannot change while it is in a package (other than its own) or reserved
     private async Task<bool> CheckDependency(Guid id)
     {
-        if (await _context.Packages.Include(p => p.HotelOffers).Where(p => !p.IsSingleOffer)
-                .AnyAsync(p => p.HotelOffers.Select(o => o.Id).Contains(id)))
-            return false;
-        if (await _context.Packages.Include(p => p.FlightOffers).Where(p => !p.IsSingleOffer)
-                .AnyAsync(p => p.FlightOffers.Select(o => o.Id).Contains(id)))
-            return false;
-        if (await _context.Packages.Include(p => p.ExcursionOffers).Where(p => !p.IsSingleOffer)
-                .AnyAsync(p => p.ExcursionOffers.Select(o => o.Id).Contains(id)))
-            return false;
+        var inPackage = await _context.Packages.AnyAsync(p => !p.IsSingleOffer &&
+            (p.HotelOffers.Any(o => o.Id == id) || p.ExcursionOffers.Any(o => o.Id == id) ||
+             p.FlightOffers.Any(o => o.Id == id)));
+        if (inPackage) return false;
 
-        if (await _context.Reserves.Include(r => r.Package).ThenInclude(p => p.HotelOffers)
-                .AnyAsync(r => r.Package.HotelOffers.Select(o => o.Id).Contains(id)))
-            return false;
-        if (await _context.Reserves.Include(r => r.Package).ThenInclude(p => p.ExcursionOffers)
-                .AnyAsync(r => r.Package.ExcursionOffers.Select(o => o.Id).Contains(id)))
-            return false;
-        if (await _context.Reserves.Include(r => r.Package).ThenInclude(p => p.FlightOffers)
-                .AnyAsync(r => r.Package.FlightOffers.Select(o => o.Id).Contains(id)))
-            return false;
-
-        return true;
+        // a reserve holds every offer of its package
+        return !await _context.Reserves.AnyAsync(r => r.Offers.Any(o => o.Id == id));
     }
 
     private async Task<ApiResponse<T>> BuildRequest(OfferRequest<T> request, Guid agencyId, T? entity = null)

@@ -62,4 +62,17 @@ public class OfferTests
         Assert.False(await _factory.WithContext(context => context.Offers.AnyAsync(o => o.Id == offer)));
         Assert.False(await _factory.WithContext(context => context.Packages.AnyAsync(p => p.SingleOfferId == offer)));
     }
+
+    [Fact]
+    public async Task A_reserved_offer_cannot_be_deleted()
+    {
+        var agency = await _scenario.Agency();
+        var offer = await _scenario.HotelOffer(agency);
+        (await _scenario.ReserveOffer(await _scenario.Tourist(), offer)).EnsureSuccessStatusCode();
+
+        var response = await _scenario.Client(agency).DeleteAsync($"HotelOffer/{offer}");
+
+        Assert.Equal(System.Net.HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.True(await _factory.WithContext(context => context.Offers.AnyAsync(o => o.Id == offer)));
+    }
 }
