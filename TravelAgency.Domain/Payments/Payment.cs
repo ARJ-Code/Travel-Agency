@@ -4,13 +4,17 @@ namespace TravelAgency.Domain.Payments;
 
 public class Payment : Entity
 {
-    public Payment(Guid userIdentityId, double price)
+    public Payment(Guid userIdentityId, decimal price, string currency)
     {
         UserIdentityId = userIdentityId;
         Price = price;
+        Currency = currency;
     }
 
-    public double Price { get; set; }
+    public decimal Price { get; set; }
+
+    // ISO 4217 code of the price
+    public string Currency { get; set; }
 
     public Guid UserIdentityId { get; set; }
     public UserIdentity UserIdentity { get; set; } = null!;

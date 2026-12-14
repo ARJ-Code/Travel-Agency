@@ -134,7 +134,7 @@ public class Scenario
     }
 
     // a hotel offer of the agency, which also creates its single offer package
-    public async Task<Guid> HotelOffer(Session agency, int availability = 10, double price = 100)
+    public async Task<Guid> HotelOffer(Session agency, int availability = 10, decimal price = 100)
     {
         var response = await Client(agency).PostAsJsonAsync("HotelOffer", new HotelOfferRequest
         {
@@ -145,6 +145,28 @@ public class Scenario
         response.EnsureSuccessStatusCode();
 
         return (await Value(response)).GetProperty("id").GetGuid();
+    }
+
+    // a package of hotel offers of the agency
+    public async Task<Guid> Package(Session agency, decimal discount, params Guid[] hotelOffers)
+    {
+        var response = await Client(agency).PostAsJsonAsync("Package", new PackageRequest
+        {
+            Name = Unique("package"), Description = "Description", Discount = discount,
+            HotelOffers = hotelOffers, ExcursionOffers = [], FlightOffers = []
+        });
+        response.EnsureSuccessStatusCode();
+
+        return (await Value(response)).GetProperty("id").GetGuid();
+    }
+
+    public Task<HttpResponseMessage> ReservePackage(Session tourist, Guid packageId, int people = 1)
+    {
+        return Client(tourist).PostAsJsonAsync("ReserveTourist", new ReserveTouristRequest
+        {
+            Id = packageId, IsSingleOffer = false, CreditCard = "4242424242424242", UserIdentity = Identity(),
+            UserIdentities = Enumerable.Range(0, people).Select(_ => Identity()).ToList()
+        });
     }
 
     public Task<HttpResponseMessage> ReserveOffer(Session tourist, Guid offerId, int people = 1)

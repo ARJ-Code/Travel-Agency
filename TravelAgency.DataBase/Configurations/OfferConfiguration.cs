@@ -1,3 +1,4 @@
+using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using TravelAgency.DataBase.Core;
 using TravelAgency.Domain.Offers;
@@ -12,5 +13,7 @@ public class OfferConfiguration : EntityConfiguration<Offer>
         builder.HasOne(o => o.Image).WithMany().HasForeignKey(o => o.ImageId);
         builder.HasOne(o => o.Agency).WithMany().HasForeignKey(o => o.AgencyId);
         builder.HasMany(o => o.Facilities).WithMany(f => f.Offers);
+        builder.Property(o => o.Price).HasPrecision(18, 2);
+        builder.Property(o => o.Currency).HasMaxLength(3).IsFixedLength();
     }
 }

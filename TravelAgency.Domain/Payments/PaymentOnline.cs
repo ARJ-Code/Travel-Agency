@@ -2,7 +2,8 @@ namespace TravelAgency.Domain.Payments;
 
 public class PaymentOnline : Payment
 {
-    public PaymentOnline(Guid userIdentityId, double price, string creditCard) : base(userIdentityId, price)
+    public PaymentOnline(Guid userIdentityId, decimal price, string currency, string creditCard) :
+        base(userIdentityId, price, currency)
     {
         CreditCard = creditCard;
     }

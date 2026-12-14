@@ -34,8 +34,10 @@ namespace TravelAgency.Api;
 
 public static class ProgramServices
 {
-    public static void AddAllServices(this IServiceCollection services)
+    public static void AddAllServices(this IServiceCollection services, IConfiguration configuration)
     {
+        services.Configure<PlatformOptions>(configuration.GetSection(PlatformOptions.Section));
+
         // Configure queries
         services.AddScoped<IQueryEntity<UserAgency>, UserAgencyQuery>();
         services.AddScoped<IQueryEntity<User>, UserAppQuery>();

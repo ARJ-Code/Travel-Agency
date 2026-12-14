@@ -6,7 +6,20 @@ follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- `Platform:Currency` (`USD` by default): the currency of the platform. Offers,
+  packages and payments store it in `currency`, next to every amount.
+- Packages expose their `price` (the offers with the discount) in OData, so
+  clients read the total instead of calculating it.
+
 ### Changed
+
+- **Breaking:** money is `decimal` instead of `double` (`numeric(18,2)`, the
+  discount `numeric(5,2)`): offer prices, discounts and payments. Amounts with
+  more than 2 decimals are rejected with 400. The price of a package is
+  rounded once, at the end, to cents (half away from zero), and that is what a
+  reserve pays.
 
 - The client submodule points to `ARJ-Code/Travel-Agency-Client` (it pointed
   to an old copy in `Jara-Devs`), at its v2.0.0, which works with this API.

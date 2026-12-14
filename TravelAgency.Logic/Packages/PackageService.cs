@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
 using TravelAgency.Core;
 using TravelAgency.DataBase;
 using TravelAgency.Domain.Offers;
@@ -13,9 +14,12 @@ public class PackageService : IPackageService
 {
     private readonly TravelAgencyContext _context;
 
-    public PackageService(TravelAgencyContext context)
+    private readonly PlatformOptions _platform;
+
+    public PackageService(TravelAgencyContext context, IOptions<PlatformOptions> platform)
     {
         _context = context;
+        _platform = platform.Value;
     }
 
     public async Task<ApiResponse<IdResponse>> CreatePackage(PackageRequest request, UserBasic userBasic,
@@ -166,6 +170,8 @@ public class PackageService : IPackageService
         package.HotelOffers = hotelOffers;
         package.ExcursionOffers = excursionOffers;
         package.FlightOffers = flightOffers;
+        package.Price = package.CalculatePrice();
+        package.Currency = _platform.Currency;
 
         return new ApiResponse<Package>(package);
     }

@@ -3,7 +3,7 @@ namespace TravelAgency.Domain.Payments;
 public class PaymentTicket : Payment
 {
     
-    public PaymentTicket(Guid userIdentityId, double price) : base(userIdentityId, price)
+    public PaymentTicket(Guid userIdentityId, decimal price, string currency) : base(userIdentityId, price, currency)
     {
     }
 
