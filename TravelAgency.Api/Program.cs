@@ -1,5 +1,7 @@
 using TravelAgency.Api;
 using TravelAgency.Api.Core;
+using TravelAgency.Api.Infrastructure;
+using Scalar.AspNetCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -15,6 +17,8 @@ builder.Services.AddMyAuthentication(configuration);
 builder.Services.ConfigureOdata();
 builder.Services.ConfigurePolicies();
 builder.Services.AddProblemDetails();
+builder.Services.AddOpenApi(options => options.AddDocumentTransformer<BearerSecuritySchemeTransformer>());
+builder.Services.AddHealthChecks().AddCheck<DatabaseHealthCheck>("database");
 builder.Services.AddCors(options => options.AddDefaultPolicy(policy => policy
     .WithOrigins(configuration.GetSection("Cors:Origins").Get<string[]>() ?? [])
     .AllowAnyMethod()
@@ -37,6 +41,11 @@ app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();
+
+// the OpenAPI document (/openapi/v1.json), its reference (/scalar) and the health of the API
+app.MapOpenApi();
+app.MapScalarApiReference(options => options.WithTitle("Travel Agency API"));
+app.MapHealthChecks("/health");
 
 app.Run();
 
