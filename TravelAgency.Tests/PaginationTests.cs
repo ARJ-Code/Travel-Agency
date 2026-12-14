@@ -101,4 +101,17 @@ public class PaginationTests
         Assert.Contains(TravelAgencyController.TotalCountHeader,
             response.Headers.GetValues("Access-Control-Expose-Headers").Single());
     }
+
+    [Fact]
+    public async Task Expand_nests_up_to_the_maximum_depth()
+    {
+        // the maximum (4 levels; the client uses up to 3) and one more
+        var nested = await _scenario.Client().GetAsync(
+            "Package?$top=1&$expand=hotelOffers($expand=hotel($expand=touristPlace($expand=city)))");
+        var tooDeep = await _scenario.Client().GetAsync(
+            "Package?$top=1&$expand=hotelOffers($expand=hotel($expand=touristPlace($expand=city($expand=image))))");
+
+        Assert.Equal(HttpStatusCode.OK, nested.StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, tooDeep.StatusCode);
+    }
 }

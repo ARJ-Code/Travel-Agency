@@ -48,7 +48,7 @@ follows [Semantic Versioning](https://semver.org/).
   elements, `$top` can ask for up to 100 (more is a 400) and `$skip` moves
   through the pages, in a stable order. With `$count=true` the total number
   of elements that match `$filter` comes in the `X-Total-Count` header
-  (exposed by CORS).
+  (exposed by CORS). `$expand` nests up to 4 levels.
 - **Breaking:** one route for each resource: the `odata/...` routes, which
   answered the same queries in the OData format (`@odata.context`, PascalCase
   keys), are removed; OData queries work on the routes of the controllers
