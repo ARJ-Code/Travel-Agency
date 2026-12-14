@@ -1,61 +1,168 @@
-# Travel-Agency
+# Travel Agency API
 
+[![CI](https://github.com/ARJ-Code/Travel-Agency/actions/workflows/ci.yml/badge.svg?branch=develop)](https://github.com/ARJ-Code/Travel-Agency/actions/workflows/ci.yml)
+![.NET 10](https://img.shields.io/badge/.NET-10-512BD4)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16-4169E1)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
+Backend of a platform where travel agencies publish hotel, flight and excursion offers, bundle them
+into packages, and sell them to tourists online or at the counter. It is an ASP.NET Core Web API on
+PostgreSQL with JWT auth by role, OData queries, and integration tests against a real database.
 
-## Dependencias
+The React client lives in [Travel-Agency-Client](https://github.com/Jara-Devs/Travel-Agency-Client)
+(a submodule of this repository).
 
-Este proyeto fue desarrolado con **ASP.NET Core 7** para el proyecto de back-end y **React** para el proyecto de
-front-end.
-Se uso **MySql Server** como gestor base de datos.
+## Features
 
-## Instalación
+- **Five kinds of users**: the admin and employees of the app, which manage the catalog (cities,
+  tourist places, hotels, flights, excursions, facilities); the admin, managers and employees of
+  each agency; and tourists.
+- **Offers and packages**: agencies publish offers with availability, price and dates. Every offer
+  is also sold alone as a single offer package, and packages bundle several offers with a discount.
+- **Reserves without overselling**: a reserve is one transaction that locks its offers
+  (`SELECT ... FOR UPDATE`) before counting the places taken. Concurrent reserves for the last
+  places can never sell more than the availability, and a test runs them in parallel to prove it.
+- **Online and counter sales**: tourists pay online, and agency employees sell tickets for their
+  agency's offers.
+- **Reactions**: tourists like or dislike offers.
+- **Queries with OData**: `$filter`, `$orderby`, `$select`, `$expand` and paginated lists
+  (`$top`, `$skip`, total count in `X-Total-Count`).
 
-- Clonar el repositorio en la carpeta deseada junto al proyecto incluido en el submodulo.
-- Instalar las dependencias del proyecto de React con el comando:
+## Architecture
 
-```
-yarn install
-```
+```mermaid
+flowchart LR
+    client[React client] -->|HTTP + JWT| api
 
-en la carpeta `Travel-Agency-Client`.
+    subgraph api[TravelAgency.Api]
+        controllers[Controllers<br/>auth, validation, OData,<br/>HTTP contract]
+    end
 
-- Instalar las dependencias del proyecto de ASP.NET Core con el comando:
-
-```
-make restore
-```
-
-- Crear un usario en **MySql Server** con las credenciales del script de conexión especificado en el
-  archivo `appsettings.json`
-  de la carpeta `TravelAgency.Api` o modificar el scrpit de conexión con las credenciales del usuario deseado.
-- Ejecutar el comando:
-
-```
-make db
-```
-
-para crear la base de datos y las tablas necesarias para el proyecto. Si lo prefiere, puede ejecutar el comando
-
-```
-make seed
-```
-
-para instanciar la base de datos con datos de prueba.
-
-## Ejecución
-
-- Ejecutar el comando:
-
-```
-make dev
+    controllers -->|reads| queries[IQueryEntity&lt;T&gt;<br/>what each user can see]
+    controllers -->|writes| logic[TravelAgency.Logic<br/>services: business rules,<br/>permissions, transactions]
+    queries --> db[(PostgreSQL)]
+    logic --> data[TravelAgency.DataBase<br/>EF Core context,<br/>configurations, migrations]
+    data --> db
+    logic --> domain[TravelAgency.Domain<br/>entities]
+    data --> domain
 ```
 
-para ejecutar el proyecto de ASP.NET Core.
+| Project | Responsibility |
+|---|---|
+| `TravelAgency.Api` | Controllers, JWT authentication and role policies, request validation, OData, ProblemDetails, OpenAPI, health checks |
+| `TravelAgency.Logic` | Services (writes): business rules, permissions by role, transactions; request DTOs and their validators |
+| `TravelAgency.DataBase` | EF Core context, Fluent API configurations, migrations, and the queries (reads) scoped to each user |
+| `TravelAgency.Domain` | Entities: agencies, offers (TPH), packages, reserves and payments, catalog, users |
+| `TravelAgency.Core` | Shared types: `ApiResponse`, roles, policies, enums |
+| `TravelAgency.Seed` | Console app that migrates the database and loads test data |
+| `TravelAgency.Tests` | Integration tests through HTTP on PostgreSQL in Testcontainers |
 
-- Ejecutar el comando:
+### Design decisions
 
+- **Reads and writes take different paths.** Reads go through `IQueryEntity<T>`, which returns the
+  `IQueryable` that a user may see (a tourist only their reserves, an agency only its own). OData
+  composes on top of it, so filters and pages run in SQL. Writes go through services that return a
+  result instead of throwing, and the controllers turn that result into HTTP.
+- **Concurrency is handled in the database.** Availability is checked inside the transaction, after
+  locking the offers in a fixed order (by id) so that two packages sharing offers cannot deadlock.
+  Availability is counted with a query, not from rows loaded before the lock.
+- **A standard HTTP contract.** 200, 201 and 204 for success; errors as RFC 9457 ProblemDetails with
+  the message in `detail` and validation errors by field; 401 only for a missing or invalid token,
+  403 for an authenticated user without permission.
+- **Tests run against the real database.** Locks, transactions, unique indexes and OData translation
+  only behave as in production on PostgreSQL, so the tests use Testcontainers instead of an
+  in-memory provider. Every test creates its own data, so they share one database without cleanup.
+
+## Getting started
+
+Requirements: Docker. For development without Docker: the .NET 10 SDK and PostgreSQL.
+
+```sh
+git clone --recurse-submodules https://github.com/ARJ-Code/Travel-Agency.git
+cd Travel-Agency
+docker compose up
 ```
-make client
+
+This starts PostgreSQL, migrates and seeds the database, and starts the API at
+`http://localhost:5000`:
+
+- API reference (Scalar): <http://localhost:5000/scalar>
+- OpenAPI document: <http://localhost:5000/openapi/v1.json>
+- Health: <http://localhost:5000/health>
+
+Log in as the app admin with `admin@travelagency.com` / `admin` (the defaults of
+`docker-compose.yml`), or as one of the agencies and tourists of
+`TravelAgency.Seed/Data/Users`.
+
+### Without Docker
+
+```sh
+dotnet user-secrets set "ConnectionStrings:DefaultConnection" "Host=localhost;Port=5432;Database=travel_agency;Username=travel_agency;Password=travel_agency" --project TravelAgency.Api
+dotnet user-secrets set "Jwt:Key" "<at least 64 random characters>" --project TravelAgency.Api
+make db      # apply the migrations
+make seed    # optional: test data
+make dev     # run the API
 ```
 
-para ejecutar el proyecto de React.
+### Configuration
+
+Read from `appsettings.json`, `appsettings.{Environment}.json`, user secrets (Development) and
+environment variables (`Section__Key`).
+
+| Key | Description |
+|---|---|
+| `ConnectionStrings:DefaultConnection` | PostgreSQL connection string |
+| `Jwt:Key` | Signing key of the tokens (HS512): at least 64 bytes |
+| `Jwt:Issuer`, `Jwt:Audience` | Issuer and audience of the tokens |
+| `Admin:User`, `Admin:Password` | Credentials of the app admin |
+| `Cloudinary:Cloud`, `Cloudinary:ApiKey`, `Cloudinary:ApiSecret` | Image storage |
+| `Cors:Origins` | Origins of the client (default `http://localhost:3000`) |
+
+## API
+
+Every endpoint is documented at `/scalar`. The contract that clients rely on:
+
+| | |
+|---|---|
+| Read | `200` with the value (an array for lists) |
+| Create | `201` with `{ "id": "..." }` |
+| Update, delete | `204` |
+| Error | ProblemDetails (`application/problem+json`): `{ status, title, detail, errors? }` |
+| Pages | Lists return 50 elements without `$top`; `$top` up to 100; `$count=true` puts the total in `X-Total-Count` |
+| Auth | `POST /auth/login` returns a JWT; send it as `Authorization: Bearer <token>` |
+
+```sh
+# the first 10 hotel offers that cost less than 200, cheapest first, with the total
+curl -i "http://localhost:5000/HotelOffer?\$filter=price lt 200&\$orderby=price&\$top=10&\$count=true"
+```
+
+## Tests
+
+```sh
+dotnet test    # needs Docker: PostgreSQL 16 runs in Testcontainers
+```
+
+They cover registration and login, tokens, permissions by role, reactions, offers and their
+packages, reserves (including concurrent reserves for the last places), validation, pagination,
+the HTTP contract, CORS, OpenAPI and health.
+
+## CI/CD
+
+- `develop` is the working branch and `main` only receives releases.
+- **CI** (`.github/workflows/ci.yml`) builds and tests the solution and builds the Docker image on
+  every push and pull request.
+- **Release** (`.github/workflows/release.yml`): every version merged into `main` publishes the
+  image `ghcr.io/arj-code/travel-agency-api:X.Y.Z` and the GitHub release with its notes from
+  [CHANGELOG.md](CHANGELOG.md). `scripts/release.sh <major|minor|patch>` prepares and merges it.
+
+## Authors
+
+- Raudel Alejandro Gómez Molina ([@raudel25](https://github.com/raudel25))
+- Alex Sierra Alcalá ([@alexsierra45](https://github.com/alexsierra45))
+
+Started in 2023 as a university project at MatCom (University of Havana); since then migrated to
+.NET 10 and PostgreSQL, secured, tested and documented.
+
+## License
+
+[MIT](LICENSE)
