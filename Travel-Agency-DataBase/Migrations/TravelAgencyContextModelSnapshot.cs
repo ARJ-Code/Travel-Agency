@@ -319,12 +319,18 @@ namespace Travel_Agency_DataBase.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
+                    b.Property<Guid?>("SingleOfferId")
+                        .HasColumnType("uuid");
+
                     b.HasKey("Id");
 
                     b.HasIndex("Id")
                         .IsUnique();
 
                     b.HasIndex("Name")
+                        .IsUnique();
+
+                    b.HasIndex("SingleOfferId")
                         .IsUnique();
 
                     b.ToTable("Packages");
@@ -945,6 +951,16 @@ namespace Travel_Agency_DataBase.Migrations
                     b.Navigation("Agency");
 
                     b.Navigation("Image");
+                });
+
+            modelBuilder.Entity("Travel_Agency_Domain.Packages.Package", b =>
+                {
+                    b.HasOne("Travel_Agency_Domain.Offers.Offer", "SingleOffer")
+                        .WithOne()
+                        .HasForeignKey("Travel_Agency_Domain.Packages.Package", "SingleOfferId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("SingleOffer");
                 });
 
             modelBuilder.Entity("Travel_Agency_Domain.Payments.Payment", b =>

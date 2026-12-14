@@ -5,7 +5,7 @@ x-database: &database
 
 services:
   db:
-    image: postgres:17
+    image: postgres:16
     environment:
       POSTGRES_DB: travel_agency
       POSTGRES_USER: travel_agency
@@ -38,7 +38,7 @@ services:
       <<: *database
       Jwt__Issuer: Travel-Agency-Api
       Jwt__Audience: Travel-Agency
-      Jwt__Key: ${JWT_KEY:-local-development-key-change-me-local-development-key-change-me}
+      Jwt__Key: ${JWT_KEY:-local-development-key-change-me-it-must-have-at-least-64-characters-for-hs512}
       Admin__User: ${ADMIN_USER:-admin@travelagency.com}
       Admin__Password: ${ADMIN_PASSWORD:-admin}
       Cloudinary__Cloud: ${CLOUDINARY_CLOUD:-}

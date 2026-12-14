@@ -44,7 +44,7 @@ public class SecurityService
     {
         var issuer = _configuration["Jwt:Issuer"];
         var audience = _configuration["Jwt:Audience"];
-        var key = Encoding.ASCII.GetBytes(_configuration["Jwt:Key"]!);
+        var key = Encoding.UTF8.GetBytes(_configuration["Jwt:Key"]!);
         var tokenDescriptor = new SecurityTokenDescriptor
         {
             Subject = new ClaimsIdentity(claims),
@@ -61,50 +61,24 @@ public class SecurityService
         return jwtToken;
     }
 
-    public static ApiResponse<UserBasic> DecodingAuth(string authHeader)
+    public static UserBasic? User(ClaimsPrincipal principal)
     {
-        var response = DecodingToken(authHeader);
-        if (!response.Ok) return response.ConvertApiResponse<UserBasic>();
+        if (principal.Identity?.IsAuthenticated != true) return null;
 
-        var jwtToken = response.Value!;
+        var id = principal.FindFirstValue(MyClaims.Id);
+        var name = principal.FindFirstValue(MyClaims.Name);
+        var role = principal.FindFirstValue(MyClaims.Role);
 
-        var idClaim = jwtToken.Claims.FirstOrDefault(c => c.Type == MyClaims.Id);
-        var nameClaim = jwtToken.Claims.FirstOrDefault(c => c.Type == MyClaims.Name);
-        var roleClaim = jwtToken.Claims.FirstOrDefault(c => c.Type == MyClaims.Role);
+        if (!Guid.TryParse(id, out var userId) || name is null || role is null) return null;
 
-        if (idClaim is null || nameClaim is null || roleClaim is null)
-            return new ApiResponse<UserBasic>(HttpStatusCode.Unauthorized, "Unauthorized");
-
-        try
-        {
-            return new ApiResponse<UserBasic>(new UserBasic(Guid.Parse(idClaim.Value), nameClaim.Value,
-                roleClaim.Value));
-        }
-        catch
-        {
-            return new ApiResponse<UserBasic>(HttpStatusCode.Unauthorized, "Unauthorized");
-        }
+        return new UserBasic(userId, name, role);
     }
-    
-    private static ApiResponse<JwtSecurityToken> DecodingToken(string authHeader, bool bearer = true)
-    {
-        string token;
 
-        if (bearer)
-        {
-            if (!authHeader.StartsWith("Bearer "))
-                return new ApiResponse<JwtSecurityToken>(HttpStatusCode.Unauthorized, "Unauthorized");
+    // the admin of the app is configured (Admin:User, Admin:Password), it is not in the database
+    public static readonly Guid AdminId = new("00000000-0000-0000-0000-000000000001");
 
-            token = authHeader.Substring("Bearer ".Length).Trim();
-        }
-        else
-        {
-            token = authHeader;
-        }
-
-        var handler = new JwtSecurityTokenHandler();
-        return new ApiResponse<JwtSecurityToken>(handler.ReadJwtToken(token));
-    }
+    public static bool SameSecret(string expected, string actual) =>
+        CryptographicOperations.FixedTimeEquals(Encoding.UTF8.GetBytes(expected), Encoding.UTF8.GetBytes(actual));
 
     public (string user, string password) AdminCredentials()
     {

@@ -30,7 +30,7 @@ public class ExcursionController : TravelAgencyController
     [AllowAnonymous]
     public async Task<IActionResult> Get(ODataQueryOptions<Excursion> options)
     {
-        var user = GetUser().Value!;
+        var user = CurrentUser;
         var response = await _query.Get(user);
 
         return OdataResponse(response, options);
@@ -40,7 +40,7 @@ public class ExcursionController : TravelAgencyController
     [AllowAnonymous]
     public async Task<IActionResult> Get([FromODataUri] Guid key, ODataQueryOptions<Excursion> options)
     {
-        var user = GetUser().Value!;
+        var user = CurrentUser;
         var response = await _query.Get(user);
 
         return OdataSingleResponse(response, options, x => x.Id == key);
@@ -50,21 +50,21 @@ public class ExcursionController : TravelAgencyController
     [HttpPost]
     public async Task<IActionResult> CreateExcursion([FromBody] ExcursionRequest excursion)
     {
-        var user = GetUser().Value;
+        var user = CurrentUser;
         return ToResponse(await _excursionService.CreateExcursion(excursion, user!));
     }
 
     [HttpPut("{id}")]
     public async Task<IActionResult> UpdateExcursion(Guid id, [FromBody] ExcursionRequest excursion)
     {
-        var user = GetUser().Value;
+        var user = CurrentUser;
         return ToResponse(await _excursionService.UpdateExcursion(id, excursion, user!));
     }
 
     [HttpDelete("{id}")]
     public async Task<IActionResult> DeleteExcursion(Guid id)
     {
-        var user = GetUser().Value;
+        var user = CurrentUser;
         return ToResponse(await _excursionService.DeleteExcursion(id, user!));
     }
 }

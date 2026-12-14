@@ -30,7 +30,7 @@ public class CityController : TravelAgencyController
     [AllowAnonymous]
     public async Task<IActionResult> Get(ODataQueryOptions<City> options)
     {
-        var user = GetUser().Value!;
+        var user = CurrentUser;
         var response = await _query.Get(user);
 
         return OdataResponse(response, options);
@@ -40,7 +40,7 @@ public class CityController : TravelAgencyController
     [AllowAnonymous]
     public async Task<IActionResult> Get([FromODataUri] Guid key, ODataQueryOptions<City> options)
     {
-        var user = GetUser().Value!;
+        var user = CurrentUser;
         var response = await _query.Get(user);
 
         return OdataSingleResponse(response, options, x => x.Id == key);
@@ -50,21 +50,21 @@ public class CityController : TravelAgencyController
     [HttpPost]
     public async Task<IActionResult> CreateFacility([FromBody] CityRequest city)
     {
-        var user = GetUser().Value;
+        var user = CurrentUser;
         return ToResponse(await _cityService.CreateCity(city, user!));
     }
 
     [HttpPut("{id}")]
     public async Task<IActionResult> UpdateFacility(Guid id, [FromBody] CityRequest city)
     {
-        var user = GetUser().Value;
+        var user = CurrentUser;
         return ToResponse(await _cityService.UpdateCity(id, city, user!));
     }
 
     [HttpDelete("{id}")]
     public async Task<IActionResult> DeleteFacility(Guid id)
     {
-        var user = GetUser().Value;
+        var user = CurrentUser;
         return ToResponse(await _cityService.DeleteCity(id, user!));
     }
 }

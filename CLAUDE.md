@@ -10,7 +10,7 @@ The React client is the submodule `Travel-Agency-Client`
 
 ```sh
 dotnet build                     # build the solution
-dotnet test                      # tests of the solution
+dotnet test                      # integration tests (need Docker: PostgreSQL in Testcontainers)
 make dev                         # run the API (Travel-Agency-Api)
 make db                          # apply the EF Core migrations
 make migrate name=<Name>         # add a migration in Travel-Agency-DataBase
@@ -31,6 +31,8 @@ Travel-Agency-Logic/       services (commands): Auth, Offers, Packages, Reserves
 Travel-Agency-Api/         controllers (TravelAgencyController base), Program.Services.cs (DI,
                            auth, OData EDM model, policies)
 Travel-Agency-Seed/        console app that migrates and seeds from Data/*.json
+Travel-Agency-Tests/       integration tests: ApiFactory (the API on PostgreSQL 16 in Testcontainers),
+                           Scenario (builds users, offers and reserves through the API)
 ```
 
 Reads go through `IQueryEntity<T>` and are exposed with OData
@@ -46,6 +48,7 @@ query in `AddAllServices`.
   Cloudinary keys. Locally they go in `dotnet user-secrets` or the ignored
   `appsettings.Development.json`; in deployments, environment variables
   (`ConnectionStrings__DefaultConnection`, `Jwt__Key`...).
+- `Jwt:Key` must have at least 64 bytes: tokens are signed with HS512.
 - Before committing, check the diff for credentials.
 
 ## Branches, CI and releases
@@ -74,7 +77,14 @@ query in `AddAllServices`.
 - Error messages of `ApiResponse` are plain sentences without a final
   period, e.g. `Package not found`.
 - Every change of business rules (availability, permissions by role,
-  validations) gets a test, plus one for the valid case.
+  validations) gets a test, plus one for the valid case. Tests go through
+  the HTTP API (`Scenario`) and share one database, so each test creates its
+  own data with unique names (`Scenario.Unique`) and never assumes it is
+  empty.
+- Controllers get the user with `CurrentUser` (claims already validated by
+  the JWT middleware); never decode the Authorization header by hand.
+- Operations that save more than once (reserves, offers with their package)
+  run in a transaction.
 - Schema changes go through a new EF Core migration; never edit a migration
   that is already on `main`.
 - Commit messages are short and lowercase, describing the change.

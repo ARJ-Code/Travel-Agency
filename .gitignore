@@ -7,3 +7,4 @@ riderModule.iml
 .vscode
 Travel-Agency-Api/appsettings.Development.json
 .DS_Store
+node_modules/

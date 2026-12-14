@@ -29,7 +29,7 @@ public class UserAppController : TravelAgencyController
     [HttpGet]
     public async Task<IActionResult> Get(ODataQueryOptions<User> options)
     {
-        var user = GetUser().Value!;
+        var user = CurrentUser!;
         var response = await _query.Get(user);
 
         return OdataResponse(response, options);
@@ -38,7 +38,7 @@ public class UserAppController : TravelAgencyController
     [HttpGet("{key}")]
     public async Task<IActionResult> Get([FromODataUri] Guid key, ODataQueryOptions<User> options)
     {
-        var user = GetUser().Value!;
+        var user = CurrentUser!;
         var response = await _query.Get(user);
 
         return OdataSingleResponse(response, options, x => x.Id == key);
@@ -48,14 +48,14 @@ public class UserAppController : TravelAgencyController
     [HttpPost]
     public async Task<IActionResult> RegisterUser([FromBody] RegisterUserAppRequest request)
     {
-        var user = GetUser().Value!;
+        var user = CurrentUser!;
         return ToResponse(await _authService.RegisterUserApp(request, user));
     }
 
     [HttpDelete("{id}")]
     public async Task<IActionResult> DeleteUser(Guid id)
     {
-        var user = GetUser().Value!;
+        var user = CurrentUser!;
         return ToResponse(await _authService.RemoveUserApp(id, user));
     }
 }

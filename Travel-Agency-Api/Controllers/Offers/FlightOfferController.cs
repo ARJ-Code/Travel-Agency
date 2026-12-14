@@ -30,7 +30,7 @@ public class FlightOfferController : TravelAgencyController
     [AllowAnonymous]
     public async Task<IActionResult> Get(ODataQueryOptions<FlightOffer> options)
     {
-        var user = GetUser().Value!;
+        var user = CurrentUser;
         var response = await _query.Get(user);
 
         return OdataResponse(response, options);
@@ -40,7 +40,7 @@ public class FlightOfferController : TravelAgencyController
     [AllowAnonymous]
     public async Task<IActionResult> Get([FromODataUri] Guid key, ODataQueryOptions<FlightOffer> options)
     {
-        var user = GetUser().Value!;
+        var user = CurrentUser;
         var response = await _query.Get(user);
 
         return OdataSingleResponse(response, options, x => x.Id == key);
@@ -50,21 +50,21 @@ public class FlightOfferController : TravelAgencyController
     [HttpPost]
     public async Task<IActionResult> CreateFlightOffer([FromBody] FlightOfferRequest flightOffer)
     {
-        var user = GetUser().Value;
+        var user = CurrentUser;
         return ToResponse(await _flightOfferService.CreateOffer(flightOffer, user!));
     }
 
     [HttpPut("{id}")]
     public async Task<IActionResult> UpdateFlightOffer(Guid id, [FromBody] FlightOfferRequest flightOffer)
     {
-        var user = GetUser().Value;
+        var user = CurrentUser;
         return ToResponse(await _flightOfferService.UpdateOffer(id, flightOffer, user!));
     }
 
     [HttpDelete("{id}")]
     public async Task<IActionResult> DeleteFlightOffer(Guid id)
     {
-        var user = GetUser().Value;
+        var user = CurrentUser;
         return ToResponse(await _flightOfferService.DeleteOffer(id, user!));
     }
 }

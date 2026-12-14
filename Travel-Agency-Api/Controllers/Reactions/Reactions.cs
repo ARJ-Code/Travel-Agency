@@ -30,7 +30,7 @@ public class ReactionController : TravelAgencyController
     [AllowAnonymous]
     public async Task<IActionResult> Get(ODataQueryOptions<Reaction> options)
     {
-        var user = GetUser().Value!;
+        var user = CurrentUser;
         var response = await _query.Get(user);
 
         return OdataResponse(response, options);
@@ -40,7 +40,7 @@ public class ReactionController : TravelAgencyController
     [AllowAnonymous]
     public async Task<IActionResult> Get([FromODataUri] Guid key, ODataQueryOptions<Reaction> options)
     {
-        var user = GetUser().Value!;
+        var user = CurrentUser;
         var response = await _query.Get(user);
 
         return OdataSingleResponse(response, options, x => x.Id == key);
@@ -50,21 +50,21 @@ public class ReactionController : TravelAgencyController
     [HttpPost]
     public async Task<IActionResult> CreateReaction([FromBody] ReactionRequest request)
     {
-        var user = GetUser().Value;
+        var user = CurrentUser;
         return ToResponse(await _reactionService.CreateReaction(request, user!));
     }
 
     [HttpPut("{id}")]
     public async Task<IActionResult> UpdateReaction(Guid id, [FromBody] ReactionRequest request)
     {
-        var user = GetUser().Value;
+        var user = CurrentUser;
         return ToResponse(await _reactionService.UpdateReaction(id, request, user!));
     }
 
     [HttpDelete("{id}")]
     public async Task<IActionResult> DeleteReaction(Guid id)
     {
-        var user = GetUser().Value;
+        var user = CurrentUser;
         return ToResponse(await _reactionService.DeleteReaction(id, user!));
     }
 }

@@ -31,7 +31,7 @@ public class PackageController : TravelAgencyController
     [AllowAnonymous]
     public async Task<IActionResult> Get(ODataQueryOptions<Package> options)
     {
-        var user = GetUser().Value!;
+        var user = CurrentUser;
         var response = await _query.Get(user);
 
         return OdataResponse(response, options);
@@ -41,7 +41,7 @@ public class PackageController : TravelAgencyController
     [AllowAnonymous]
     public async Task<IActionResult> Get([FromODataUri] Guid key, ODataQueryOptions<Package> options)
     {
-        var user = GetUser().Value!;
+        var user = CurrentUser;
         var response = await _query.Get(user);
 
         return OdataSingleResponse(response, options, x => x.Id == key);
@@ -51,21 +51,21 @@ public class PackageController : TravelAgencyController
     [HttpPost]
     public async Task<IActionResult> CreatePackage([FromBody] PackageRequest request)
     {
-        var user = GetUser().Value;
+        var user = CurrentUser;
         return ToResponse(await _packageService.CreatePackage(request, user!));
     }
 
     [HttpPut("{id}")]
     public async Task<IActionResult> UpdatePackage(Guid id, [FromBody] PackageRequest request)
     {
-        var user = GetUser().Value;
+        var user = CurrentUser;
         return ToResponse(await _packageService.UpdatePackage(id, request, user!));
     }
 
     [HttpDelete("{id}")]
     public async Task<IActionResult> DeletePackage(Guid id)
     {
-        var user = GetUser().Value;
+        var user = CurrentUser;
         return ToResponse(await _packageService.RemovePackage(id, user!));
     }
 }

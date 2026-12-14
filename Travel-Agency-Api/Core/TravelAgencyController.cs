@@ -61,9 +61,7 @@ public abstract class TravelAgencyController : ControllerBase
     }
 
 
-    protected ApiResponse<UserBasic> GetUser()
-    {
-        var authorization = Request.Headers["Authorization"].ToString();
-        return SecurityService.DecodingAuth(authorization);
-    }
+    // The user of the token, which the authentication middleware already validated; null when the
+    // request has no valid token (only possible in [AllowAnonymous] endpoints).
+    protected UserBasic? CurrentUser => SecurityService.User(User);
 }

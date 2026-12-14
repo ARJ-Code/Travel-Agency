@@ -14,9 +14,9 @@ public class UserAgencyQuery : IQueryEntity<UserAgency>
         _context = context;
     }
 
-    public async Task<ApiResponse<IQueryable<UserAgency>>> Get(UserBasic userBasic)
+    public async Task<ApiResponse<IQueryable<UserAgency>>> Get(UserBasic? userBasic)
     {
-        if (userBasic.Role != Roles.AdminAgency)
+        if (userBasic?.Role != Roles.AdminAgency)
             return new Unauthorized<IQueryable<UserAgency>>("You are not an admin of this agency");
 
         var admin = await _context.UserAgencies.FindAsync(userBasic.Id);

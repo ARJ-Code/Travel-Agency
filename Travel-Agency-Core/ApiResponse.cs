@@ -103,3 +103,9 @@ public class Unauthorized : ApiResponse
     {
     }
 }
+public class Conflict<T> : ApiResponse<T>
+{
+    public Conflict(string message = "") : base(HttpStatusCode.Conflict, message)
+    {
+    }
+}

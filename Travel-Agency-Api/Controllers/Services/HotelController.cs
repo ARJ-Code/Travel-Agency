@@ -30,7 +30,7 @@ public class HotelController : TravelAgencyController
     [AllowAnonymous]
     public async Task<IActionResult> Get(ODataQueryOptions<Hotel> options)
     {
-        var user = GetUser().Value!;
+        var user = CurrentUser;
         var response = await _query.Get(user);
 
         return OdataResponse(response, options);
@@ -40,7 +40,7 @@ public class HotelController : TravelAgencyController
     [AllowAnonymous]
     public async Task<IActionResult> Get([FromODataUri] Guid key, ODataQueryOptions<Hotel> options)
     {
-        var user = GetUser().Value!;
+        var user = CurrentUser;
         var response = await _query.Get(user);
 
         return OdataSingleResponse(response, options, x => x.Id == key);
@@ -49,21 +49,21 @@ public class HotelController : TravelAgencyController
     [HttpPost]
     public async Task<IActionResult> CreateHotel([FromBody] HotelRequest hotel)
     {
-        var user = GetUser().Value;
+        var user = CurrentUser;
         return ToResponse(await _hotelService.CreateHotel(hotel, user!));
     }
 
     [HttpPut("{id}")]
     public async Task<IActionResult> UpdateHotel(Guid id, [FromBody] HotelRequest hotel)
     {
-        var user = GetUser().Value;
+        var user = CurrentUser;
         return ToResponse(await _hotelService.UpdateHotel(id, hotel, user!));
     }
 
     [HttpDelete("{id}")]
     public async Task<IActionResult> DeleteHotel(Guid id)
     {
-        var user = GetUser().Value;
+        var user = CurrentUser;
         return ToResponse(await _hotelService.DeleteHotel(id, user!));
     }
 }
