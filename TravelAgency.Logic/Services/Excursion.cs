@@ -20,7 +20,7 @@ public class ExcursionService : IExcursionService
     public async Task<ApiResponse<IdResponse>> CreateExcursion(ExcursionRequest request, UserBasic user)
     {
         if (!Helpers.CheckPermissions(user))
-            return new Unauthorized<IdResponse>("You don't have permissions");
+            return new Forbidden<IdResponse>("You don't have permissions");
 
         if (await _context.Excursions.AnyAsync(a => a.Name == request.Name))
             return new NotFound<IdResponse>("The excursion with same name already exists");
@@ -41,7 +41,7 @@ public class ExcursionService : IExcursionService
     public async Task<ApiResponse> UpdateExcursion(Guid id, ExcursionRequest request, UserBasic user)
     {
         if (!Helpers.CheckPermissions(user))
-            return new Unauthorized("You don't have permissions");
+            return new Forbidden("You don't have permissions");
 
         var excursion = await _context.Excursions.Include(x => x.Activities).Include(x => x.Places)
             .Include(x => x.Hotels)
@@ -71,7 +71,7 @@ public class ExcursionService : IExcursionService
     public async Task<ApiResponse> DeleteExcursion(Guid id, UserBasic user)
     {
         if (!Helpers.CheckPermissions(user))
-            return new Unauthorized("You don't have permissions");
+            return new Forbidden("You don't have permissions");
 
         var inUse = await CheckDependency(id);
         if (!inUse.Ok) return inUse;

@@ -52,7 +52,7 @@ public class ExcursionOfferController : TravelAgencyController
     public async Task<IActionResult> CreateExcursionOffer([FromBody] ExcursionOfferRequest excursionOffer)
     {
         var user = CurrentUser;
-        return ToResponse(await _excursionOfferService.CreateOffer(excursionOffer, user!));
+        return ToCreated(await _excursionOfferService.CreateOffer(excursionOffer, user!));
     }
 
     [HttpPut("{id}")]

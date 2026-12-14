@@ -51,6 +51,6 @@ public class ReserveTicketController : TravelAgencyController
     public async Task<IActionResult> CreateReserveTicket([FromBody] ReserveTicketRequest reserveTicket)
     {
         var user = CurrentUser;
-        return ToResponse(await _reserveTicketService.CreateReserve(reserveTicket, user!));
+        return ToCreated(await _reserveTicketService.CreateReserve(reserveTicket, user!));
     }
 }

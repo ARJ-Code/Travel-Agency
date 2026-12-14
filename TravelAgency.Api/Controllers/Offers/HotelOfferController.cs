@@ -51,7 +51,7 @@ public class HotelOfferController : TravelAgencyController
     public async Task<IActionResult> CreateHotelOffer([FromBody] HotelOfferRequest hotelOffer)
     {
         var user = CurrentUser;
-        return ToResponse(await _hotelOfferService.CreateOffer(hotelOffer, user!));
+        return ToCreated(await _hotelOfferService.CreateOffer(hotelOffer, user!));
     }
 
     [HttpPut("{id}")]

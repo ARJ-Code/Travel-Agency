@@ -14,7 +14,7 @@ public class ApiResponse<T>
     {
         Value = value;
         Message = "Ok";
-        Status = HttpStatusCode.Accepted;
+        Status = HttpStatusCode.OK;
     }
 
     public HttpStatusCode Status { get; }
@@ -23,7 +23,7 @@ public class ApiResponse<T>
 
     public T? Value { get; set; }
 
-    public bool Ok => HttpStatusCode.Accepted == Status;
+    public bool Ok => (int)Status is >= 200 and < 300;
 
     public ApiResponse<T1> ConvertApiResponse<T1>()
     {
@@ -46,7 +46,7 @@ public class ApiResponse
 
     public ApiResponse()
     {
-        Status = HttpStatusCode.Accepted;
+        Status = HttpStatusCode.OK;
         Message = "Ok";
     }
 
@@ -54,7 +54,7 @@ public class ApiResponse
 
     public string Message { get; }
 
-    public bool Ok => HttpStatusCode.Accepted == Status;
+    public bool Ok => (int)Status is >= 200 and < 300;
 
     public ApiResponse<T> ConvertApiResponse<T>()
     {
@@ -90,16 +90,17 @@ public class BadRequest<T> : ApiResponse<T>
     }
 }
 
-public class Unauthorized<T> : ApiResponse<T>
+// the user is authenticated (the endpoints check the token) but cannot do it
+public class Forbidden<T> : ApiResponse<T>
 {
-    public Unauthorized(string message = "") : base(HttpStatusCode.Unauthorized, message)
+    public Forbidden(string message = "") : base(HttpStatusCode.Forbidden, message)
     {
     }
 }
 
-public class Unauthorized : ApiResponse
+public class Forbidden : ApiResponse
 {
-    public Unauthorized(string message = "") : base(HttpStatusCode.Unauthorized, message)
+    public Forbidden(string message = "") : base(HttpStatusCode.Forbidden, message)
     {
     }
 }

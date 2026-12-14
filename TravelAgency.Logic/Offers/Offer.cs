@@ -137,14 +137,14 @@ public class OfferService<T> : IOfferService<T> where T : Offer
     private async Task<ApiResponse<Guid>> CheckPermissions(UserBasic user, Guid? agencyId = null)
     {
         if (!(user.Role == Roles.AdminAgency || user.Role == Roles.ManagerAgency))
-            return new Unauthorized<Guid>("You don't have permissions");
+            return new Forbidden<Guid>("You don't have permissions");
 
         var fullUser = await _context.UserAgencies.FindAsync(user.Id);
 
-        if (fullUser is null) return new Unauthorized<Guid>("You don't have permissions");
+        if (fullUser is null) return new Forbidden<Guid>("You don't have permissions");
 
         if (agencyId is not null && fullUser.AgencyId != agencyId)
-            return new Unauthorized<Guid>("You don't have permissions");
+            return new Forbidden<Guid>("You don't have permissions");
 
         return new ApiResponse<Guid>(fullUser.AgencyId);
     }

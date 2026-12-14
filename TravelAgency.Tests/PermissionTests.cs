@@ -31,7 +31,7 @@ public class PermissionTests
         var list = await _scenario.Client(employee).GetAsync("ReserveTicket");
 
         Assert.True(sell.IsSuccessStatusCode);
-        Assert.Equal(HttpStatusCode.Accepted, list.StatusCode);
+        Assert.Equal(HttpStatusCode.OK, list.StatusCode);
         var id = (await Scenario.Value(sell)).GetProperty("id").GetGuid();
         Assert.Contains((await Scenario.Value(list)).EnumerateArray(), r => r.GetProperty("id").GetGuid() == id);
     }
@@ -48,6 +48,6 @@ public class PermissionTests
             UserIdentities = [Scenario.Identity()]
         });
 
-        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
     }
 }

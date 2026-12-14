@@ -13,13 +13,21 @@ builder.Services.AddAllServices();
 builder.Services.AddMyAuthentication(configuration);
 builder.Services.ConfigureOdata();
 builder.Services.ConfigurePolicies();
+builder.Services.AddProblemDetails();
+builder.Services.AddCors(options => options.AddDefaultPolicy(policy => policy
+    .WithOrigins(configuration.GetSection("Cors:Origins").Get<string[]>() ?? [])
+    .AllowAnyMethod()
+    .AllowAnyHeader()));
 
 var app = builder.Build();
 
-app.UseCors(b => b
-    .AllowAnyOrigin()
-    .AllowAnyMethod()
-    .AllowAnyHeader());
+// errors as ProblemDetails: unhandled exceptions (500, without internal details) and empty error
+// responses such as the 401 and 403 of the authorization middleware
+app.UseExceptionHandler();
+app.UseStatusCodePages();
+
+// only the origins of Cors:Origins (the client)
+app.UseCors();
 
 app.UseHttpsRedirection();
 

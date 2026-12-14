@@ -36,10 +36,10 @@ public class Scenario
         return client;
     }
 
+    // the body of a successful response: the value itself, without an envelope
     public static async Task<JsonElement> Value(HttpResponseMessage response)
     {
-        var body = await response.Content.ReadFromJsonAsync<JsonElement>();
-        return body.GetProperty("value");
+        return await response.Content.ReadFromJsonAsync<JsonElement>();
     }
 
     public static UserIdentityRequest Identity() => new()

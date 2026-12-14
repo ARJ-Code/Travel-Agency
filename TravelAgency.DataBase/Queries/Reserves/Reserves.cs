@@ -32,6 +32,6 @@ public class ReserveQuery<T> : IQueryEntity<T> where T : Reserve
         }
 
 
-        return new Unauthorized<IQueryable<T>>("You do not have permissions");
+        return new Forbidden<IQueryable<T>>("You do not have permissions");
     }
 }

@@ -84,7 +84,7 @@ public class ReactionTests
         var response = await _scenario.Client(other).PutAsJsonAsync($"Reaction/{id}",
             new ReactionRequest { OfferId = offer, ReactionState = ReactionState.Dislike });
 
-        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
         var state = await _factory.WithContext(context =>
             context.Reactions.Where(r => r.Id == id).Select(r => r.ReactionState).SingleAsync());
         Assert.Equal(ReactionState.Like, state);
@@ -99,7 +99,7 @@ public class ReactionTests
 
         var response = await _scenario.Client(other).DeleteAsync($"Reaction/{id}");
 
-        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
         Assert.True(await _factory.WithContext(context => context.Reactions.AnyAsync(r => r.Id == id)));
     }
 
