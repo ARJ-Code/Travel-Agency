@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using TravelAgency.Api.Core;
 using TravelAgency.Core;
 using TravelAgency.Logic.Core;
@@ -20,18 +21,21 @@ public class AuthController : TravelAgencyController
     }
 
     [HttpPost("login")]
+    [EnableRateLimiting(ProgramServices.AuthRateLimit)]
     public async Task<IActionResult> Login(LoginRequest request)
     {
         return LoginResponse(await _authService.Login(request));
     }
 
     [HttpPost("register/tourist")]
+    [EnableRateLimiting(ProgramServices.AuthRateLimit)]
     public async Task<IActionResult> RegisterTourist([FromBody] RegisterTouristRequest request)
     {
         return LoginResponse(await _authService.RegisterTourist(request));
     }
 
     [HttpPost("register/agency")]
+    [EnableRateLimiting(ProgramServices.AuthRateLimit)]
     public async Task<IActionResult> RegisterAgency([FromBody] RegisterAgencyRequest request)
     {
         return LoginResponse(await _authService.RegisterAgency(request));

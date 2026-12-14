@@ -28,6 +28,8 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         builder.UseSetting("Jwt:Key", "tests-key-tests-key-tests-key-tests-key-tests-key-tests-key-tests-key");
         builder.UseSetting("Admin:User", AdminEmail);
         builder.UseSetting("Admin:Password", AdminPassword);
+        // the tests register many users from the same address; RateLimitTests lowers it
+        builder.UseSetting("RateLimiting:Auth:PermitLimit", "100000");
     }
 
     public async Task InitializeAsync()
