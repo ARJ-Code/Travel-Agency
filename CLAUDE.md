@@ -38,7 +38,12 @@ TravelAgency.Tests/       integration tests: ApiFactory (the API on PostgreSQL 1
 Reads go through `IQueryEntity<T>` and are exposed with OData
 (`OdataResponse` in `TravelAgencyController`); writes go through the
 services of `TravelAgency.Logic`, which return `ApiResponse` /
-`ApiResponse<T>` and the controllers turn them into HTTP with `ToResponse`.
+`ApiResponse<T>` and the controllers turn them into HTTP: `ToResponse`
+(200 with the value, 204 without one) or `ToCreated` (201), and errors as
+ProblemDetails with the message in `detail`. Services answer `BadRequest`,
+`NotFound`, `Forbidden` (an authenticated user without permission) or
+`Conflict`; 401 is left to the JWT middleware. The client
+(`Travel-Agency-Client`) depends on this contract: tell it about changes.
 Every entity exposed with OData must be registered in `GetEdmModel` and its
 query in `AddAllServices`.
 
