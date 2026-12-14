@@ -26,7 +26,7 @@ public class ReserveTests
 
         Assert.True(response.IsSuccessStatusCode);
         var reserved = await _factory.WithContext(context =>
-            context.Reserves.Where(r => r.Offers.Any(o => o.Id == offer)).SumAsync(r => r.Cant));
+            context.Reserves.Where(r => r.Offers.Any(o => o.Id == offer)).SumAsync(r => r.Quantity));
         Assert.Equal(2, reserved);
     }
 
@@ -67,7 +67,7 @@ public class ReserveTests
         Assert.All(responses.Where(r => !r.IsSuccessStatusCode),
             r => Assert.Equal(HttpStatusCode.BadRequest, r.StatusCode));
         var reserved = await _factory.WithContext(context =>
-            context.Reserves.Where(r => r.Offers.Any(o => o.Id == offer)).SumAsync(r => r.Cant));
+            context.Reserves.Where(r => r.Offers.Any(o => o.Id == offer)).SumAsync(r => r.Quantity));
         Assert.Equal(availability, reserved);
     }
 

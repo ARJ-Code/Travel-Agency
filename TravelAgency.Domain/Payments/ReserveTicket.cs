@@ -5,8 +5,8 @@ namespace TravelAgency.Domain.Payments;
 public class ReserveTicket : Reserve
 {
 
-    public ReserveTicket(Guid packageId, Guid userId, Guid paymentId, int cant) :
-        base(packageId,cant)
+    public ReserveTicket(Guid packageId, Guid userId, Guid paymentId, int quantity) :
+        base(packageId,quantity)
     {
         UserId = userId;
         PaymentId = paymentId;

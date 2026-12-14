@@ -6,14 +6,14 @@ namespace TravelAgency.Domain.Payments;
 
 public class Reserve : Entity
 {
-    public Reserve(Guid packageId, int cant)
+    public Reserve(Guid packageId, int quantity)
     {
         PackageId = packageId;
         Offers = new List<Offer>();
-        Cant = cant;
+        Quantity = quantity;
     }
 
-    public int Cant { get; set; }
+    public int Quantity { get; set; }
 
     public Guid UserId { get; set; }
 

@@ -100,12 +100,12 @@ public abstract class ReserveService<T1, T2> : IReserveService<T1, T2> where T1 
         identityRequests.Count;
 
     // the places taken are counted in the database, not from reserves loaded before the lock
-    private async Task<bool> CheckAvailability(IEnumerable<Offer> offers, int cant)
+    private async Task<bool> CheckAvailability(IEnumerable<Offer> offers, int quantity)
     {
         foreach (var offer in offers)
         {
-            var taken = await Context.Reserves.Where(r => r.Offers.Any(o => o.Id == offer.Id)).SumAsync(r => r.Cant);
-            if (taken + cant > offer.Availability) return false;
+            var taken = await Context.Reserves.Where(r => r.Offers.Any(o => o.Id == offer.Id)).SumAsync(r => r.Quantity);
+            if (taken + quantity > offer.Availability) return false;
         }
 
         return true;
