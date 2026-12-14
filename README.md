@@ -66,6 +66,11 @@ flowchart LR
 - **Concurrency is handled in the database.** Availability is checked inside the transaction, after
   locking the offers in a fixed order (by id) so that two packages sharing offers cannot deadlock.
   Availability is counted with a query, not from rows loaded before the lock.
+- **Queries cannot leak private data.** OData lets a client expand any navigation, so the API
+  checks every `$select`/`$expand`: reserves, the users of an agency and the tourist of a reaction
+  cannot be expanded, a user only travels with an explicit `$select`, and the password hash never
+  leaves the server. Offers keep a `reserved` counter, updated inside the reserve transaction, so
+  availability is public without exposing the reserves.
 - **A standard HTTP contract.** 200, 201 and 204 for success; errors as RFC 9457 ProblemDetails with
   the message in `detail` and validation errors by field; 401 only for a missing or invalid token,
   403 for an authenticated user without permission.
