@@ -4,7 +4,7 @@ Backend of a travel agency platform: agencies publish hotel, flight and
 excursion offers and packages; tourists and agency employees book them.
 ASP.NET Core Web API with EF Core on PostgreSQL, OData queries and JWT auth.
 The React client is the submodule `Travel-Agency-Client`
-(https://github.com/Jara-Devs/Travel-Agency-Client), with its own repository.
+(https://github.com/ARJ-Code/Travel-Agency-Client), with its own repository.
 
 ## Commands
 
