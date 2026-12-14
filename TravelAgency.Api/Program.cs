@@ -1,7 +1,9 @@
 using TravelAgency.Api;
 using TravelAgency.Api.Core;
 using TravelAgency.Api.Infrastructure;
+using FluentValidation;
 using Scalar.AspNetCore;
+using TravelAgency.Logic.Validation;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -9,8 +11,13 @@ var builder = WebApplication.CreateBuilder(args);
 // and environment variables (Jwt__Key, ConnectionStrings__DefaultConnection...)
 var configuration = builder.Configuration;
 
+// structured logs: readable in development, one JSON object per line elsewhere (for a log collector)
+if (!builder.Environment.IsDevelopment())
+    builder.Logging.AddJsonConsole();
+
 // Add services to the container.
-builder.Services.AddControllers();
+builder.Services.AddControllers(options => options.Filters.Add<ValidationFilter>());
+builder.Services.AddValidatorsFromAssemblyContaining<LoginRequestValidator>();
 builder.Services.AddDataBase(configuration);
 builder.Services.AddAllServices();
 builder.Services.AddMyAuthentication(configuration);

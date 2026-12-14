@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
 using TravelAgency.Core;
 using TravelAgency.DataBase;
 using TravelAgency.Domain;
@@ -15,10 +16,14 @@ public class AuthenticationService : IAuthenticationService
 
     private readonly SecurityService _securityService;
 
-    public AuthenticationService(TravelAgencyContext context, SecurityService securityService)
+    private readonly ILogger<AuthenticationService> _logger;
+
+    public AuthenticationService(TravelAgencyContext context, SecurityService securityService,
+        ILogger<AuthenticationService> logger)
     {
         _context = context;
         _securityService = securityService;
+        _logger = logger;
     }
 
     public async Task<ApiResponse<LoginResponse>> Login(LoginRequest request)
@@ -29,7 +34,11 @@ public class AuthenticationService : IAuthenticationService
         // the same answer for an unknown email and a wrong password, so the emails cannot be discovered
         var user = await _context.Users.Where(u => u.Email == request.Email).SingleOrDefaultAsync();
         if (user is null || !SecurityService.CheckPassword(user.Password, request.Password))
+        {
+            // without the email or the password: a failed login is enough to watch for attacks
+            _logger.LogWarning("Failed login");
             return new BadRequest<LoginResponse>("Incorrect email or password");
+        }
 
         return await LoginResponse(user.Id, user.Name, user.Role);
     }
