@@ -11,7 +11,9 @@ var serviceCollection = new ServiceCollection();
 serviceCollection.AddLogging(builder => { builder.AddConsole(); });
 
 
-var connectionString = "Host=***REMOVED***;Port=5432;database=travel-agency;Username=travel-agency_owner;Password=***REMOVED***";
+// the same variable as the API; by default, the local database of docker-compose.yml
+var connectionString = Environment.GetEnvironmentVariable("ConnectionStrings__DefaultConnection")
+                       ?? "Host=localhost;Port=5432;Database=travel_agency;Username=travel_agency;Password=travel_agency";
 
 var optionsBuilder = new DbContextOptionsBuilder<TravelAgencyContext>();
 optionsBuilder.UseNpgsql(connectionString);

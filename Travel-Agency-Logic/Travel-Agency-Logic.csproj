@@ -1,19 +1,23 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
     <PropertyGroup>
-        <TargetFramework>net7.0</TargetFramework>
-        <ImplicitUsings>enable</ImplicitUsings>
-        <Nullable>enable</Nullable>
         <RootNamespace>Travel_Agency_Logic</RootNamespace>
     </PropertyGroup>
 
     <ItemGroup>
-        <PackageReference Include="CloudinaryDotNet" Version="1.23.0"/>
-        <PackageReference Include="System.IdentityModel.Tokens.Jwt" Version="6.32.1"/>
+        <PackageReference Include="CloudinaryDotNet" Version="1.29.3" />
+        <PackageReference Include="System.IdentityModel.Tokens.Jwt" Version="8.25.0" />
+        <!-- pinned over the 10.0.2 that System.IdentityModel.Tokens.Jwt brings (GHSA-jhxf-6qff-p2jg) -->
+        <PackageReference Include="Microsoft.Bcl.Cryptography" Version="10.0.16" />
+    </ItemGroup>
+
+    <!-- IFormFile in the requests -->
+    <ItemGroup>
+        <FrameworkReference Include="Microsoft.AspNetCore.App" />
     </ItemGroup>
 
     <ItemGroup>
-        <ProjectReference Include="..\Travel-Agency-DataBase\Travel-Agency-DataBase.csproj"/>
+        <ProjectReference Include="..\Travel-Agency-DataBase\Travel-Agency-DataBase.csproj" />
     </ItemGroup>
 
 </Project>

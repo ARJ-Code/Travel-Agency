@@ -122,8 +122,7 @@ public class SecurityService
             rng.GetBytes(sal);
         }
 
-        var pbkdf2 = new Rfc2898DeriveBytes(password, sal, 10000, HashAlgorithmName.SHA256);
-        var hash = pbkdf2.GetBytes(20);
+        var hash = Rfc2898DeriveBytes.Pbkdf2(password, sal, 10000, HashAlgorithmName.SHA256, 20);
 
         var hashBytes = new byte[36];
         Array.Copy(sal, 0, hashBytes, 0, 16);
@@ -141,14 +140,9 @@ public class SecurityService
         var hash = new byte[20];
         Array.Copy(hashBytes, 16, hash, 0, 20);
 
-        var pbkdf2 = new Rfc2898DeriveBytes(current, sal, 10000, HashAlgorithmName.SHA256);
-        var hashPass = pbkdf2.GetBytes(20);
+        var hashPass = Rfc2898DeriveBytes.Pbkdf2(current, sal, 10000, HashAlgorithmName.SHA256, 20);
 
-        for (var i = 0; i < 20; i++)
-            if (hash[i] != hashPass[i])
-                return false;
-
-        return true;
+        return CryptographicOperations.FixedTimeEquals(hash, hashPass);
     }
 
     public static string RandomPassword()
