@@ -22,7 +22,7 @@ builder.Services.AddControllers(options => options.Filters.Add<ValidationFilter>
     .AddJsonOptions(options => options.JsonSerializerOptions.DictionaryKeyPolicy = JsonNamingPolicy.CamelCase);
 builder.Services.AddValidatorsFromAssemblyContaining<LoginRequestValidator>();
 builder.Services.AddDataBase(configuration);
-builder.Services.AddAllServices();
+builder.Services.AddAllServices(configuration);
 builder.Services.AddMyAuthentication(configuration);
 builder.Services.ConfigureOdata();
 builder.Services.ConfigurePolicies();

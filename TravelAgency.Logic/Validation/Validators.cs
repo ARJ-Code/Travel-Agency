@@ -105,7 +105,7 @@ public abstract class OfferRequestValidator<TRequest, TOffer> : AbstractValidato
         RuleFor(x => x.Name).Text();
         RuleFor(x => x.Description).Text(2000);
         RuleFor(x => x.Availability).GreaterThanOrEqualTo(0);
-        RuleFor(x => x.Price).GreaterThanOrEqualTo(0);
+        RuleFor(x => x.Price).GreaterThanOrEqualTo(0).PrecisionScale(18, 2, true);
         RuleFor(x => x.StartDate).GreaterThan(0);
         RuleFor(x => x.EndDate).GreaterThanOrEqualTo(x => x.StartDate)
             .WithMessage("'End Date' must not be before 'Start Date'.");
@@ -144,7 +144,7 @@ public class PackageRequestValidator : AbstractValidator<PackageRequest>
     {
         RuleFor(x => x.Name).Text();
         RuleFor(x => x.Description).Text(2000);
-        RuleFor(x => x.Discount).InclusiveBetween(0, 100);
+        RuleFor(x => x.Discount).InclusiveBetween(0, 100).PrecisionScale(5, 2, true);
         RuleFor(x => x.HotelOffers).NotNull();
         RuleFor(x => x.ExcursionOffers).NotNull();
         RuleFor(x => x.FlightOffers).NotNull();

@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Options;
 using TravelAgency.Core;
 using TravelAgency.Core.Enums;
 using TravelAgency.DataBase;
@@ -15,10 +16,14 @@ public class OfferService<T> : IOfferService<T> where T : Offer
 
     private readonly IPackageService _packageService;
 
-    public OfferService(TravelAgencyContext context, IPackageService packageService)
+    private readonly PlatformOptions _platform;
+
+    public OfferService(TravelAgencyContext context, IPackageService packageService,
+        IOptions<PlatformOptions> platform)
     {
         _context = context;
         _packageService = packageService;
+        _platform = platform.Value;
     }
 
     public async Task<ApiResponse<IdResponse>> CreateOffer(OfferRequest<T> offer, UserBasic user)
@@ -45,6 +50,7 @@ public class OfferService<T> : IOfferService<T> where T : Offer
         await using var transaction = await _context.Database.BeginTransactionAsync();
 
         var entity = response.Value!;
+        entity.Currency = _platform.Currency;
         _context.Set<T>().Add(entity);
         await _context.SaveChangesAsync();
 
@@ -101,6 +107,8 @@ public class OfferService<T> : IOfferService<T> where T : Offer
         if (!response.Ok) return response.ConvertApiResponse();
         
         package.Name = offerRequest.Name;
+        // the offer is only in its own package (CheckDependency), which has no discount
+        package.Price = Money.Round(offerRequest.Price * (100 - package.Discount) / 100);
         
         _context.Packages.Update(package);
         _context.Update(response.Value!);

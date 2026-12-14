@@ -6,7 +6,7 @@ namespace TravelAgency.Domain.Packages;
 
 public class Package : Entity
 {
-    public Package(string name, string description, double discount = 0)
+    public Package(string name, string description, decimal discount = 0)
     {
         Name = name;
         Description = description;
@@ -14,7 +14,14 @@ public class Package : Entity
     }
 
     public string Name { get; set; }
-    public double Discount { get; set; }
+    public decimal Discount { get; set; }
+
+    // the price of the offers with the discount, kept by the services when the offers, their prices
+    // or the discount change (CalculatePrice), so it can be read and filtered with OData
+    public decimal Price { get; set; }
+
+    // ISO 4217 code of the price
+    public string Currency { get; set; } = "USD";
 
     public string Description { get; set; }
 
@@ -33,15 +40,13 @@ public class Package : Entity
 
     public ICollection<Reserve> Reserves { get; set; } = null!;
 
-    public double Price()
+    // the sum of the prices of the offers with the discount, rounded once to cents
+    public decimal CalculatePrice()
     {
-        var hotel = HotelOffers.Sum(h => h.Price);
-        var excursion = ExcursionOffers.Sum(e => e.Price);
-        var flight = FlightOffers.Sum(f => f.Price);
+        var offers = HotelOffers.Sum(h => h.Price) + ExcursionOffers.Sum(e => e.Price) +
+                     FlightOffers.Sum(f => f.Price);
 
-        var values = new[] { hotel, excursion, flight };
-
-        return values.Sum() * (100 - Discount) / 100;
+        return Money.Round(offers * (100 - Discount) / 100);
     }
 
     public long StartDate()

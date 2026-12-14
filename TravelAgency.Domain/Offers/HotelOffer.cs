@@ -6,7 +6,7 @@ namespace TravelAgency.Domain.Offers;
 
 public class HotelOffer : Offer
 {
-    public HotelOffer(string name, int availability, string description, double price, long startDate,
+    public HotelOffer(string name, int availability, string description, decimal price, long startDate,
         long endDate, Guid agencyId, Guid hotelId, Guid imageId)
         : base(description, price, name, availability, startDate, endDate, agencyId, imageId, OfferType.Hotel)
     {

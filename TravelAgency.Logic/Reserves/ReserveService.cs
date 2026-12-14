@@ -70,10 +70,10 @@ public abstract class ReserveService<T1, T2> : IReserveService<T1, T2> where T1 
             return new BadRequest<IdResponse>("There is no availability for this package");
         }
 
-        var price = package.Price();
+        var price = package.CalculatePrice();
 
         var identity = await Helpers.ManageUserIdentity(new[] { request.UserIdentity }, Context);
-        var payment = request.Payment(identity[0].Id, price);
+        var payment = request.Payment(identity[0].Id, price, package.Currency);
         Context.Set<T2>().Add(payment);
         await Context.SaveChangesAsync();
 
@@ -89,8 +89,8 @@ public abstract class ReserveService<T1, T2> : IReserveService<T1, T2> where T1 
 
         await transaction.CommitAsync();
 
-        Logger.LogInformation("Reserve {ReserveId} of package {PackageId}: {People} people, {Price} paid by user {UserId}",
-            reserve.Id, package.Id, request.UserIdentities.Count, price, userBasic.Id);
+        Logger.LogInformation("Reserve {ReserveId} of package {PackageId}: {People} people, {Price} {Currency} paid by user {UserId}",
+            reserve.Id, package.Id, request.UserIdentities.Count, price, package.Currency, userBasic.Id);
 
         return new ApiResponse<IdResponse>(new IdResponse { Id = reserve.Id });
     }

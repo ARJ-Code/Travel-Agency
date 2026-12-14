@@ -9,7 +9,7 @@ namespace TravelAgency.Domain.Offers;
 
 public class Offer : Entity
 {
-    public Offer(string description, double price, string name, int availability, long startDate, long endDate,
+    public Offer(string description, decimal price, string name, int availability, long startDate, long endDate,
         Guid agencyId, Guid imageId, OfferType type)
     {
         Description = description;
@@ -40,7 +40,10 @@ public class Offer : Entity
 
     public string Description { get; set; }
 
-    public double Price { get; set; }
+    public decimal Price { get; set; }
+
+    // ISO 4217 code of the price (Platform:Currency when it was created)
+    public string Currency { get; set; } = "USD";
 
     public long StartDate { get; set; }
 
