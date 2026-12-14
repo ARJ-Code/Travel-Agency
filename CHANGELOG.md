@@ -6,6 +6,11 @@ follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+
+- The client submodule points to `ARJ-Code/Travel-Agency-Client` (it pointed
+  to an old copy in `Jara-Devs`), at its v2.0.0, which works with this API.
+
 ## [2.0.0] - 2026-12-14
 
 ### Added

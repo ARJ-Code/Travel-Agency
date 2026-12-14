@@ -9,7 +9,7 @@ Backend of a platform where travel agencies publish hotel, flight and excursion 
 into packages, and sell them to tourists online or at the counter. It is an ASP.NET Core Web API on
 PostgreSQL with JWT auth by role, OData queries, and integration tests against a real database.
 
-The React client lives in [Travel-Agency-Client](https://github.com/Jara-Devs/Travel-Agency-Client)
+The React client lives in [Travel-Agency-Client](https://github.com/ARJ-Code/Travel-Agency-Client)
 (a submodule of this repository).
 
 ## Features
