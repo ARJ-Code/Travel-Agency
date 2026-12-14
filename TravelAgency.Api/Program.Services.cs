@@ -1,4 +1,6 @@
 using System.Text;
+using System.Threading.RateLimiting;
+using Microsoft.AspNetCore.RateLimiting;
 using TravelAgency.Api.Core;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.OData;
@@ -117,6 +119,25 @@ public static class ProgramServices
                             Encoding.UTF8.GetBytes(configuration["Jwt:Key"]!))
                 };
             });
+    }
+
+    public const string AuthRateLimit = "auth";
+
+    // Login and registration accept RateLimiting:Auth:PermitLimit requests (10 by default) per
+    // RateLimiting:Auth:WindowSeconds (60) from each IP address, against password guessing and
+    // mass registration; over it they answer 429.
+    public static void AddAuthRateLimiting(this IServiceCollection services, IConfiguration configuration)
+    {
+        var permitLimit = configuration.GetValue("RateLimiting:Auth:PermitLimit", 10);
+        var window = TimeSpan.FromSeconds(configuration.GetValue("RateLimiting:Auth:WindowSeconds", 60));
+
+        services.AddRateLimiter(options =>
+        {
+            options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+            options.AddPolicy(AuthRateLimit, context => RateLimitPartition.GetFixedWindowLimiter(
+                context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+                _ => new FixedWindowRateLimiterOptions { PermitLimit = permitLimit, Window = window }));
+        });
     }
 
     public static void ConfigureOdata(this IServiceCollection services)

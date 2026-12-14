@@ -66,6 +66,9 @@ query in `AddAllServices`.
 - `.github/workflows/ci.yml`: restore, build and tests of the solution, and
   the Docker image of the API, on every push (except `main`) and on every
   pull request. It is also called by the release workflow.
+- `.github/workflows/codeql.yml`: static analysis of the C# code (alerts in the
+  Security tab). `.github/dependabot.yml`: weekly update pull requests to
+  `develop`; Microsoft packages stay on 10.0.x.
 - `.github/workflows/release.yml`: on every push to `main`, if the version in
   `Directory.Build.props` has no tag yet, it runs CI, pushes the API image to
   `ghcr.io/arj-code/travel-agency-api` (`X.Y.Z` and `latest`) and publishes

@@ -20,6 +20,11 @@ follows [Semantic Versioning](https://semver.org/).
   ValidationProblemDetails with the errors by field in `errors` and all of
   them in `detail` (emails, password length, required fields, dates of
   offers, discounts, credit cards, people of a reserve...).
+- Rate limiting of login and registration: 10 requests per minute from each
+  IP address by default (`RateLimiting:Auth:PermitLimit`,
+  `RateLimiting:Auth:WindowSeconds`); over it, 429.
+- Dependabot (NuGet, GitHub Actions, Docker images) and CodeQL analysis of
+  the C# code.
 - Structured logs of reserves (created and rejected) and failed logins;
   JSON logs outside Development.
 - Integration tests (`TravelAgency.Tests`): the API on a real PostgreSQL
