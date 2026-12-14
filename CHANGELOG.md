@@ -13,6 +13,9 @@ follows [Semantic Versioning](https://semver.org/).
 - Release workflow: every version merged into `main` publishes the GitHub
   release `vX.Y.Z` and the API image `ghcr.io/arj-code/travel-agency-api`.
 - `develop` branch, `CHANGELOG.md` and `scripts/release.sh`.
+- OpenAPI document at `/openapi/v1.json` and its API reference at `/scalar`,
+  with the JWT of `auth/login` as the security scheme.
+- `/health`: healthy when the API reaches the database, 503 otherwise.
 - Integration tests (`TravelAgency.Tests`): the API on a real PostgreSQL
   with Testcontainers.
 

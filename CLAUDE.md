@@ -16,6 +16,7 @@ make db                          # apply the EF Core migrations
 make migrate name=<Name>         # add a migration in TravelAgency.DataBase
 make seed                        # migrate and seed the database with test data
 make client                      # run the React client (submodule)
+# with the API running: http://localhost:5000/scalar (API reference), /openapi/v1.json, /health
 docker compose up                # PostgreSQL, seed and the API on http://localhost:5000
 ```
 
