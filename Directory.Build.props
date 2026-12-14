@@ -3,5 +3,8 @@
          release workflow publishes vX.Y.Z when it has no tag yet. -->
     <PropertyGroup>
         <Version>0.0.0</Version>
+        <TargetFramework>net10.0</TargetFramework>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <Nullable>enable</Nullable>
     </PropertyGroup>
 </Project>
