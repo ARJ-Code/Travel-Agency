@@ -1,0 +1,82 @@
+# Travel-Agency
+
+Backend of a travel agency platform: agencies publish hotel, flight and
+excursion offers and packages; tourists and agency employees book them.
+ASP.NET Core Web API with EF Core on PostgreSQL, OData queries and JWT auth.
+The React client is the submodule `Travel-Agency-Client`
+(https://github.com/Jara-Devs/Travel-Agency-Client), with its own repository.
+
+## Commands
+
+```sh
+dotnet build                     # build the solution
+dotnet test                      # tests of the solution
+make dev                         # run the API (Travel-Agency-Api)
+make db                          # apply the EF Core migrations
+make migrate name=<Name>         # add a migration in Travel-Agency-DataBase
+make seed                        # migrate and seed the database with test data
+make client                      # run the React client (submodule)
+docker compose up                # API, seed and database
+```
+
+## Layout
+
+```
+Travel-Agency-Core/        ApiResponse, Entity, UserBasic, Roles, Policies, enums
+Travel-Agency-Domain/      entities: Agency, City, Offers, Packages, Payments (reserves), Services, Users
+Travel-Agency-DataBase/    TravelAgencyContext, Configurations (Fluent API), Migrations,
+                           Queries (IQueryEntity<T>: what each user can read)
+Travel-Agency-Logic/       services (commands): Auth, Offers, Packages, Reserves, Services,
+                           Images (Cloudinary), Reactions; Request/Response DTOs; SecurityService (JWT, hashing)
+Travel-Agency-Api/         controllers (TravelAgencyController base), Program.Services.cs (DI,
+                           auth, OData EDM model, policies)
+Travel-Agency-Seed/        console app that migrates and seeds from Data/*.json
+```
+
+Reads go through `IQueryEntity<T>` and are exposed with OData
+(`OdataResponse` in `TravelAgencyController`); writes go through the
+services of `Travel-Agency-Logic`, which return `ApiResponse` /
+`ApiResponse<T>` and the controllers turn them into HTTP with `ToResponse`.
+Every entity exposed with OData must be registered in `GetEdmModel` and its
+query in `AddAllServices`.
+
+## Configuration and secrets
+
+- Never commit secrets: connection strings, `Jwt:Key`, `Admin:Password`,
+  Cloudinary keys. Locally they go in `dotnet user-secrets` or the ignored
+  `appsettings.Development.json`; in deployments, environment variables
+  (`ConnectionStrings__DefaultConnection`, `Jwt__Key`...).
+- Before committing, check the diff for credentials.
+
+## Branches, CI and releases
+
+- `develop` is the working branch. `main` only receives releases. Larger
+  changes go in feature branches merged into `develop`.
+- `.github/workflows/ci.yml`: restore, build and tests of the solution, and
+  the Docker image of the API, on every push (except `main`) and on every
+  pull request. It is also called by the release workflow.
+- `.github/workflows/release.yml`: on every push to `main`, if the version in
+  `Directory.Build.props` has no tag yet, it runs CI, pushes the API image to
+  `ghcr.io/arj-code/travel-agency-api` (`X.Y.Z` and `latest`) and publishes
+  the GitHub release `vX.Y.Z` with the notes of that version from
+  `CHANGELOG.md`.
+- To release, use the `/release` skill (`.claude/skills/release/`) or
+  `scripts/release.sh <major|minor|patch|X.Y.Z> [--dry-run]` from a clean
+  `develop` in sync with origin. The script bumps the version, dates the
+  changelog, runs the tests, merges `develop` into `main` and pushes both.
+  Always confirm with the user before running it without `--dry-run`.
+- Keep `## [Unreleased]` in `CHANGELOG.md` up to date as changes land: it
+  becomes the release notes.
+
+## Conventions
+
+- Code, identifiers, comments, commit messages and docs in English.
+- Error messages of `ApiResponse` are plain sentences without a final
+  period, e.g. `Package not found`.
+- Every change of business rules (availability, permissions by role,
+  validations) gets a test, plus one for the valid case.
+- Schema changes go through a new EF Core migration; never edit a migration
+  that is already on `main`.
+- Commit messages are short and lowercase, describing the change.
+- Record user-visible changes (endpoints, behavior, configuration) in
+  `CHANGELOG.md`.

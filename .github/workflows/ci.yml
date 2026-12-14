@@ -1,0 +1,56 @@
+# Restore, build and tests of the solution, and the Docker image of the API:
+# on every push (except main, whose pushes run the release workflow, which
+# calls this one) and on every pull request.
+name: CI
+
+on:
+  push:
+    branches-ignore: [main]
+  pull_request:
+  workflow_call:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+
+jobs:
+  test:
+    name: Build and test
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      # The React client is a submodule with its own repository and CI.
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - uses: actions/cache@v4
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ hashFiles('**/*.csproj', 'Directory.Build.props') }}
+          restore-keys: nuget-
+      - name: Restore
+        run: dotnet restore Travel-Agency.sln
+      - name: Build
+        run: dotnet build Travel-Agency.sln --no-restore -c Release
+      - name: Test
+        run: dotnet test Travel-Agency.sln --no-build -c Release
+
+  docker:
+    name: Docker image (API)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: Travel-Agency-Api/Dockerfile
+          push: false
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
