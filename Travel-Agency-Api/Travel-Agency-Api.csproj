@@ -2,6 +2,7 @@
 
     <PropertyGroup>
         <RootNamespace>Travel_Agency_Api</RootNamespace>
+        <UserSecretsId>travel-agency-api</UserSecretsId>
     </PropertyGroup>
 
     <ItemGroup>
