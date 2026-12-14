@@ -1,4 +1,5 @@
 using TravelAgency.Api;
+using TravelAgency.Api.Core;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -17,7 +18,8 @@ builder.Services.AddProblemDetails();
 builder.Services.AddCors(options => options.AddDefaultPolicy(policy => policy
     .WithOrigins(configuration.GetSection("Cors:Origins").Get<string[]>() ?? [])
     .AllowAnyMethod()
-    .AllowAnyHeader()));
+    .AllowAnyHeader()
+    .WithExposedHeaders(TravelAgencyController.TotalCountHeader)));
 
 var app = builder.Build();
 

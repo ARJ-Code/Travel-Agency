@@ -1,4 +1,5 @@
 using System.Text;
+using TravelAgency.Api.Core;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.OData;
 using Microsoft.EntityFrameworkCore;
@@ -121,7 +122,7 @@ public static class ProgramServices
     public static void ConfigureOdata(this IServiceCollection services)
     {
         services.AddControllers().AddOData(opt =>
-            opt.Select().Count().Filter().Expand().Select().OrderBy().SetMaxTop(50)
+            opt.Select().Count().Filter().Expand().OrderBy().SetMaxTop(TravelAgencyController.MaxPageSize)
                 .AddRouteComponents("odata", GetEdmModel()));
     }
 

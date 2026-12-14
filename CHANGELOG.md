@@ -28,6 +28,11 @@ follows [Semantic Versioning](https://semver.org/).
   401 is only for a missing or invalid token. A repeated reaction is 409.
 - **Breaking:** CORS only allows the origins of `Cors:Origins` (by default
   `http://localhost:3000`, the client in development); it allowed any.
+- **Breaking:** lists are paginated: without `$top` a list has its first 50
+  elements, `$top` can ask for up to 100 (more is a 400) and `$skip` moves
+  through the pages, in a stable order. With `$count=true` the total number
+  of elements that match `$filter` comes in the `X-Total-Count` header
+  (exposed by CORS).
 - An invalid OData query is a 400 with the reason; other errors of a query
   are no longer reported as an invalid query.
 - Projects, folders and namespaces follow the .NET naming: `TravelAgency.Api`,

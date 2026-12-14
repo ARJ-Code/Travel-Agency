@@ -2,6 +2,7 @@ using System.Linq.Expressions;
 using System.Net;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.OData.Query;
+using Microsoft.AspNetCore.OData.Query.Validator;
 using Microsoft.OData;
 using TravelAgency.Core;
 using TravelAgency.Logic;
@@ -48,15 +49,36 @@ public abstract class TravelAgencyController : ControllerBase
         return OdataResponse(response, options, filter, true);
     }
 
+    // A page has DefaultPageSize elements without $top, and $top can ask for up to MaxPageSize.
+    public const int DefaultPageSize = 50;
+    public const int MaxPageSize = 100;
+
+    // With $count=true, the number of elements that match $filter (of every page) goes in this header.
+    public const string TotalCountHeader = "X-Total-Count";
+
     private IActionResult OdataResponse<T>(ApiResponse<IQueryable<T>> response, ODataQueryOptions<T> options,
         Expression<Func<T, bool>>? filter, bool single)
     {
         if (!response.Ok) return ToProblem(response.Status, response.Message);
 
+        var source = response.Value!.Where(filter ?? (_ => true));
+
         IQueryable<object> query;
         try
         {
-            query = (IQueryable<object>)options.ApplyTo(response.Value!.Where(filter ?? (_ => true)));
+            options.Validate(new ODataValidationSettings { MaxTop = MaxPageSize });
+
+            // without $top, the first page; the order is made stable (by key) whenever a page is taken
+            var settings = new ODataQuerySettings { PageSize = options.Top is null && !single ? DefaultPageSize : null };
+            query = (IQueryable<object>)options.ApplyTo(source, settings);
+
+            if (!single && options.Count?.Value == true)
+            {
+                var filtered = options.Filter is null
+                    ? source
+                    : (IQueryable<T>)options.Filter.ApplyTo(source, new ODataQuerySettings());
+                Response.Headers[TotalCountHeader] = filtered.LongCount().ToString();
+            }
         }
         catch (ODataException e)
         {
