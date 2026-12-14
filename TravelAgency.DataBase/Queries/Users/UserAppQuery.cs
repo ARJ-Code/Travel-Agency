@@ -1,0 +1,26 @@
+using Microsoft.EntityFrameworkCore;
+using TravelAgency.Core;
+using TravelAgency.DataBase.Core;
+using TravelAgency.Domain.Users;
+
+namespace TravelAgency.DataBase.Queries.Users;
+
+public class UserAppQuery : IQueryEntity<User>
+{
+    private readonly TravelAgencyContext _context;
+
+    public UserAppQuery(TravelAgencyContext context)
+    {
+        _context = context;
+    }
+
+    public Task<ApiResponse<IQueryable<User>>> Get(UserBasic? userBasic)
+    {
+        if (userBasic?.Role != Roles.AdminApp)
+            return Task.FromResult(
+                new Forbidden<IQueryable<User>>("You are not an admin app") as ApiResponse<IQueryable<User>>);
+
+        return Task.FromResult(new ApiResponse<IQueryable<User>>(
+            _context.Users.AsNoTracking().Where(x => x.Role == Roles.EmployeeApp)));
+    }
+}

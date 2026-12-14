@@ -1,0 +1,60 @@
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.OData.Formatter;
+using Microsoft.AspNetCore.OData.Query;
+using TravelAgency.Api.Core;
+using TravelAgency.Core;
+using TravelAgency.DataBase.Core;
+using TravelAgency.Domain.Users;
+using TravelAgency.Logic.Core;
+using TravelAgency.Logic.Request;
+
+namespace TravelAgency.Api.Controllers.Auth;
+
+[ApiController]
+[Route("[controller]")]
+[Authorize(Roles = Roles.AdminAgency)]
+public class UserAgencyController : TravelAgencyController
+{
+    private readonly IAuthenticationService _authService;
+
+    private readonly IQueryEntity<UserAgency> _query;
+
+    public UserAgencyController(IAuthenticationService authService, IQueryEntity<UserAgency> query)
+    {
+        _authService = authService;
+        _query = query;
+    }
+
+    [HttpGet]
+    public async Task<IActionResult> Get(ODataQueryOptions<UserAgency> options)
+    {
+        var user = CurrentUser!;
+        var response = await _query.Get(user);
+
+        return OdataResponse(response, options);
+    }
+
+    [HttpGet("{key}")]
+    public async Task<IActionResult> Get([FromODataUri] Guid key, ODataQueryOptions<UserAgency> options)
+    {
+        var user = CurrentUser!;
+        var response = await _query.Get(user);
+
+        return OdataSingleResponse(response, options, x => x.Id == key);
+    }
+
+    [HttpPost]
+    public async Task<IActionResult> RegisterUser([FromBody] RegisterUserAgencyRequest request)
+    {
+        var user = CurrentUser!;
+        return ToCreated(await _authService.RegisterUserAgency(request, user));
+    }
+
+    [HttpDelete("{id}")]
+    public async Task<IActionResult> DeleteUser(Guid id)
+    {
+        var user = CurrentUser!;
+        return ToResponse(await _authService.RemoveUserAgency(id, user));
+    }
+}

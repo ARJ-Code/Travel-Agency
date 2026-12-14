@@ -1,0 +1,150 @@
+using System.Linq.Expressions;
+using System.Net;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.OData.Query;
+using Microsoft.AspNetCore.OData.Query.Validator;
+using Microsoft.OData;
+using Microsoft.OData.Edm;
+using Microsoft.OData.ModelBuilder;
+using Microsoft.OData.UriParser;
+using TravelAgency.Core;
+using TravelAgency.Logic;
+// ControllerBase.User is the ClaimsPrincipal of the request
+using DomainUser = TravelAgency.Domain.Users.User;
+
+namespace TravelAgency.Api.Core;
+
+public abstract class TravelAgencyController : ControllerBase
+{
+    // 200 with the value, 204 without one, or the error as ProblemDetails (the message in "detail")
+    protected IActionResult ToResponse<T>(ApiResponse<T> response)
+    {
+        if (!response.Ok) return ToProblem(response.Status, response.Message);
+
+        return response.Value is null ? NoContent() : Ok(response.Value);
+    }
+
+    protected IActionResult ToResponse(ApiResponse response)
+    {
+        return response.Ok ? NoContent() : ToProblem(response.Status, response.Message);
+    }
+
+    // 201 with the created resource (usually its id)
+    protected IActionResult ToCreated<T>(ApiResponse<T> response)
+    {
+        if (!response.Ok) return ToProblem(response.Status, response.Message);
+
+        return StatusCode(StatusCodes.Status201Created, response.Value);
+    }
+
+    private ObjectResult ToProblem(HttpStatusCode status, string message)
+    {
+        return Problem(detail: message, statusCode: (int)status);
+    }
+
+    protected IActionResult OdataResponse<T>(ApiResponse<IQueryable<T>> response, ODataQueryOptions<T> options,
+        Expression<Func<T, bool>>? filter = null)
+    {
+        return OdataResponse(response, options, filter, false);
+    }
+
+    protected IActionResult OdataSingleResponse<T>(ApiResponse<IQueryable<T>> response, ODataQueryOptions<T> options,
+        Expression<Func<T, bool>>? filter = null)
+    {
+        return OdataResponse(response, options, filter, true);
+    }
+
+    // A page has DefaultPageSize elements without $top, and $top can ask for up to MaxPageSize.
+    public const int DefaultPageSize = 50;
+    public const int MaxPageSize = 100;
+
+    // $expand can nest up to this many levels (the client uses 3: package -> hotelOffers -> hotel -> image)
+    public const int MaxExpansionDepth = 4;
+
+    // With $count=true, the number of elements that match $filter (of every page) goes in this header.
+    public const string TotalCountHeader = "X-Total-Count";
+
+    private IActionResult OdataResponse<T>(ApiResponse<IQueryable<T>> response, ODataQueryOptions<T> options,
+        Expression<Func<T, bool>>? filter, bool single)
+    {
+        if (!response.Ok) return ToProblem(response.Status, response.Message);
+
+        var source = response.Value!.Where(filter ?? (_ => true));
+
+        IQueryable<object> query;
+        try
+        {
+            options.Validate(new ODataValidationSettings
+            {
+                MaxTop = MaxPageSize, MaxExpansionDepth = MaxExpansionDepth
+            });
+
+            var hidden = HiddenData(options.SelectExpand?.SelectExpandClause, options.Context.Model,
+                IsUser(typeof(T)));
+            if (hidden is not null) return ToProblem(HttpStatusCode.BadRequest, hidden);
+
+            // without $top, the first page; the order is made stable (by key) whenever a page is taken
+            var settings = new ODataQuerySettings { PageSize = options.Top is null && !single ? DefaultPageSize : null };
+            query = (IQueryable<object>)options.ApplyTo(source, settings);
+
+            if (!single && options.Count?.Value == true)
+            {
+                var filtered = options.Filter is null
+                    ? source
+                    : (IQueryable<T>)options.Filter.ApplyTo(source, new ODataQuerySettings());
+                Response.Headers[TotalCountHeader] = filtered.LongCount().ToString();
+            }
+        }
+        catch (ODataException e)
+        {
+            // only the errors of the query itself; anything else is a server error
+            return ToProblem(HttpStatusCode.BadRequest, $"Invalid query: {e.Message}");
+        }
+
+        if (!single) return Ok(query);
+
+        var value = query.SingleOrDefault();
+        return value is null ? ToProblem(HttpStatusCode.NotFound, "Not found element") : Ok(value);
+    }
+
+    // navigations that no query can expand: the reserves of offers, packages and identities (they are read
+    // from /ReserveTourist and /ReserveTicket, with their permissions), the users of an agency and the
+    // tourist of a reaction
+    private static readonly string[] HiddenNavigations = ["Reserves", "Users", "Tourist"];
+
+    // Why a $select/$expand would expose private data, or null. Users (their email, their password
+    // hash) only travel with an explicit $select, never the password.
+    private static string? HiddenData(SelectExpandClause? clause, IEdmModel model, bool usersType)
+    {
+        if (clause is null) return null;
+
+        if (usersType && clause.AllSelected)
+            return "The fields of a user must be chosen with $select";
+
+        foreach (var item in clause.SelectedItems)
+        {
+            if (item is PathSelectItem { SelectedPath.LastSegment: PropertySegment property } &&
+                property.Property.Name.Equals(nameof(DomainUser.Password), StringComparison.OrdinalIgnoreCase))
+                return "The password of a user cannot be selected";
+
+            if (item is not ExpandedNavigationSelectItem expanded) continue;
+
+            var navigation = expanded.PathToNavigationProperty.OfType<NavigationPropertySegment>().Last()
+                .NavigationProperty;
+            if (HiddenNavigations.Contains(navigation.Name, StringComparer.OrdinalIgnoreCase))
+                return $"{navigation.Name} cannot be expanded";
+
+            var target = model.GetAnnotationValue<ClrTypeAnnotation>(navigation.ToEntityType())?.ClrType;
+            var nested = HiddenData(expanded.SelectAndExpand, model, target is not null && IsUser(target));
+            if (nested is not null) return nested;
+        }
+
+        return null;
+    }
+
+    private static bool IsUser(Type type) => typeof(DomainUser).IsAssignableFrom(type);
+
+    // The user of the token, which the authentication middleware already validated; null when the
+    // request has no valid token (only possible in [AllowAnonymous] endpoints).
+    protected UserBasic? CurrentUser => SecurityService.User(User);
+}

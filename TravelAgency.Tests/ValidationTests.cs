@@ -1,0 +1,81 @@
+using System.Net;
+using System.Net.Http.Json;
+using TravelAgency.Logic.Request;
+using TravelAgency.Tests.Infrastructure;
+
+namespace TravelAgency.Tests;
+
+[Collection(nameof(ApiCollection))]
+public class ValidationTests
+{
+    private readonly Scenario _scenario;
+
+    public ValidationTests(ApiFactory factory)
+    {
+        _scenario = new Scenario(factory);
+    }
+
+    [Fact]
+    public async Task An_invalid_request_answers_400_with_every_error_by_field()
+    {
+        var response = await _scenario.Client().PostAsJsonAsync("auth/register/tourist", new RegisterTouristRequest
+        {
+            Email = "not-an-email", Password = "123", Name = "",
+            UserIdentity = new UserIdentityRequest { Name = "Person", IdentityDocument = "", Nationality = "Cuba" }
+        });
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Equal("application/problem+json", response.Content.Headers.ContentType?.MediaType);
+        var problem = await Scenario.Value(response);
+        var errors = problem.GetProperty("errors");
+        Assert.True(errors.TryGetProperty("email", out _));
+        Assert.True(errors.TryGetProperty("password", out _));
+        Assert.True(errors.TryGetProperty("name", out _));
+        Assert.True(errors.TryGetProperty("userIdentity.identityDocument", out _));
+        Assert.False(string.IsNullOrEmpty(problem.GetProperty("detail").GetString()));
+    }
+
+    [Fact]
+    public async Task An_offer_that_ends_before_it_starts_is_rejected()
+    {
+        var agency = await _scenario.Agency();
+
+        var response = await _scenario.Client(agency).PostAsJsonAsync("HotelOffer", new HotelOfferRequest
+        {
+            Name = Scenario.Unique("offer"), Availability = 1, Description = "Description", Price = 10,
+            StartDate = Scenario.InDays(10), EndDate = Scenario.InDays(5), ImageId = await _scenario.Image(),
+            Facilities = [], HotelId = await _scenario.Hotel()
+        });
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.True((await Scenario.Value(response)).GetProperty("errors").TryGetProperty("endDate", out _));
+    }
+
+    [Fact]
+    public async Task A_credit_card_must_be_digits()
+    {
+        var offer = await _scenario.HotelOffer(await _scenario.Agency());
+        var tourist = await _scenario.Tourist();
+
+        var response = await _scenario.Client(tourist).PostAsJsonAsync("ReserveTourist", new ReserveTouristRequest
+        {
+            Id = offer, IsSingleOffer = true, CreditCard = "not-a-card", UserIdentity = Scenario.Identity(),
+            UserIdentities = [Scenario.Identity()]
+        });
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.True((await Scenario.Value(response)).GetProperty("errors").TryGetProperty("creditCard", out _));
+    }
+
+    [Fact]
+    public async Task A_valid_request_reaches_the_service()
+    {
+        var response = await _scenario.Client().PostAsJsonAsync("auth/register/tourist", new RegisterTouristRequest
+        {
+            Email = $"{Scenario.Unique("tourist")}@tests.com", Password = "password", Name = "Tourist",
+            UserIdentity = Scenario.Identity()
+        });
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+    }
+}

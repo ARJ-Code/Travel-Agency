@@ -1,0 +1,136 @@
+# Changelog
+
+All notable changes to this project are documented here. The format is based
+on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project
+follows [Semantic Versioning](https://semver.org/).
+
+## [Unreleased]
+
+## [2.0.0] - 2026-12-14
+
+### Added
+
+- CI on every push and pull request: restore, build and tests of the
+  solution, and the Docker image of the API.
+- Release workflow: every version merged into `main` publishes the GitHub
+  release `vX.Y.Z` and the API image `ghcr.io/arj-code/travel-agency-api`.
+- `develop` branch, `CHANGELOG.md` and `scripts/release.sh`.
+- OpenAPI document at `/openapi/v1.json` and its API reference at `/scalar`,
+  with the JWT of `auth/login` as the security scheme.
+- `/health`: healthy when the API reaches the database, 503 otherwise.
+- Validation of the requests (FluentValidation) before the services: a 400
+  ValidationProblemDetails with the errors by field in `errors` and all of
+  them in `detail` (emails, password length, required fields, dates of
+  offers, discounts, credit cards, people of a reserve...).
+- Rate limiting of login and registration: 10 requests per minute from each
+  IP address by default (`RateLimiting:Auth:PermitLimit`,
+  `RateLimiting:Auth:WindowSeconds`); over it, 429.
+- Dependabot (NuGet, GitHub Actions, Docker images) and CodeQL analysis of
+  the C# code.
+- Structured logs of reserves (created and rejected) and failed logins;
+  JSON logs outside Development.
+- Integration tests (`TravelAgency.Tests`): the API on a real PostgreSQL
+  with Testcontainers.
+
+### Changed
+
+- README in English: features, architecture, design decisions, getting
+  started with Docker, configuration, the API contract, tests and CI/CD.
+- **Breaking:** standard HTTP responses instead of the `{ ok, value, message }`
+  envelope with 202 for everything. Reads answer 200 with the value itself
+  (the array or the object), creations 201 with `{ "id": ... }`, the
+  `auth` endpoints 200 with the session, updates and deletes 204 without a
+  body. Errors are ProblemDetails (`application/problem+json`) with the
+  message in `detail`; unhandled errors are a 500 without internal details.
+- **Breaking:** refusals of an authenticated user are 403 (they were 401);
+  401 is only for a missing or invalid token. A repeated reaction is 409.
+- **Breaking:** CORS only allows the origins of `Cors:Origins` (by default
+  `http://localhost:3000`, the client in development); it allowed any.
+- **Breaking:** lists are paginated: without `$top` a list has its first 50
+  elements, `$top` can ask for up to 100 (more is a 400) and `$skip` moves
+  through the pages, in a stable order. With `$count=true` the total number
+  of elements that match `$filter` comes in the `X-Total-Count` header
+  (exposed by CORS). `$expand` nests up to 4 levels.
+- **Breaking:** one route for each resource: the `odata/...` routes, which
+  answered the same queries in the OData format (`@odata.context`, PascalCase
+  keys), are removed; OData queries work on the routes of the controllers
+  (`/HotelOffer?$filter=...`). Responses with `$select` and `$expand` and the
+  keys of validation errors are camelCase, like the rest.
+- **Breaking:** `cant` of reserves is `quantity`.
+- **Breaking:** offers have `reserved` (the places reserved), so the
+  availability is `availability - reserved`; the reserves of offers and
+  packages can no longer be expanded.
+- An invalid OData query is a 400 with the reason; other errors of a query
+  are no longer reported as an invalid query.
+- Projects, folders and namespaces follow the .NET naming: `TravelAgency.Api`,
+  `TravelAgency.Core`, `TravelAgency.DataBase`, `TravelAgency.Domain`,
+  `TravelAgency.Logic`, `TravelAgency.Seed`, `TravelAgency.Tests` and
+  `TravelAgency.sln` (they were `Travel-Agency-X` and `Travel_Agency_X`).
+- .NET 10 (was .NET 7, out of support), with EF Core 10, Npgsql 10, OData 9
+  and the JWT packages updated; the target framework is set once in
+  `Directory.Build.props`.
+- New migration `DiscriminatorMaxLength`: EF Core 10 limits the length of
+  the discriminator columns of `Users`, `Reserves`, `Payments` and `Offers`.
+- The API image listens on port 8080 and runs as a non-root user.
+- `docker compose up` runs PostgreSQL (it ran MySQL, which the API no longer
+  supports), migrates and seeds, then starts the API on port 5000.
+- The seed reads the connection string from
+  `ConnectionStrings__DefaultConnection`, by default the local database.
+- The `makefile` works on macOS and Linux.
+- The API reads its configuration the standard way (`appsettings.json`,
+  `appsettings.{Environment}.json`, user secrets in Development and
+  environment variables); `appsettings.Development.json` is no longer
+  required. `Jwt:Key` must have at least 64 bytes (HS512).
+- The tourist of a reaction is the user of the token; `touristId` in the
+  request is ignored.
+- Updating a reaction only changes its state.
+- Users of the agencies with the role `EmployeeAgency` can read the reserves
+  of their agency (they could sell tickets but not see them).
+- New migration `SingleOfferForeignKey`: a single offer package points to its
+  offer (`SingleOfferId`) instead of sharing its name.
+- New migrations `RenameReserveQuantity` (renames the column `Cant` of
+  `Reserves`) and `OfferReservedPlaces` (adds `Offers.Reserved`, filled with
+  the places already reserved). Every migration of this version keeps the
+  data: apply them with `make db` (or `dotnet ef database update`).
+- The availability of a package and the dependencies of an offer are checked
+  in one or two queries instead of one per offer.
+
+### Fixed
+
+- A malformed token in a public endpoint answered 500.
+- Concurrent reserves could sell more places than the availability of an
+  offer, and a failed reserve could leave its payment saved: reserves are
+  one transaction that locks the offers.
+- A reserve without people was accepted.
+- An offer could be saved without its single offer package.
+- Reactions: a tourist could change or delete the reactions of another, or
+  react in the name of another; updating used the wrong reaction; a repeated
+  reaction answered 404 (now 409).
+- Registering or removing users of an agency whose admin no longer exists
+  failed with a server error.
+- Changing the password accepted a password that registration rejects.
+- The admin of the app got a different id on every login.
+- A user of the agencies that no longer exists could match packages without
+  offers.
+- The JWT was signed with the key in ASCII and validated in UTF-8.
+
+### Removed
+
+- Unused packages: Swashbuckle and `Microsoft.AspNetCore.Mvc.NewtonsoftJson`.
+
+### Security
+
+- Public queries exposed private data through `$expand`: the reserves of
+  every offer and package (with the user and payment of each one), the users
+  of the agencies and the tourists of the reactions, with their email and
+  password hash. Those navigations can no longer be expanded, a user is only
+  expanded with an explicit `$select`, and the password hash is never in a
+  response (it was in `/UserAgency` and `/UserApp`).
+- The seed no longer has the connection string of the hosted database in
+  its source.
+- Patched versions of Npgsql, `System.IdentityModel.Tokens.Jwt` and
+  `Microsoft.Bcl.Cryptography`, which had known vulnerabilities.
+- Passwords are compared in constant time, also the one of the admin.
+- The user of a request comes from the token validated by the authentication
+  middleware, no longer from decoding the header again without checking it.
+- Login answers the same to an unknown email and to a wrong password.

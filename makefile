@@ -1,6 +1,6 @@
 .PHONY: dev
 dev:
-	dotnet run --project Travel-Agency-Api
+	dotnet run --project TravelAgency.Api
 
 .PHONY: restore
 restore:
@@ -8,15 +8,15 @@ restore:
 
 .PHONY: db
 db:
-	dotnet ef database update --project Travel-Agency-DataBase\Travel-Agency-DataBase.csproj --startup-project Travel-Agency-Api\Travel-Agency-Api.csproj
+	dotnet ef database update --project TravelAgency.DataBase/TravelAgency.DataBase.csproj --startup-project TravelAgency.Api/TravelAgency.Api.csproj
 
 .PHONY: migrate
 migrate:
-	dotnet ef migrations add "$(name)" --project Travel-Agency-DataBase\Travel-Agency-DataBase.csproj --startup-project Travel-Agency-Api\Travel-Agency-Api.csproj
+	dotnet ef migrations add "$(name)" --project TravelAgency.DataBase/TravelAgency.DataBase.csproj --startup-project TravelAgency.Api/TravelAgency.Api.csproj
 
 .PHONY: remove
 remove:
-	dotnet ef  migrations remove --project Travel-Agency-DataBase\Travel-Agency-DataBase.csproj --startup-project Travel-Agency-Api\Travel-Agency-Api.csproj
+	dotnet ef  migrations remove --project TravelAgency.DataBase/TravelAgency.DataBase.csproj --startup-project TravelAgency.Api/TravelAgency.Api.csproj
 
 
 .PHONY: build
@@ -26,7 +26,7 @@ build:
 
 .PHONY: seed
 seed:
-	dotnet run --project Travel-Agency-Seed\Travel-Agency-Seed.csproj
+	dotnet run --project TravelAgency.Seed/TravelAgency.Seed.csproj
 	
 .PHONY: client
 client:
