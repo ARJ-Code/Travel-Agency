@@ -18,13 +18,18 @@ follows [Semantic Versioning](https://semver.org/).
   `America/Havana`): the time zone of the platform, for grouping dates by
   day. The API does not start with an unknown time zone.
 
+### Fixed
+
+- A reserve pays the price of the package for every person in it; it paid
+  the price of one person whatever the number of people.
+
 ### Changed
 
 - **Breaking:** money is `decimal` instead of `double` (`numeric(18,2)`, the
   discount `numeric(5,2)`): offer prices, discounts and payments. Amounts with
   more than 2 decimals are rejected with 400. The price of a package is
   rounded once, at the end, to cents (half away from zero), and that is what a
-  reserve pays.
+  reserve pays for every person.
 - **Breaking:** the dates of offers (`startDate`, `endDate`) are ISO 8601
   instants (`timestamptz`) instead of Unix milliseconds, in the requests, the
   responses and the OData filters (`$filter=startDate ge

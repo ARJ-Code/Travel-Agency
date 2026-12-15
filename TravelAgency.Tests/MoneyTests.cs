@@ -57,6 +57,21 @@ public class MoneyTests
     }
 
     [Fact]
+    public async Task A_reserve_pays_the_package_for_every_person()
+    {
+        var agency = await _scenario.Agency();
+        var offer = await _scenario.HotelOffer(agency, price: 33.33m);
+
+        var response = await _scenario.ReserveOffer(await _scenario.Tourist(), offer, people: 3);
+
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+        var reserve = (await Scenario.Value(response)).GetProperty("id").GetGuid();
+        var payment = await _factory.WithContext(context => context.ReserveTourists
+            .Where(r => r.Id == reserve).Select(r => r.Payment).SingleAsync());
+        Assert.Equal(99.99m, payment.Price);
+    }
+
+    [Fact]
     public async Task Changing_the_price_of_an_offer_changes_the_price_of_its_package()
     {
         var agency = await _scenario.Agency();
