@@ -20,4 +20,11 @@ public class AdminUser : Entity
     public Guid? AgencyId { get; set; }
 
     public string? AgencyName { get; set; }
+
+    // the identity of a tourist (null for the others), to edit it
+    public string? IdentityName { get; set; }
+
+    public string? IdentityDocument { get; set; }
+
+    public string? IdentityNationality { get; set; }
 }

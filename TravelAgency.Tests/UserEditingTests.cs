@@ -229,6 +229,7 @@ public class UserEditingTests
         var login = await Scenario.Value(await Login(email));
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Equal(identity.Name, (await Scenario.Value(response)).GetProperty("identityName").GetString());
         Assert.Equal(identity.Name, login.GetProperty("userIdentity").GetProperty("name").GetString());
     }
 

@@ -27,7 +27,10 @@ public class AdminUserQuery : IQueryEntity<AdminUser>
                 Id = u.Id, Name = u.Name, Email = u.Email, Role = u.Role, IsActive = u.IsActive,
                 CreatedAt = u.CreatedAt,
                 AgencyId = u is UserAgency ? ((UserAgency)u).AgencyId : null,
-                AgencyName = u is UserAgency ? ((UserAgency)u).Agency.Name : null
+                AgencyName = u is UserAgency ? ((UserAgency)u).Agency.Name : null,
+                IdentityName = u is Tourist ? ((Tourist)u).UserIdentity.Name : null,
+                IdentityDocument = u is Tourist ? ((Tourist)u).UserIdentity.IdentityDocument : null,
+                IdentityNationality = u is Tourist ? ((Tourist)u).UserIdentity.Nationality : null
             })));
     }
 }

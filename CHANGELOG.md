@@ -60,7 +60,9 @@ follows [Semantic Versioning](https://semver.org/).
 - Administration of accounts for the users of the app (`AdminApp`,
   `EmployeeApp`; 403 for anyone else): `GET /AdminUser` (OData, paginated)
   lists every user with `id`, `name`, `email`, `role`, `isActive`,
-  `createdAt`, `agencyId` and `agencyName`, never the password; `GET
+  `createdAt`, `agencyId` and `agencyName` (and, for tourists,
+  `identityName`, `identityDocument` and `identityNationality`), never the
+  password; `GET
   /AdminAgency` every agency with `isActive`, `createdAt`, `userCount` and
   `offerCount`. `PATCH /AdminUser/{id}/activation` and `PATCH
   /AdminAgency/{id}/activation` with `{ "isActive": bool }`: only `AdminApp`
