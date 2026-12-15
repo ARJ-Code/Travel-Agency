@@ -26,10 +26,10 @@ public abstract class ReserveService<T1, T2> : IReserveService<T1, T2> where T1 
     public async Task<ApiResponse<IdResponse>> CreateReserve(ReserveRequest<T1, T2> request, UserBasic userBasic)
     {
         if (request.UserIdentities.Count == 0)
-            return new BadRequest<IdResponse>("A reserve must have at least one person");
+            return new BadRequest<IdResponse>(Messages.ReserveNeedsPerson);
 
         if (!CheckUniqueIdentity(request.UserIdentities))
-            return new BadRequest<IdResponse>("There are repeated identities");
+            return new BadRequest<IdResponse>(Messages.RepeatedIdentities);
 
         // Everything below is one transaction: the payment, the identities and the reserve are saved
         // together or not at all.
@@ -46,13 +46,13 @@ public abstract class ReserveService<T1, T2> : IReserveService<T1, T2> where T1 
                         p.FlightOffers.Any(o => o.Id == request.Id))
                 : p => p.Id == request.Id);
         if (package is null)
-            return new NotFound<IdResponse>("Package not found");
+            return new NotFound<IdResponse>(Messages.PackageNotFound);
 
         if (!await CheckPermissions(userBasic, package))
-            return new Forbidden<IdResponse>("You don't have permissions");
+            return new Forbidden<IdResponse>(Messages.NoPermission);
 
         if (package.IsExpired(DateTimeOffset.UtcNow))
-            return new BadRequest<IdResponse>($"The {(package.IsSingleOffer ? "offer" : "package")} has expired");
+            return new BadRequest<IdResponse>(package.IsSingleOffer ? Messages.OfferExpired : Messages.PackageExpired);
 
         var travelDate = CheckTravelDate(request.TravelDate, package);
         if (!travelDate.Ok) return travelDate.ConvertApiResponse<IdResponse>();
@@ -70,7 +70,7 @@ public abstract class ReserveService<T1, T2> : IReserveService<T1, T2> where T1 
         {
             Logger.LogInformation("Reserve of {People} people rejected: package {PackageId} has no availability",
                 request.UserIdentities.Count, package.Id);
-            return new BadRequest<IdResponse>("There is no availability for this package");
+            return new BadRequest<IdResponse>(Messages.NoAvailability);
         }
 
         // every person pays the package
@@ -107,13 +107,13 @@ public abstract class ReserveService<T1, T2> : IReserveService<T1, T2> where T1 
         if (package.HasDates())
             return travelDate is null
                 ? new ApiResponse()
-                : new BadRequest("An offer with dates does not take a travel date");
+                : new BadRequest(Messages.TravelDateNotAllowed);
 
         if (travelDate is null)
-            return new BadRequest("The travel date is required for an offer without dates");
+            return new BadRequest(Messages.TravelDateRequired);
 
         return travelDate > package.SaleUntil()
-            ? new BadRequest("The travel date must be before the end of the sale")
+            ? new BadRequest(Messages.TravelDateAfterSale)
             : new ApiResponse();
     }
 

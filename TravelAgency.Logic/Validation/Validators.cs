@@ -74,7 +74,7 @@ public class RegisterUserAgencyRequestValidator : AbstractValidator<RegisterUser
         RuleFor(x => x.Password).Password();
         RuleFor(x => x.Name).Text();
         RuleFor(x => x.Role).Must(role => role is Roles.EmployeeAgency or Roles.ManagerAgency)
-            .WithMessage($"'Role' must be {Roles.EmployeeAgency} or {Roles.ManagerAgency}.");
+            .WithMessage(_ => Messages.ValidationAgencyRole(Roles.EmployeeAgency, Roles.ManagerAgency));
     }
 }
 
@@ -111,9 +111,9 @@ public abstract class OfferRequestValidator<TRequest, TOffer> : AbstractValidato
         RuleFor(x => x.EndDate).NotNull().When(x => x.StartDate is not null);
         RuleFor(x => x.EndDate).GreaterThanOrEqualTo(x => x.StartDate)
             .When(x => x.StartDate is not null && x.EndDate is not null)
-            .WithMessage("'End Date' must not be before 'Start Date'.");
+            .WithMessage(_ => Messages.ValidationEndBeforeStart);
         RuleFor(x => x.SaleUntil).Null().When(x => x.StartDate is not null)
-            .WithMessage("An offer with dates has no 'Sale Until'.");
+            .WithMessage(_ => Messages.ValidationSaleUntilWithDates);
         RuleFor(x => x.SaleUntil).GreaterThan(_ => DateTimeOffset.UtcNow).When(x => x.SaleUntil is not null);
         RuleFor(x => x.ImageId).NotEmpty();
         RuleFor(x => x.Facilities).NotNull();
@@ -165,7 +165,7 @@ public abstract class ReserveRequestValidator<TRequest, TReserve, TPayment> : Ab
         RuleFor(x => x.Id).NotEmpty();
         RuleFor(x => x.UserIdentity).NotNull().SetValidator(new UserIdentityRequestValidator());
         RuleFor(x => x.UserIdentities).NotEmpty()
-            .WithMessage("A reserve must have at least one person.");
+            .WithMessage(_ => Messages.ValidationReserveNeedsPerson);
         RuleForEach(x => x.UserIdentities).SetValidator(new UserIdentityRequestValidator());
         RuleFor(x => x.TravelDate).GreaterThan(_ => DateTimeOffset.UtcNow).When(x => x.TravelDate is not null);
     }
@@ -177,7 +177,7 @@ public class ReserveTouristRequestValidator
     public ReserveTouristRequestValidator()
     {
         RuleFor(x => x.CreditCard).NotEmpty().Matches("^[0-9]{12,19}$")
-            .WithMessage("'Credit Card' must have between 12 and 19 digits.");
+            .WithMessage(_ => Messages.ValidationCreditCard);
     }
 }
 

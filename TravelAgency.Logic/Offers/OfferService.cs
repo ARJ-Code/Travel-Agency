@@ -35,13 +35,13 @@ public class OfferService<T> : IOfferService<T> where T : Offer
         var agencyId = check.Value;
 
         if (await _context.Offers.AnyAsync(o => o.Name == offer.Name))
-            return new BadRequest<IdResponse>("The offer already exists");
+            return new Conflict<IdResponse>(Messages.OfferExists);
 
         if (await _context.Packages.AnyAsync(p => p.Name == offer.Name))
-            return new BadRequest<IdResponse>("The package whit the same name already exists");
+            return new Conflict<IdResponse>(Messages.PackageNameExists);
 
         if (!CheckValidity(offer))
-            return new BadRequest<IdResponse>("The offer is not valid");
+            return new BadRequest<IdResponse>(Messages.OfferNotValid);
 
         var response = await BuildRequest(offer, agencyId);
         if (!response.Ok) return response.ConvertApiResponse<IdResponse>();
@@ -83,25 +83,25 @@ public class OfferService<T> : IOfferService<T> where T : Offer
     {
         var offer = await _context.Set<T>().Include(x => x.Facilities).FirstOrDefaultAsync(x => x.Id == id);
         if (offer is null)
-            return new NotFound("Offer not found");
+            return new NotFound(Messages.OfferNotFound);
 
         var check = await CheckPermissions(user, offer.AgencyId);
         if (!check.Ok)
             return check.ConvertApiResponse();
 
         if (await _context.Offers.AnyAsync(o => o.Name == offerRequest.Name && o.Id != offer.Id))
-            return new BadRequest("The offer already exists");
+            return new Conflict(Messages.OfferExists);
         if (await _context.Packages.AnyAsync(p => p.Name == offerRequest.Name && !p.IsSingleOffer))
-            return new BadRequest("The package whit the same name already exists");
+            return new Conflict(Messages.PackageNameExists);
 
         if (!CheckValidity(offerRequest))
-            return new BadRequest("The offer is not valid");
+            return new BadRequest(Messages.OfferNotValid);
 
         if (!await CheckDependency(id))
-            return new BadRequest("The offer is in use");
+            return new BadRequest(Messages.OfferInUse);
         
         var package = await _context.Packages.FirstOrDefaultAsync(x => x.SingleOfferId == offer.Id);
-        if (package is null) return new BadRequest("The offer is not a single offer");
+        if (package is null) return new BadRequest(Messages.OfferNotSingle);
 
         var response = await BuildRequest(offerRequest, offer.AgencyId, offer);
         if (!response.Ok) return response.ConvertApiResponse();
@@ -122,18 +122,18 @@ public class OfferService<T> : IOfferService<T> where T : Offer
         var offer = await _context.Set<T>().FindAsync(id);
 
         if (offer is null)
-            return new NotFound("Offer not found");
+            return new NotFound(Messages.OfferNotFound);
 
         var check = await CheckPermissions(user, offer.AgencyId);
         if (!check.Ok)
             return check.ConvertApiResponse();
 
         if (!await CheckDependency(id))
-            return new BadRequest("The offer is in use");
+            return new BadRequest(Messages.OfferInUse);
 
         var package = await _context.Packages.FirstOrDefaultAsync(x => x.SingleOfferId == offer.Id);
 
-        if (package is null) return new BadRequest("The offer is not a single offer");
+        if (package is null) return new BadRequest(Messages.OfferNotSingle);
 
         _context.Set<T>().Remove(offer);
         _context.Packages.Remove(package);
@@ -145,14 +145,14 @@ public class OfferService<T> : IOfferService<T> where T : Offer
     private async Task<ApiResponse<Guid>> CheckPermissions(UserBasic user, Guid? agencyId = null)
     {
         if (!(user.Role == Roles.AdminAgency || user.Role == Roles.ManagerAgency))
-            return new Forbidden<Guid>("You don't have permissions");
+            return new Forbidden<Guid>(Messages.NoPermission);
 
         var fullUser = await _context.UserAgencies.FindAsync(user.Id);
 
-        if (fullUser is null) return new Forbidden<Guid>("You don't have permissions");
+        if (fullUser is null) return new Forbidden<Guid>(Messages.NoPermission);
 
         if (agencyId is not null && fullUser.AgencyId != agencyId)
-            return new Forbidden<Guid>("You don't have permissions");
+            return new Forbidden<Guid>(Messages.NoPermission);
 
         return new ApiResponse<Guid>(fullUser.AgencyId);
     }
@@ -192,7 +192,7 @@ public class OfferService<T> : IOfferService<T> where T : Offer
         {
             var facility = await _context.Facilities.FindAsync(item);
             if (facility is null)
-                return new BadRequest<T>("Not found facility");
+                return new BadRequest<T>(Messages.FacilityNotFound);
 
             hotel = hotel || facility.Type == FacilityType.Hotel;
             excursion = excursion || facility.Type == FacilityType.Excursion;
@@ -202,11 +202,11 @@ public class OfferService<T> : IOfferService<T> where T : Offer
         }
 
         if (hotel && entity is not HotelOffer)
-            return new BadRequest<T>("The offer is not a hotel offer");
+            return new BadRequest<T>(Messages.OfferNotHotel);
         if (excursion && entity is not ExcursionOffer)
-            return new BadRequest<T>("The offer is not a excursion offer");
+            return new BadRequest<T>(Messages.OfferNotExcursion);
         if (flight && entity is not FlightOffer)
-            return new BadRequest<T>("The offer is not a flight offer");
+            return new BadRequest<T>(Messages.OfferNotFlight);
 
         return new ApiResponse<T>(entity);
     }

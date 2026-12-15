@@ -1,0 +1,106 @@
+using System.Globalization;
+using System.Resources;
+
+namespace TravelAgency.Core;
+
+// The messages of the API in the language of the request (CultureInfo.CurrentUICulture, set by the
+// request localization from Accept-Language): Resources/Messages.resx in English and Messages.es.resx
+// in Spanish, with the same keys (LocalizationTests checks it). A new message gets a key in both files
+// and a property here.
+public static class Messages
+{
+    private static readonly ResourceManager Resources =
+        new("TravelAgency.Core.Resources.Messages", typeof(Messages).Assembly);
+
+    private static string Get(string key) => Resources.GetString(key, CultureInfo.CurrentUICulture) ?? key;
+
+    // the title of a ProblemDetails of the status, or null for the ones without a translation
+    public static string? Title(int? status) =>
+        status is null ? null : Resources.GetString($"Title{status}", CultureInfo.CurrentUICulture);
+
+    public static string TitleValidation => Get(nameof(TitleValidation));
+
+    // the name of a field of a request in the validation messages, or null to keep the default one
+    public static string? Field(string member) => Resources.GetString($"Field{member}", CultureInfo.CurrentUICulture);
+
+    public static string NoPermission => Get(nameof(NoPermission));
+    public static string NotAdminOfAgency => Get(nameof(NotAdminOfAgency));
+    public static string NotAdminOfApp => Get(nameof(NotAdminOfApp));
+    public static string IncorrectCredentials => Get(nameof(IncorrectCredentials));
+    public static string IncorrectPassword => Get(nameof(IncorrectPassword));
+    public static string InvalidRole => Get(nameof(InvalidRole));
+    public static string PasswordTooShort => Get(nameof(PasswordTooShort));
+    public static string UserExists => Get(nameof(UserExists));
+    public static string AgencyExists => Get(nameof(AgencyExists));
+    public static string CannotDeleteYourself => Get(nameof(CannotDeleteYourself));
+    public static string CannotDeleteUserNotFromApp => Get(nameof(CannotDeleteUserNotFromApp));
+    public static string UserNotFound => Get(nameof(UserNotFound));
+    public static string AgencyNotFound => Get(nameof(AgencyNotFound));
+    public static string NoFileToUpload => Get(nameof(NoFileToUpload));
+    public static string ImageUploadFailed => Get(nameof(ImageUploadFailed));
+    public static string OfferExists => Get(nameof(OfferExists));
+    public static string PackageNameExists => Get(nameof(PackageNameExists));
+    public static string OfferNotValid => Get(nameof(OfferNotValid));
+    public static string OfferNotFound => Get(nameof(OfferNotFound));
+    public static string OfferInUse => Get(nameof(OfferInUse));
+    public static string OfferNotSingle => Get(nameof(OfferNotSingle));
+    public static string OfferNotHotel => Get(nameof(OfferNotHotel));
+    public static string OfferNotExcursion => Get(nameof(OfferNotExcursion));
+    public static string OfferNotFlight => Get(nameof(OfferNotFlight));
+    public static string OfferExpired => Get(nameof(OfferExpired));
+    public static string HotelOfferNotFound => Get(nameof(HotelOfferNotFound));
+    public static string ExcursionOfferNotFound => Get(nameof(ExcursionOfferNotFound));
+    public static string FlightOfferNotFound => Get(nameof(FlightOfferNotFound));
+    public static string PackageNotFound => Get(nameof(PackageNotFound));
+    public static string PackageInUse => Get(nameof(PackageInUse));
+    public static string PackageOfSingleOffer => Get(nameof(PackageOfSingleOffer));
+    public static string PackageNeedsOffer => Get(nameof(PackageNeedsOffer));
+    public static string DiscountRange => Get(nameof(DiscountRange));
+    public static string PackageExpired => Get(nameof(PackageExpired));
+    public static string ReserveNeedsPerson => Get(nameof(ReserveNeedsPerson));
+    public static string RepeatedIdentities => Get(nameof(RepeatedIdentities));
+    public static string NoAvailability => Get(nameof(NoAvailability));
+    public static string TravelDateNotAllowed => Get(nameof(TravelDateNotAllowed));
+    public static string TravelDateRequired => Get(nameof(TravelDateRequired));
+    public static string TravelDateAfterSale => Get(nameof(TravelDateAfterSale));
+    public static string ReactionExists => Get(nameof(ReactionExists));
+    public static string ReactionNotFound => Get(nameof(ReactionNotFound));
+    public static string CityExists => Get(nameof(CityExists));
+    public static string CityNotFound => Get(nameof(CityNotFound));
+    public static string CityInUse => Get(nameof(CityInUse));
+    public static string ExcursionExists => Get(nameof(ExcursionExists));
+    public static string ExcursionNotFound => Get(nameof(ExcursionNotFound));
+    public static string ExcursionNeedsActivityAndPlace => Get(nameof(ExcursionNeedsActivityAndPlace));
+    public static string ExcursionHasOffer => Get(nameof(ExcursionHasOffer));
+    public static string FacilityExists => Get(nameof(FacilityExists));
+    public static string FacilityNotFound => Get(nameof(FacilityNotFound));
+    public static string FacilityInUse => Get(nameof(FacilityInUse));
+    public static string FlightExists => Get(nameof(FlightExists));
+    public static string FlightNotFound => Get(nameof(FlightNotFound));
+    public static string FlightHasOffer => Get(nameof(FlightHasOffer));
+    public static string SameOriginAndDestination => Get(nameof(SameOriginAndDestination));
+    public static string OriginNotFound => Get(nameof(OriginNotFound));
+    public static string DestinationNotFound => Get(nameof(DestinationNotFound));
+    public static string NegativeDuration => Get(nameof(NegativeDuration));
+    public static string HotelExists => Get(nameof(HotelExists));
+    public static string HotelNotFound => Get(nameof(HotelNotFound));
+    public static string HotelHasOffer => Get(nameof(HotelHasOffer));
+    public static string HotelHasExcursion => Get(nameof(HotelHasExcursion));
+    public static string TouristActivityExists => Get(nameof(TouristActivityExists));
+    public static string TouristActivityNotFound => Get(nameof(TouristActivityNotFound));
+    public static string TouristActivityHasExcursion => Get(nameof(TouristActivityHasExcursion));
+    public static string TouristPlaceExists => Get(nameof(TouristPlaceExists));
+    public static string TouristPlaceNotFound => Get(nameof(TouristPlaceNotFound));
+    public static string TouristPlaceHasHotel => Get(nameof(TouristPlaceHasHotel));
+    public static string TouristPlaceHasExcursion => Get(nameof(TouristPlaceHasExcursion));
+    public static string ElementNotFound => Get(nameof(ElementNotFound));
+    public static string InvalidQuery(string error) => string.Format(Get(nameof(InvalidQuery)), error);
+    public static string CannotBeExpanded(string name) => string.Format(Get(nameof(CannotBeExpanded)), name);
+    public static string UserFieldsNeedSelect => Get(nameof(UserFieldsNeedSelect));
+    public static string PasswordCannotBeSelected => Get(nameof(PasswordCannotBeSelected));
+    public static string ValidationCreditCard => Get(nameof(ValidationCreditCard));
+    public static string ValidationEndBeforeStart => Get(nameof(ValidationEndBeforeStart));
+    public static string ValidationSaleUntilWithDates => Get(nameof(ValidationSaleUntilWithDates));
+    public static string ValidationAgencyRole(string role, string other) => string.Format(Get(nameof(ValidationAgencyRole)), role, other);
+    public static string ValidationReserveNeedsPerson => Get(nameof(ValidationReserveNeedsPerson));
+}

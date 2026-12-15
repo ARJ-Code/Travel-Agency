@@ -37,7 +37,7 @@ public class AuthenticationService : IAuthenticationService
         {
             // without the email or the password: a failed login is enough to watch for attacks
             _logger.LogWarning("Failed login");
-            return new BadRequest<LoginResponse>("Incorrect email or password");
+            return new BadRequest<LoginResponse>(Messages.IncorrectCredentials);
         }
 
         return await LoginResponse(user.Id, user.Name, user.Role);
@@ -63,7 +63,7 @@ public class AuthenticationService : IAuthenticationService
     public async Task<ApiResponse<LoginResponse>> RegisterAgency(RegisterAgencyRequest agencyRequest)
     {
         if (await _context.Agencies.CountAsync(a => a.Name == agencyRequest.NameAgency) != 0)
-            return new BadRequest<LoginResponse>("There is already an agency with same name");
+            return new Conflict<LoginResponse>(Messages.AgencyExists);
 
         var check = await CheckRegister(agencyRequest.Email, agencyRequest.Password);
         if (!check.Ok) return check.ConvertApiResponse<LoginResponse>();
@@ -86,13 +86,13 @@ public class AuthenticationService : IAuthenticationService
         UserBasic user)
     {
         if (user.Role != Roles.AdminAgency)
-            return new Forbidden<IdResponse>("You are not an admin of this agency");
+            return new Forbidden<IdResponse>(Messages.NotAdminOfAgency);
 
         var admin = await _context.UserAgencies.FindAsync(user.Id);
-        if (admin is null) return new Forbidden<IdResponse>("You are not an admin of this agency");
+        if (admin is null) return new Forbidden<IdResponse>(Messages.NotAdminOfAgency);
 
         if (userAgencyRequest.Role != Roles.EmployeeAgency && userAgencyRequest.Role != Roles.ManagerAgency)
-            return new BadRequest<IdResponse>("Invalid role");
+            return new BadRequest<IdResponse>(Messages.InvalidRole);
 
         var check = await CheckRegister(userAgencyRequest.Email, userAgencyRequest.Password);
         if (!check.Ok) return check.ConvertApiResponse<IdResponse>();
@@ -110,18 +110,18 @@ public class AuthenticationService : IAuthenticationService
     public async Task<ApiResponse> RemoveUserAgency(Guid id, UserBasic userBasic)
     {
         if (userBasic.Role != Roles.AdminAgency)
-            return new Forbidden("You are not an admin of this agency");
+            return new Forbidden(Messages.NotAdminOfAgency);
 
         var user = await _context.UserAgencies.FindAsync(id);
-        if (user is null) return new NotFound("Not found user");
+        if (user is null) return new NotFound(Messages.UserNotFound);
 
         var admin = await _context.UserAgencies.FindAsync(userBasic.Id);
 
         if (admin is null || user.AgencyId != admin.AgencyId)
-            return new Forbidden("You are not an admin of this agency");
+            return new Forbidden(Messages.NotAdminOfAgency);
 
         if (admin.Id == user.Id)
-            return new BadRequest("You can't eliminate yourself");
+            return new BadRequest(Messages.CannotDeleteYourself);
 
         _context.Remove(user);
         await _context.SaveChangesAsync();
@@ -133,7 +133,7 @@ public class AuthenticationService : IAuthenticationService
         UserBasic user)
     {
         if (user.Role != Roles.AdminApp)
-            return new Forbidden<IdResponse>("You are not an admin of app");
+            return new Forbidden<IdResponse>(Messages.NotAdminOfApp);
 
         var check = await CheckRegister(userAppRequest.Email, userAppRequest.Password);
         if (!check.Ok) return check.ConvertApiResponse<IdResponse>();
@@ -150,13 +150,13 @@ public class AuthenticationService : IAuthenticationService
     public async Task<ApiResponse> RemoveUserApp(Guid id, UserBasic userBasic)
     {
         if (userBasic.Role != Roles.AdminApp)
-            return new Forbidden("You are not an admin of app");
+            return new Forbidden(Messages.NotAdminOfApp);
 
         var user = await _context.Users.FindAsync(id);
-        if (user is null) return new NotFound("Not found user");
+        if (user is null) return new NotFound(Messages.UserNotFound);
 
         if (user.Role != Roles.EmployeeApp)
-            return new BadRequest("You cannot delete a user who is not from the app");
+            return new BadRequest(Messages.CannotDeleteUserNotFromApp);
 
         _context.Remove(user);
         await _context.SaveChangesAsync();
@@ -172,10 +172,10 @@ public class AuthenticationService : IAuthenticationService
     public async Task<ApiResponse> ChangePassword(ChangePasswordRequest request, UserBasic userRequest)
     {
         var user = await _context.Users.FindAsync(userRequest.Id);
-        if (user is null) return new NotFound("Not found user");
+        if (user is null) return new NotFound(Messages.UserNotFound);
 
         if (!SecurityService.CheckPassword(user.Password, request.OldPassword))
-            return new BadRequest("Incorrect password");
+            return new BadRequest(Messages.IncorrectPassword);
 
         var valid = CheckPassword(request.NewPassword);
         if (!valid.Ok) return valid;
@@ -191,13 +191,13 @@ public class AuthenticationService : IAuthenticationService
     private async Task<ApiResponse> CheckRegister(string email, string password)
     {
         if (await _context.Users.CountAsync(u => u.Email == email) != 0)
-            return new BadRequest("There is already a user with same email");
+            return new Conflict(Messages.UserExists);
 
         return CheckPassword(password);
     }
 
     private static ApiResponse CheckPassword(string password) =>
-        password.Length <= 5 ? new BadRequest("The password is too short") : new ApiResponse();
+        password.Length <= 5 ? new BadRequest(Messages.PasswordTooShort) : new ApiResponse();
 
     private ApiResponse<LoginResponse> LoginAdmin(LoginRequest request)
     {

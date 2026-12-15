@@ -19,10 +19,10 @@ public class CityService : ICityService
     public async Task<ApiResponse<IdResponse>> CreateCity(CityRequest cityRequest, UserBasic userBasic)
     {
         if (!Helpers.CheckPermissions(userBasic))
-            return new Forbidden<IdResponse>("You don't have permissions");
+            return new Forbidden<IdResponse>(Messages.NoPermission);
 
         if (await _context.Cities.AnyAsync(c => c.Name == cityRequest.Name && c.Country == cityRequest.Country))
-            return new BadRequest<IdResponse>("The city with same name and country already exists");
+            return new Conflict<IdResponse>(Messages.CityExists);
 
         var city = cityRequest.City();
         _context.Cities.Add(city);
@@ -34,14 +34,14 @@ public class CityService : ICityService
     public async Task<ApiResponse> UpdateCity(Guid id, CityRequest cityRequest, UserBasic userBasic)
     {
         if (!Helpers.CheckPermissions(userBasic))
-            return new Forbidden("You don't have permissions");
+            return new Forbidden(Messages.NoPermission);
 
         var city = await _context.Cities.FindAsync(id);
-        if (city is null) return new NotFound("City not found");
+        if (city is null) return new NotFound(Messages.CityNotFound);
 
         if (await _context.Cities.AnyAsync(c =>
                 c.Id != id && c.Name == cityRequest.Name && c.Country == cityRequest.Country))
-            return new BadRequest("The city with same name and country already exists");
+            return new Conflict(Messages.CityExists);
 
         var inUse = await CheckDependency(id);
         if (!inUse.Ok) return inUse;
@@ -57,10 +57,10 @@ public class CityService : ICityService
     public async Task<ApiResponse> DeleteCity(Guid id, UserBasic userBasic)
     {
         if (!Helpers.CheckPermissions(userBasic))
-            return new Forbidden("You don't have permissions");
+            return new Forbidden(Messages.NoPermission);
 
         var city = await _context.Cities.FindAsync(id);
-        if (city is null) return new NotFound("City not found");
+        if (city is null) return new NotFound(Messages.CityNotFound);
 
         var inUse = await CheckDependency(id);
         if (!inUse.Ok) return inUse;
@@ -74,10 +74,10 @@ public class CityService : ICityService
     private async Task<ApiResponse> CheckDependency(Guid id)
     {
         if (await _context.TouristPlaces.AnyAsync(tp => tp.CityId == id))
-            return new BadRequest("The city is in use");
+            return new BadRequest(Messages.CityInUse);
 
         if (await _context.Flights.AnyAsync(f => f.OriginId == id || f.DestinationId == id))
-            return new BadRequest("The city is in use");
+            return new BadRequest(Messages.CityInUse);
 
         return new ApiResponse();
     }
