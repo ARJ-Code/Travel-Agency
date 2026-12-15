@@ -28,4 +28,7 @@ public class User : Entity, IActivatable
 
     // when they registered (UTC)
     public DateTimeOffset CreatedAt { get; set; } = DateTimeOffset.UtcNow;
+
+    // goes in the tokens: raising it (a new email, role or password) ends the sessions already open
+    public int SessionVersion { get; set; }
 }

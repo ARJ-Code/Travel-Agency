@@ -88,6 +88,27 @@ public class RegisterUserAppRequestValidator : AbstractValidator<RegisterUserApp
     }
 }
 
+public class AdminUserRequestValidator : AbstractValidator<AdminUserRequest>
+{
+    public AdminUserRequestValidator()
+    {
+        RuleFor(x => x.Name).Text();
+        RuleFor(x => x.Email).Email();
+        RuleFor(x => x.Role).Must(role => role is Roles.EmployeeAgency or Roles.ManagerAgency)
+            .When(x => x.Role is not null)
+            .WithMessage(_ => Messages.ValidationAgencyRole(Roles.EmployeeAgency, Roles.ManagerAgency));
+        RuleFor(x => x.UserIdentity).SetValidator(new UserIdentityRequestValidator()!).When(x => x.UserIdentity is not null);
+    }
+}
+
+public class AdminPasswordRequestValidator : AbstractValidator<AdminPasswordRequest>
+{
+    public AdminPasswordRequestValidator()
+    {
+        RuleFor(x => x.Password).Password();
+    }
+}
+
 public class ChangePasswordRequestValidator : AbstractValidator<ChangePasswordRequest>
 {
     public ChangePasswordRequestValidator()
