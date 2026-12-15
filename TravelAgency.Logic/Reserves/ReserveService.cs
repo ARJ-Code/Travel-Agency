@@ -70,7 +70,8 @@ public abstract class ReserveService<T1, T2> : IReserveService<T1, T2> where T1 
             return new BadRequest<IdResponse>("There is no availability for this package");
         }
 
-        var price = package.CalculatePrice();
+        // every person pays the package
+        var price = package.CalculatePrice() * request.UserIdentities.Count;
 
         var identity = await Helpers.ManageUserIdentity(new[] { request.UserIdentity }, Context);
         var payment = request.Payment(identity[0].Id, price, package.Currency);
