@@ -24,7 +24,7 @@ public class Scenario
 
     public static string Unique(string prefix) => $"{prefix}-{Guid.NewGuid():N}";
 
-    public static long InDays(int days) => DateTimeOffset.UtcNow.AddDays(days).ToUnixTimeMilliseconds();
+    public static DateTimeOffset InDays(int days) => DateTimeOffset.UtcNow.AddDays(days);
 
     public HttpClient Client(Session? session = null) => Client(session?.Token);
 

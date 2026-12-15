@@ -18,6 +18,9 @@ public class Agency : Entity
 
     public string Address { get; set; }
 
+    // when it was created (UTC)
+    public DateTimeOffset CreatedAt { get; set; } = DateTimeOffset.UtcNow;
+
     public ICollection<UserAgency> Users { get; set; } = null!;
 
     public UserAgency Admin()

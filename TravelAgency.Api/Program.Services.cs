@@ -36,7 +36,9 @@ public static class ProgramServices
 {
     public static void AddAllServices(this IServiceCollection services, IConfiguration configuration)
     {
-        services.Configure<PlatformOptions>(configuration.GetSection(PlatformOptions.Section));
+        services.AddOptions<PlatformOptions>().Bind(configuration.GetSection(PlatformOptions.Section))
+            .Validate(o => TimeZoneInfo.TryFindSystemTimeZoneById(o.TimeZone, out _), "Platform:TimeZone is not a time zone")
+            .ValidateOnStart();
 
         // Configure queries
         services.AddScoped<IQueryEntity<UserAgency>, UserAgencyQuery>();

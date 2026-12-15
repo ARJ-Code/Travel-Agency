@@ -15,6 +15,9 @@ public class Reserve : Entity
 
     public int Quantity { get; set; }
 
+    // when it was created (UTC)
+    public DateTimeOffset CreatedAt { get; set; } = DateTimeOffset.UtcNow;
+
     public Guid UserId { get; set; }
 
     public Guid PaymentId { get; set; }

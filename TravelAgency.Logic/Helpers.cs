@@ -7,13 +7,8 @@ namespace TravelAgency.Logic;
 
 public static class Helpers
 {
-    public static bool ValidDate(long date)
-    {
-        var dateTimeOffset = DateTimeOffset.FromUnixTimeMilliseconds(date);
-        var dateTime = dateTimeOffset.DateTime;
-
-        return DateTime.UtcNow <= dateTime;
-    }
+    // whether the date has not passed yet
+    public static bool ValidDate(DateTimeOffset date) => DateTimeOffset.UtcNow <= date;
 
     public static async Task<List<UserIdentity>> ManageUserIdentity(IEnumerable<UserIdentityRequest> userIdentities,
         TravelAgencyContext context)

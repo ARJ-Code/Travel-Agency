@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using Npgsql;
 using Testcontainers.PostgreSql;
 using TravelAgency.DataBase;
 
@@ -38,6 +39,22 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
 
         using var scope = Services.CreateScope();
         await scope.ServiceProvider.GetRequiredService<TravelAgencyContext>().Database.MigrateAsync();
+    }
+
+    // a context on a new, empty database of the same server, for tests of the migrations
+    public async Task<TravelAgencyContext> EmptyDatabase()
+    {
+        var name = $"empty_{Guid.NewGuid():N}";
+        await using (var connection = new NpgsqlConnection(_database.GetConnectionString()))
+        {
+            await connection.OpenAsync();
+            await using var create = new NpgsqlCommand($"CREATE DATABASE {name}", connection);
+            await create.ExecuteNonQueryAsync();
+        }
+
+        var connectionString = new NpgsqlConnectionStringBuilder(_database.GetConnectionString()) { Database = name };
+        return new TravelAgencyContext(new DbContextOptionsBuilder<TravelAgencyContext>()
+            .UseNpgsql(connectionString.ConnectionString).Options);
     }
 
     public async Task WithContext(Func<TravelAgencyContext, Task> action)
