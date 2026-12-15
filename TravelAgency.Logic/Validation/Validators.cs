@@ -97,12 +97,10 @@ public class RegisterAgencyRequestValidator : AbstractValidator<RegisterAgencyRe
     }
 }
 
-public class AgencyResubmitRequestValidator : AbstractValidator<AgencyResubmitRequest>
+public class AgencyDocumentsRequestValidator : AbstractValidator<AgencyDocumentsRequest>
 {
-    public AgencyResubmitRequestValidator()
+    public AgencyDocumentsRequestValidator()
     {
-        RuleFor(x => x.Email).NotEmpty();
-        RuleFor(x => x.Password).NotEmpty();
         RuleFor(x => x.DocumentIds).NotEmpty().Must(ids => ids.Count <= 20);
     }
 }

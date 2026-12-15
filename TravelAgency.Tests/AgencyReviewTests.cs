@@ -9,8 +9,9 @@ using TravelAgency.Tests.Infrastructure;
 
 namespace TravelAgency.Tests;
 
-// A new agency registers with its profile and documents and waits, without a session, until a user of the
-// app approves it; a rejected one sends new documents and waits again.
+// A new agency registers with its profile and documents and logs in at once, but while it is pending (or
+// rejected) its users only read, edit their account and complete the profile and documents of the agency:
+// selling waits until a user of the app approves it. A rejected one is fixed and sent to a new review.
 [Collection(nameof(ApiCollection))]
 public class AgencyReviewTests
 {
@@ -34,8 +35,16 @@ public class AgencyReviewTests
     private async Task<HttpResponseMessage> Reject(Session? session, Guid id, string reason = "Missing license") =>
         await _scenario.Client(session).PostAsJsonAsync($"AdminAgency/{id}/reject", new AgencyRejectRequest { Reason = reason });
 
+    private async Task<HttpResponseMessage> CreateOffer(Session agency) =>
+        await _scenario.Client(agency).PostAsJsonAsync("HotelOffer", new HotelOfferRequest
+        {
+            Name = Scenario.Unique("offer"), Availability = 1, Description = "Description", Price = 10,
+            StartDate = Scenario.InDays(10), EndDate = Scenario.InDays(12), ImageId = await _scenario.Image(),
+            Facilities = [], HotelId = await _scenario.Hotel()
+        });
+
     [Fact]
-    public async Task The_registration_answers_the_pending_agency_without_a_session()
+    public async Task The_registration_answers_the_session_of_the_pending_agency()
     {
         var request = Scenario.AgencyRequest([await _scenario.Document()]);
 
@@ -43,55 +52,121 @@ public class AgencyReviewTests
 
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
         var value = await Scenario.Value(response);
-        Assert.Equal(AgencyStatus.Pending, value.GetProperty("status").GetString());
-        Assert.Equal(request.NameAgency, value.GetProperty("name").GetString());
-        Assert.False(value.TryGetProperty("token", out _));
-        Assert.True(value.GetProperty("registrationFee").GetDecimal() >= 0);
-        Assert.Equal(3, value.GetProperty("currency").GetString()!.Length);
+        Assert.False(string.IsNullOrEmpty(value.GetProperty("token").GetString()));
+        Assert.Equal(Roles.AdminAgency, value.GetProperty("role").GetString());
+        Assert.Equal(request.NameAgency, value.GetProperty("agencyName").GetString());
+        Assert.Equal(AgencyStatus.Pending, value.GetProperty("agencyStatus").GetString());
+        var profile = await Scenario.Value(await _scenario.Client(
+            new Session(Guid.Empty, value.GetProperty("token").GetString()!)).GetAsync("Agency/me"));
+        Assert.True(profile.GetProperty("registrationFee").GetDecimal() >= 0);
+        Assert.Equal(3, profile.GetProperty("currency").GetString()!.Length);
     }
 
     [Fact]
-    public async Task A_pending_agency_cannot_log_in()
+    public async Task A_pending_agency_logs_in_and_reads_but_cannot_sell()
     {
         var request = Scenario.AgencyRequest();
-        await _scenario.PendingAgency(request);
+        var agency = await _scenario.RegisteredAgency(request);
 
-        var response = await Login(request);
+        var login = await Login(request);
+        var offer = await CreateOffer(agency);
+        var user = await _scenario.Client(agency).PostAsJsonAsync("UserAgency", new RegisterUserAgencyRequest
+        {
+            Email = $"{Scenario.Unique("user")}@tests.com", Password = "password", Name = "User",
+            Role = Roles.EmployeeAgency
+        });
 
-        Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
-        Assert.Equal("The agency is pending approval", await Detail(response));
+        Assert.Equal(HttpStatusCode.OK, login.StatusCode);
+        Assert.Equal(AgencyStatus.Pending, (await Scenario.Value(login)).GetProperty("agencyStatus").GetString());
+        Assert.Equal(HttpStatusCode.OK, (await _scenario.Client(agency).GetAsync("Agency/me")).StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await _scenario.Client(agency).GetAsync("HotelOffer")).StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, offer.StatusCode);
+        Assert.Equal("The agency is pending approval", await Detail(offer));
+        Assert.Equal(HttpStatusCode.Forbidden, user.StatusCode);
     }
 
     [Fact]
-    public async Task An_approved_agency_logs_in_and_the_approval_is_audited()
+    public async Task A_pending_agency_completes_its_profile_and_documents()
     {
-        var request = Scenario.AgencyRequest();
-        var id = await _scenario.PendingAgency(request);
+        var agency = await _scenario.RegisteredAgency();
+        var client = _scenario.Client(agency);
+        var profile = await Scenario.Value(await client.GetAsync("Agency/me"));
+
+        var edit = await client.PutAsJsonAsync("Agency/me", new AgencyContactRequest
+        {
+            Address = "New address", Phone = profile.GetProperty("phone").GetString()!,
+            ContactEmail = profile.GetProperty("contactEmail").GetString()!
+        });
+        var document = await _scenario.Document("TaxCertificate");
+        var attach = await client.PostAsJsonAsync("Agency/me/documents",
+            new AgencyDocumentsRequest { DocumentIds = [document] });
+        var password = await client.PostAsJsonAsync("auth/changePassword",
+            new ChangePasswordRequest { OldPassword = "password", NewPassword = "password2" });
+
+        Assert.Equal(HttpStatusCode.OK, edit.StatusCode);
+        Assert.Equal(HttpStatusCode.NoContent, attach.StatusCode);
+        Assert.Equal(HttpStatusCode.NoContent, password.StatusCode);
+        var documents = await Scenario.Value(await client.GetAsync($"AgencyDocument?$filter=agencyId eq {agency.AgencyId}"));
+        Assert.Equal(document, Assert.Single(documents.EnumerateArray()).GetProperty("id").GetGuid());
+    }
+
+    [Fact]
+    public async Task Documents_are_added_only_to_an_agency_not_approved_by_its_admin_or_managers()
+    {
+        var pending = await _scenario.RegisteredAgency();
+        var approved = await _scenario.Agency();
+        var employee = await _scenario.AgencyUser(approved, Roles.EmployeeAgency);
+        var used = await _scenario.Document();
+        (await _scenario.Client(pending).PostAsJsonAsync("Agency/me/documents",
+            new AgencyDocumentsRequest { DocumentIds = [used] })).EnsureSuccessStatusCode();
+
+        async Task<HttpStatusCode> Attach(Session session, Guid document) =>
+            (await _scenario.Client(session).PostAsJsonAsync("Agency/me/documents",
+                new AgencyDocumentsRequest { DocumentIds = [document] })).StatusCode;
+
+        Assert.Equal(HttpStatusCode.Conflict, await Attach(approved, await _scenario.Document()));
+        Assert.Equal(HttpStatusCode.Forbidden, await Attach(employee, await _scenario.Document()));
+        Assert.Equal(HttpStatusCode.NotFound, await Attach(pending, used));
+        Assert.Equal(HttpStatusCode.BadRequest, (await _scenario.Client(pending).PostAsJsonAsync("Agency/me/documents",
+            new AgencyDocumentsRequest { DocumentIds = [] })).StatusCode);
+    }
+
+    [Fact]
+    public async Task An_approved_agency_sells_with_its_open_session_and_the_approval_is_audited()
+    {
+        var agency = await _scenario.RegisteredAgency();
         var employee = await _scenario.AppEmployee();
+        Assert.Equal(HttpStatusCode.Forbidden, (await CreateOffer(agency)).StatusCode);
 
-        var approve = await _scenario.Client(employee).PostAsync($"AdminAgency/{id}/approve", null);
+        var approve = await _scenario.Client(employee).PostAsync($"AdminAgency/{agency.AgencyId}/approve", null);
 
         Assert.Equal(HttpStatusCode.NoContent, approve.StatusCode);
-        Assert.Equal(HttpStatusCode.OK, (await Login(request)).StatusCode);
-        var agency = await Scenario.Value(await _scenario.Client(employee).GetAsync($"AdminAgency/{id}"));
-        Assert.Equal(AgencyStatus.Approved, agency.GetProperty("status").GetString());
-        Assert.Equal(employee.Id, agency.GetProperty("reviewedById").GetGuid());
+        Assert.Equal(HttpStatusCode.Created, (await CreateOffer(agency)).StatusCode);
+        var value = await Scenario.Value(await _scenario.Client(employee).GetAsync($"AdminAgency/{agency.AgencyId}"));
+        Assert.Equal(AgencyStatus.Approved, value.GetProperty("status").GetString());
+        Assert.Equal(employee.Id, value.GetProperty("reviewedById").GetGuid());
         var audit = await Scenario.Value(await _scenario.Client(employee)
-            .GetAsync($"AdminAudit?$filter=targetId eq {id} and action eq '{AuditActions.AgencyApproved}'"));
+            .GetAsync($"AdminAudit?$filter=targetId eq {agency.AgencyId} and action eq '{AuditActions.AgencyApproved}'"));
         Assert.Equal(1, audit.GetArrayLength());
     }
 
     [Fact]
-    public async Task A_rejected_agency_cannot_log_in_and_sees_the_reason()
+    public async Task A_rejected_agency_logs_in_and_sees_the_reason()
     {
         var request = Scenario.AgencyRequest();
-        var id = await _scenario.PendingAgency(request);
+        var agency = await _scenario.RegisteredAgency(request);
 
-        Assert.Equal(HttpStatusCode.NoContent, (await Reject(await _scenario.AppAdmin(), id, "Missing license")).StatusCode);
+        Assert.Equal(HttpStatusCode.NoContent,
+            (await Reject(await _scenario.AppAdmin(), agency.AgencyId!.Value, "Missing license")).StatusCode);
 
-        var login = await Login(request);
-        Assert.Equal(HttpStatusCode.Forbidden, login.StatusCode);
-        Assert.Equal("The agency was rejected: Missing license", await Detail(login));
+        var login = await Scenario.Value(await Login(request));
+        Assert.Equal(AgencyStatus.Rejected, login.GetProperty("agencyStatus").GetString());
+        Assert.Equal("Missing license", login.GetProperty("rejectionReason").GetString());
+        var profile = await Scenario.Value(await _scenario.Client(agency).GetAsync("Agency/me"));
+        Assert.Equal("Missing license", profile.GetProperty("rejectionReason").GetString());
+        var offer = await CreateOffer(agency);
+        Assert.Equal(HttpStatusCode.Forbidden, offer.StatusCode);
+        Assert.Equal("The agency was rejected: Missing license", await Detail(offer));
     }
 
     [Fact]
@@ -129,48 +204,43 @@ public class AgencyReviewTests
     }
 
     [Fact]
-    public async Task A_rejected_agency_resubmits_documents_and_is_pending_again()
+    public async Task A_rejected_agency_is_fixed_and_sent_to_a_new_review()
     {
-        var request = Scenario.AgencyRequest();
-        var id = await _scenario.PendingAgency(request);
+        var agency = await _scenario.RegisteredAgency();
+        var client = _scenario.Client(agency);
         var admin = await _scenario.AppAdmin();
-        await Reject(admin, id);
+        await Reject(admin, agency.AgencyId!.Value);
         var document = await _scenario.Document("TaxCertificate");
+        (await client.PostAsJsonAsync("Agency/me/documents", new AgencyDocumentsRequest { DocumentIds = [document] }))
+            .EnsureSuccessStatusCode();
 
-        var response = await _scenario.Client().PostAsJsonAsync("auth/agency/resubmit", new AgencyResubmitRequest
-        {
-            Email = request.Email, Password = request.Password, DocumentIds = [document]
-        });
+        var response = await client.PostAsync("Agency/me/resubmit", null);
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.Equal(AgencyStatus.Pending, (await Scenario.Value(response)).GetProperty("status").GetString());
-        Assert.Equal("The agency is pending approval", await Detail(await Login(request)));
-        var documents = await Scenario.Value(await _scenario.Client(admin).GetAsync($"AgencyDocument?$filter=agencyId eq {id}"));
-        Assert.Equal(document, documents[0].GetProperty("id").GetGuid());
+        var profile = await Scenario.Value(await client.GetAsync("Agency/me"));
+        Assert.Equal(AgencyStatus.Pending, profile.GetProperty("status").GetString());
+        Assert.Equal(System.Text.Json.JsonValueKind.Null, profile.GetProperty("rejectionReason").ValueKind);
+        Assert.Equal("The agency is pending approval", await Detail(await CreateOffer(agency)));
         Assert.Equal(HttpStatusCode.NoContent,
-            (await _scenario.Client(admin).PostAsync($"AdminAgency/{id}/approve", null)).StatusCode);
+            (await _scenario.Client(admin).PostAsync($"AdminAgency/{agency.AgencyId}/approve", null)).StatusCode);
     }
 
     [Fact]
-    public async Task Resubmitting_needs_the_credentials_of_a_not_approved_agency()
+    public async Task Only_the_admin_of_a_rejected_agency_sends_it_to_a_new_review()
     {
-        var request = Scenario.AgencyRequest();
-        await _scenario.PendingAgency(request);
+        var pending = await _scenario.RegisteredAgency();
         var approved = await _scenario.Agency();
-        var approvedEmail = (await Scenario.Value(await _scenario.Client(approved).GetAsync("Agency/me")))
-            .GetProperty("contactEmail").GetString()!;
+        var rejected = await _scenario.RegisteredAgency();
+        await Reject(await _scenario.AppAdmin(), rejected.AgencyId!.Value);
+        // a manager (of an approved agency: a pending one cannot add users yet); the role is checked first
+        var manager = await _scenario.AgencyUser(approved, Roles.ManagerAgency);
 
-        var wrong = await _scenario.Client().PostAsJsonAsync("auth/agency/resubmit", new AgencyResubmitRequest
-        {
-            Email = request.Email, Password = "wrong-password", DocumentIds = [await _scenario.Document()]
-        });
-        var alreadyApproved = await _scenario.Client().PostAsJsonAsync("auth/agency/resubmit", new AgencyResubmitRequest
-        {
-            Email = approvedEmail, Password = "password", DocumentIds = [await _scenario.Document()]
-        });
-
-        Assert.Equal(HttpStatusCode.BadRequest, wrong.StatusCode);
-        Assert.Equal(HttpStatusCode.Conflict, alreadyApproved.StatusCode);
+        Assert.Equal(HttpStatusCode.Conflict, (await _scenario.Client(pending).PostAsync("Agency/me/resubmit", null)).StatusCode);
+        Assert.Equal(HttpStatusCode.Conflict, (await _scenario.Client(approved).PostAsync("Agency/me/resubmit", null)).StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden, (await _scenario.Client(manager).PostAsync("Agency/me/resubmit", null)).StatusCode);
+        Assert.Equal(HttpStatusCode.Forbidden,
+            (await _scenario.Client(await _scenario.Tourist()).PostAsync("Agency/me/resubmit", null)).StatusCode);
     }
 
     [Fact]

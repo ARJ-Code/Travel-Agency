@@ -115,11 +115,15 @@ follows [Semantic Versioning](https://semver.org/).
   `AdminApp` and `EmployeeApp`, only from `Pending` (409 otherwise), with
   `reviewedById`, `reviewedAt` and `rejectionReason`; both are in the audit
   log (`AgencyApproved`, `AgencyRejected`). The users of a pending or
-  rejected agency cannot log in: 403 "The agency is pending approval" /
-  "The agency was rejected: {reason}". `POST /auth/agency/resubmit` with
-  `{ email, password, documentIds }` (the admin of the agency) sends new
-  documents and puts a pending or rejected agency back to `Pending` (409 if
-  it is approved; `AgencyResubmitted` in the audit log).
+  rejected agency log in (the session carries `agencyStatus` and
+  `rejectionReason`) and read, but every other change answers 403 "The
+  agency is pending approval" / "The agency was rejected: {reason}" until it
+  is approved (offers, packages, reserves, users of the agency...); they can
+  still edit their account, `PUT /Agency/me`, upload images and documents
+  and `POST /Agency/me/documents` with `{ documentIds }` (`AdminAgency`,
+  `ManagerAgency`; 409 once approved). `POST /Agency/me/resubmit`
+  (`AdminAgency`) puts a rejected agency back to `Pending` (409 otherwise;
+  `AgencyResubmitted` in the audit log).
 - Documents of the review: `POST /AgencyDocument` (anonymous, multipart
   `file` and `type`: `License`, `RegistrationCertificate`, `TaxCertificate`
   or `Other`; PDF, JPG or PNG up to 10 MB) answers 201 `{ id, name, type }`,
@@ -130,7 +134,8 @@ follows [Semantic Versioning](https://semver.org/).
 - `/AdminAgency` lists the whole profile, `status`, the review, the fee
   (`registrationFee`, `currency`), `logoUrl` and `documentCount`
   (`$filter=status eq 'Pending'` for the agencies to review).
-- `GET /Agency/me` (any user of an agency): the profile of their agency.
+- `GET /Agency/me` (any user of an agency): the profile of their agency,
+  with its `status` and `rejectionReason`.
   `PUT /Agency/me` (`AdminAgency`, `ManagerAgency`; 403 for
   `EmployeeAgency`) with `{ address, phone, contactEmail, website?,
   description?, faxNumber?, logoId? }`: the name, legal name, tax id,
@@ -165,8 +170,8 @@ follows [Semantic Versioning](https://semver.org/).
 - **Breaking:** `POST /auth/register/agency` takes the profile of the
   agency (`legalName`, `taxId`, `country`, `address`, `phone`,
   `contactEmail`, optional `website`, `description`, `faxNumber`, `logoId`,
-  `documentIds`) and answers 201 `{ agencyId, name, status, registrationFee,
-  currency }` without a session: the agency logs in once it is approved.
+  `documentIds`) and answers 201 with the session of its admin (as the
+  login, with `agencyStatus` `Pending`).
 - **Breaking:** `$expand=agency` (offers, packages) is refused with 400: the
   legal data, review and fee of an agency are private, and its public
   profile is `GET /Agency/{id}`.

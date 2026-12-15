@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using TravelAgency.Api.Core;
+using TravelAgency.Api.Infrastructure;
 using TravelAgency.Logic.Core;
 using TravelAgency.Logic.Request;
 
@@ -24,6 +25,7 @@ public class ImageController : TravelAgencyController
     }
 
     [HttpPost]
+    [AllowUnapprovedAgency]
     public async Task<IActionResult> UploadImage([FromForm] ImageRequest image)
     {
         return ToCreated(await _imageService.UploadImage(image));

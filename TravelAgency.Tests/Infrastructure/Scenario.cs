@@ -74,11 +74,17 @@ public class Scenario
     }
 
     // a new agency, pending approval: its id
-    public async Task<Guid> PendingAgency(RegisterAgencyRequest? request = null)
+    public async Task<Guid> PendingAgency(RegisterAgencyRequest? request = null) =>
+        (await RegisteredAgency(request)).AgencyId!.Value;
+
+    // the admin of a new agency, pending approval, with the session that the registration answers
+    public async Task<Session> RegisteredAgency(RegisterAgencyRequest? request = null)
     {
         var response = await Client().PostAsJsonAsync("auth/register/agency", request ?? AgencyRequest());
         Assert.Equal(System.Net.HttpStatusCode.Created, response.StatusCode);
-        return (await Value(response)).GetProperty("agencyId").GetGuid();
+        var value = await Value(response);
+        return new Session(value.GetProperty("id").GetGuid(), value.GetProperty("token").GetString()!,
+            value.GetProperty("agencyId").GetGuid());
     }
 
     // the admin of a new agency, approved by the admin of the app, logged in

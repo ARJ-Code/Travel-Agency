@@ -43,8 +43,8 @@ public class AgencyService : IAgencyService
         _logger = logger;
     }
 
-    // The agency is born Pending, with the fee of this moment and its documents; its admin logs in once a
-    // user of the app approves it.
+    // The agency is born Pending, with the fee of this moment and its documents; its admin logs in at once,
+    // but the agency only sells once a user of the app approves it.
     public async Task<ApiResponse<AgencyRegistrationResponse>> Register(RegisterAgencyRequest request)
     {
         if (await _context.Agencies.AnyAsync(a => a.Name == request.NameAgency))
@@ -81,43 +81,54 @@ public class AgencyService : IAgencyService
         return new ApiResponse<AgencyRegistrationResponse>(Registration(agency));
     }
 
-    // The admin of a pending or rejected agency (with their credentials, since they cannot log in) sends
-    // more documents, and the agency waits for a new review.
-    public async Task<ApiResponse<AgencyRegistrationResponse>> Resubmit(AgencyResubmitRequest request)
+    // The admin of a rejected agency, once its profile and documents are fixed, sends it to a new review.
+    public async Task<ApiResponse<AgencyRegistrationResponse>> Resubmit(UserBasic user)
     {
-        var admin = await _context.UserAgencies.Include(u => u.Agency)
-            .FirstOrDefaultAsync(u => u.Email == request.Email);
-        if (admin is null || !SecurityService.CheckPassword(admin.Password, request.Password))
-        {
-            _logger.LogWarning("Failed resubmission of an agency");
-            return new BadRequest<AgencyRegistrationResponse>(Messages.IncorrectCredentials);
-        }
-
-        if (admin.Role != Roles.AdminAgency)
+        if (user.Role != Roles.AdminAgency)
             return new Forbidden<AgencyRegistrationResponse>(Messages.NotAdminOfAgency);
 
-        var agency = admin.Agency;
-        if (agency.Status == AgencyStatus.Approved)
-            return new Conflict<AgencyRegistrationResponse>(Messages.AgencyAlreadyApproved);
+        var agency = await OwnAgency(user);
+        if (agency is null) return new Forbidden<AgencyRegistrationResponse>(Messages.NotAdminOfAgency);
 
-        var documents = await FreeDocuments(request.DocumentIds);
-        if (documents is null) return new NotFound<AgencyRegistrationResponse>(Messages.DocumentNotFound);
-
-        foreach (var document in documents) document.AgencyId = agency.Id;
+        if (agency.Status != AgencyStatus.Rejected)
+            return new Conflict<AgencyRegistrationResponse>(agency.Status == AgencyStatus.Approved
+                ? Messages.AgencyAlreadyApproved
+                : Messages.AgencyPendingApproval);
 
         var before = new { agency.Status, agency.RejectionReason };
         agency.Status = AgencyStatus.Pending;
         agency.RejectionReason = null;
-        _audit.Record(new UserBasic(admin.Id, admin.Name, admin.Role), AuditActions.AgencyResubmitted,
-            nameof(Agency), agency.Id, agency.Id, before,
-            new { agency.Status, DocumentIds = documents.Select(d => d.Id) });
+        _audit.Record(user, AuditActions.AgencyResubmitted, nameof(Agency), agency.Id, agency.Id, before,
+            new { agency.Status });
         await _context.SaveChangesAsync();
         _accountStatus.ForgetAgency(agency.Id);
 
-        _logger.LogInformation("Agency {AgencyId} resubmitted with {DocumentCount} documents", agency.Id,
-            documents.Count);
+        _logger.LogInformation("Agency {AgencyId} resubmitted for review", agency.Id);
 
         return new ApiResponse<AgencyRegistrationResponse>(Registration(agency));
+    }
+
+    // The admin and the managers of an agency not approved yet add documents to its review.
+    public async Task<ApiResponse> AttachDocuments(AgencyDocumentsRequest request, UserBasic user)
+    {
+        if (user.Role is not (Roles.AdminAgency or Roles.ManagerAgency))
+            return new Forbidden(Messages.NoPermission);
+
+        var agency = await OwnAgency(user);
+        if (agency is null) return new Forbidden(Messages.NoPermission);
+
+        if (agency.Status == AgencyStatus.Approved) return new Conflict(Messages.AgencyAlreadyApproved);
+
+        var documents = await FreeDocuments(request.DocumentIds);
+        if (documents is null) return new NotFound(Messages.DocumentNotFound);
+
+        foreach (var document in documents) document.AgencyId = agency.Id;
+        await _context.SaveChangesAsync();
+
+        _logger.LogInformation("Agency {AgencyId} added {DocumentCount} documents to its review", agency.Id,
+            documents.Count);
+
+        return new ApiResponse();
     }
 
     // A document for the review, before the registration names it: it belongs to no agency yet.
@@ -311,7 +322,7 @@ public class AgencyService : IAgencyService
         Id = a.Id, Name = a.Name, LegalName = a.LegalName, TaxId = a.TaxId, Country = a.Country,
         Address = a.Address, Phone = a.Phone, ContactEmail = a.ContactEmail, Website = a.Website,
         Description = a.Description, FaxNumber = a.FaxNumber, LogoId = a.LogoId, LogoUrl = a.Logo?.Url,
-        Status = a.Status, IsActive = a.IsActive, RegistrationFee = a.RegistrationFee, Currency = a.Currency,
+        Status = a.Status, RejectionReason = a.RejectionReason, IsActive = a.IsActive, RegistrationFee = a.RegistrationFee, Currency = a.Currency,
         CreatedAt = a.CreatedAt
     };
 }
