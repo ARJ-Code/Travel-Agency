@@ -102,13 +102,13 @@ public abstract class TravelAgencyController : ControllerBase
         catch (ODataException e)
         {
             // only the errors of the query itself; anything else is a server error
-            return ToProblem(HttpStatusCode.BadRequest, $"Invalid query: {e.Message}");
+            return ToProblem(HttpStatusCode.BadRequest, Messages.InvalidQuery(e.Message));
         }
 
         if (!single) return Ok(query);
 
         var value = query.SingleOrDefault();
-        return value is null ? ToProblem(HttpStatusCode.NotFound, "Not found element") : Ok(value);
+        return value is null ? ToProblem(HttpStatusCode.NotFound, Messages.ElementNotFound) : Ok(value);
     }
 
     // navigations that no query can expand: the reserves of offers, packages and identities (they are read
@@ -123,20 +123,20 @@ public abstract class TravelAgencyController : ControllerBase
         if (clause is null) return null;
 
         if (usersType && clause.AllSelected)
-            return "The fields of a user must be chosen with $select";
+            return Messages.UserFieldsNeedSelect;
 
         foreach (var item in clause.SelectedItems)
         {
             if (item is PathSelectItem { SelectedPath.LastSegment: PropertySegment property } &&
                 property.Property.Name.Equals(nameof(DomainUser.Password), StringComparison.OrdinalIgnoreCase))
-                return "The password of a user cannot be selected";
+                return Messages.PasswordCannotBeSelected;
 
             if (item is not ExpandedNavigationSelectItem expanded) continue;
 
             var navigation = expanded.PathToNavigationProperty.OfType<NavigationPropertySegment>().Last()
                 .NavigationProperty;
             if (HiddenNavigations.Contains(navigation.Name, StringComparer.OrdinalIgnoreCase))
-                return $"{navigation.Name} cannot be expanded";
+                return Messages.CannotBeExpanded(navigation.Name);
 
             var target = model.GetAnnotationValue<ClrTypeAnnotation>(navigation.ToEntityType())?.ClrType;
             var nested = HiddenData(expanded.SelectAndExpand, model, target is not null && IsUser(target));

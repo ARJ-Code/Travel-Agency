@@ -20,16 +20,16 @@ public class ReactionService : IReactionService
     public async Task<ApiResponse<IdResponse>> CreateReaction(ReactionRequest reaction, UserBasic user)
     {
         if (!CheckPermissions(user))
-            return new Forbidden<IdResponse>("You don't have permissions");
+            return new Forbidden<IdResponse>(Messages.NoPermission);
 
         var offer = await _context.Offers.FindAsync(reaction.OfferId);
         if (offer is null)
-            return new NotFound<IdResponse>("Offer not found");
+            return new NotFound<IdResponse>(Messages.OfferNotFound);
 
         var exists = await _context.Reactions
             .AnyAsync(r => r.OfferId == reaction.OfferId && r.TouristId == user.Id);
         if (exists)
-            return new Conflict<IdResponse>("Reaction already exists");
+            return new Conflict<IdResponse>(Messages.ReactionExists);
 
         var entity = reaction.Reaction(user.Id);
         _context.Reactions.Add(entity);
@@ -65,14 +65,14 @@ public class ReactionService : IReactionService
     private async Task<ApiResponse<Reaction>> OwnReaction(Guid id, UserBasic user)
     {
         if (!CheckPermissions(user))
-            return new Forbidden<Reaction>("You don't have permissions");
+            return new Forbidden<Reaction>(Messages.NoPermission);
 
         var reaction = await _context.Reactions.FindAsync(id);
         if (reaction is null)
-            return new NotFound<Reaction>("Reaction not found");
+            return new NotFound<Reaction>(Messages.ReactionNotFound);
 
         if (reaction.TouristId != user.Id)
-            return new Forbidden<Reaction>("You don't have permissions");
+            return new Forbidden<Reaction>(Messages.NoPermission);
 
         return new ApiResponse<Reaction>(reaction);
     }

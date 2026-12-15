@@ -53,7 +53,7 @@ public class ImageService : IImageService
                 new Account(cloud, apiKey, apiSecret));
 
             var file = imageRequest.File;
-            if (file is null) return new BadRequest<Image>("There is no file to upload");
+            if (file is null) return new BadRequest<Image>(Messages.NoFileToUpload);
 
             var uploadParams = new ImageUploadParams
             {
@@ -71,7 +71,7 @@ public class ImageService : IImageService
         }
         catch
         {
-            return new ApiResponse<Image>(HttpStatusCode.InternalServerError, "Connection error");
+            return new ApiResponse<Image>(HttpStatusCode.InternalServerError, Messages.ImageUploadFailed);
         }
     }
 }

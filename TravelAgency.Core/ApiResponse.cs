@@ -104,6 +104,13 @@ public class Forbidden : ApiResponse
     {
     }
 }
+public class Conflict : ApiResponse
+{
+    public Conflict(string message = "") : base(HttpStatusCode.Conflict, message)
+    {
+    }
+}
+
 public class Conflict<T> : ApiResponse<T>
 {
     public Conflict(string message = "") : base(HttpStatusCode.Conflict, message)

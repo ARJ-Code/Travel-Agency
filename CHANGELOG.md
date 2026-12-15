@@ -27,6 +27,11 @@ follows [Semantic Versioning](https://semver.org/).
   starts, or the sale of one without dates ends), so a package of offers
   without dates and without `saleUntil` never expires.
 
+- Spanish: with `Accept-Language: es` (or `?culture=es`) every message of
+  the API is in Spanish: the errors of the services (`detail`), the
+  validation messages with the names of the fields, and the titles of the
+  errors. English stays the default. The keys of `errors` do not change.
+
 ### Fixed
 
 - OData queries accept up to 300 nodes (`$filter`, `$select`...) instead of
@@ -37,6 +42,13 @@ follows [Semantic Versioning](https://semver.org/).
   the price of one person whatever the number of people.
 
 ### Changed
+
+- **Breaking:** a name that already exists (offers, packages, users,
+  agencies, cities, hotels, flights, excursions, tourist places and
+  activities, facilities) answers 409 Conflict instead of 400 or 404. The
+  messages say the same thing in the same way everywhere ("You don't have
+  permission to do this", "User not found"...), and deleting a flight that
+  does not exist says "Flight not found" instead of "Hotel not found".
 
 - **Breaking:** money is `decimal` instead of `double` (`numeric(18,2)`, the
   discount `numeric(5,2)`): offer prices, discounts and payments. Amounts with
@@ -80,6 +92,13 @@ follows [Semantic Versioning](https://semver.org/).
   with Testcontainers.
 
 ### Changed
+
+- **Breaking:** a name that already exists (offers, packages, users,
+  agencies, cities, hotels, flights, excursions, tourist places and
+  activities, facilities) answers 409 Conflict instead of 400 or 404. The
+  messages say the same thing in the same way everywhere ("You don't have
+  permission to do this", "User not found"...), and deleting a flight that
+  does not exist says "Flight not found" instead of "Hotel not found".
 
 - README in English: features, architecture, design decisions, getting
   started with Docker, configuration, the API contract, tests and CI/CD.
@@ -141,6 +160,11 @@ follows [Semantic Versioning](https://semver.org/).
   data: apply them with `make db` (or `dotnet ef database update`).
 - The availability of a package and the dependencies of an offer are checked
   in one or two queries instead of one per offer.
+
+- Spanish: with `Accept-Language: es` (or `?culture=es`) every message of
+  the API is in Spanish: the errors of the services (`detail`), the
+  validation messages with the names of the fields, and the titles of the
+  errors. English stays the default. The keys of `errors` do not change.
 
 ### Fixed
 

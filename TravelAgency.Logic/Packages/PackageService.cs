@@ -29,7 +29,7 @@ public class PackageService : IPackageService
         if (!responsePermissions.Ok) return responsePermissions.ConvertApiResponse<IdResponse>();
 
         if (await _context.Packages.AnyAsync(x => x.Name == request.Name))
-            return new BadRequest<IdResponse>("The package already exists");
+            return new Conflict<IdResponse>(Messages.PackageNameExists);
 
         var response = await CheckRequest(request, responsePermissions.Value);
         if (!response.Ok) return response.ConvertApiResponse<IdResponse>();
@@ -48,9 +48,9 @@ public class PackageService : IPackageService
     {
         var package = await _context.Packages.Include(x => x.FlightOffers).Include(x => x.HotelOffers)
             .Include(x => x.ExcursionOffers).Where(p => p.Id == id).FirstOrDefaultAsync();
-        if (package is null) return new NotFound("Package not found");
+        if (package is null) return new NotFound(Messages.PackageNotFound);
 
-        if (package.IsSingleOffer) return new BadRequest("The package is single offer");
+        if (package.IsSingleOffer) return new BadRequest(Messages.PackageOfSingleOffer);
 
         var responsePermissions = await CheckPermissions(userBasic, PackageAgencyId(package));
         if (!responsePermissions.Ok) return responsePermissions.ConvertApiResponse();
@@ -59,7 +59,7 @@ public class PackageService : IPackageService
         if (!inUse.Ok) return inUse;
 
         if (await _context.Packages.AnyAsync(x => x.Name == request.Name && x.Id != id))
-            return new BadRequest("The package already exists");
+            return new Conflict(Messages.PackageNameExists);
 
         var response = await CheckRequest(request, responsePermissions.Value, package);
         if (!response.Ok) return response.ConvertApiResponse();
@@ -76,12 +76,12 @@ public class PackageService : IPackageService
     {
         var oldPackage = await _context.Packages.Include(x => x.FlightOffers).Include(x => x.HotelOffers)
             .Include(x => x.ExcursionOffers).Where(p => p.Id == id).FirstOrDefaultAsync();
-        if (oldPackage is null) return new NotFound("Package not found");
+        if (oldPackage is null) return new NotFound(Messages.PackageNotFound);
 
         var responsePermissions = await CheckPermissions(userBasic, PackageAgencyId(oldPackage));
         if (!responsePermissions.Ok) return responsePermissions.ConvertApiResponse();
 
-        if (oldPackage.IsSingleOffer) return new BadRequest("The package is single offer");
+        if (oldPackage.IsSingleOffer) return new BadRequest(Messages.PackageOfSingleOffer);
 
         var inUse = await CheckDependency(id);
         if (!inUse.Ok) return inUse;
@@ -95,7 +95,7 @@ public class PackageService : IPackageService
     private async Task<ApiResponse> CheckDependency(Guid id)
     {
         var reservations = await _context.Reserves.Include(x => x.Package).Where(x => x.Package.Id == id).CountAsync();
-        if (reservations > 0) return new BadRequest("The package is in use");
+        if (reservations > 0) return new BadRequest(Messages.PackageInUse);
 
         return new ApiResponse();
     }
@@ -103,16 +103,16 @@ public class PackageService : IPackageService
     private async Task<ApiResponse<Guid>> CheckPermissions(UserBasic userBasic, Guid? id = null)
     {
         if (userBasic.Role != Roles.AdminAgency && userBasic.Role != Roles.ManagerAgency)
-            return new Forbidden<Guid>("You don't have permissions");
+            return new Forbidden<Guid>(Messages.NoPermission);
 
         var agencyId = await _context.UserAgencies.Where(u => u.Id == userBasic.Id).Select(u => (Guid?)u.AgencyId)
             .FirstOrDefaultAsync();
-        if (agencyId is null) return new Forbidden<Guid>("You don't have permissions");
+        if (agencyId is null) return new Forbidden<Guid>(Messages.NoPermission);
 
         if (id is null) return new ApiResponse<Guid>(agencyId.Value);
 
         return id != agencyId
-            ? new Forbidden<Guid>("You don't have permissions")
+            ? new Forbidden<Guid>(Messages.NoPermission)
             : new ApiResponse<Guid>(agencyId.Value);
     }
 
@@ -122,20 +122,20 @@ public class PackageService : IPackageService
         if (request.HotelOffers.Count == 0
             && request.ExcursionOffers.Count == 0
             && request.FlightOffers.Count == 0)
-            return new BadRequest<Package>("You must add at least one offer");
+            return new BadRequest<Package>(Messages.PackageNeedsOffer);
 
         if (request.Discount is > 100 or < 0)
-            return new BadRequest<Package>("Discount must be between 0 and 100");
+            return new BadRequest<Package>(Messages.DiscountRange);
 
         var hotelOffers = new List<HotelOffer>();
 
         foreach (var item in request.HotelOffers)
         {
             var offer = await _context.HotelOffers.FindAsync(item);
-            if (offer is null) return new NotFound<Package>("Hotel offer not found");
-            if (offer.AgencyId != agencyId) return new Forbidden<Package>("You don't have permissions");
+            if (offer is null) return new NotFound<Package>(Messages.HotelOfferNotFound);
+            if (offer.AgencyId != agencyId) return new Forbidden<Package>(Messages.NoPermission);
 
-            if (offer.IsExpired(DateTimeOffset.UtcNow)) return new BadRequest<Package>("The offer has expired");
+            if (offer.IsExpired(DateTimeOffset.UtcNow)) return new BadRequest<Package>(Messages.OfferExpired);
 
             hotelOffers.Add(offer);
         }
@@ -145,10 +145,10 @@ public class PackageService : IPackageService
         foreach (var item in request.ExcursionOffers)
         {
             var offer = await _context.ExcursionOffers.FindAsync(item);
-            if (offer is null) return new NotFound<Package>("Excursion offer not found");
-            if (offer.AgencyId != agencyId) return new Forbidden<Package>("You don't have permissions");
+            if (offer is null) return new NotFound<Package>(Messages.ExcursionOfferNotFound);
+            if (offer.AgencyId != agencyId) return new Forbidden<Package>(Messages.NoPermission);
 
-            if (offer.IsExpired(DateTimeOffset.UtcNow)) return new BadRequest<Package>("The offer has expired");
+            if (offer.IsExpired(DateTimeOffset.UtcNow)) return new BadRequest<Package>(Messages.OfferExpired);
 
             excursionOffers.Add(offer);
         }
@@ -158,10 +158,10 @@ public class PackageService : IPackageService
         foreach (var item in request.FlightOffers)
         {
             var offer = await _context.FlightOffers.FindAsync(item);
-            if (offer is null) return new NotFound<Package>("Flight offer not found");
-            if (offer.AgencyId != agencyId) return new Forbidden<Package>("You don't have permissions");
+            if (offer is null) return new NotFound<Package>(Messages.FlightOfferNotFound);
+            if (offer.AgencyId != agencyId) return new Forbidden<Package>(Messages.NoPermission);
 
-            if (offer.IsExpired(DateTimeOffset.UtcNow)) return new BadRequest<Package>("The offer has expired");
+            if (offer.IsExpired(DateTimeOffset.UtcNow)) return new BadRequest<Package>(Messages.OfferExpired);
 
             flightOffers.Add(offer);
         }

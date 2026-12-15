@@ -20,13 +20,13 @@ public class TouristPlaceService : ITouristPlaceService
         UserBasic user)
     {
         if (!Helpers.CheckPermissions(user))
-            return new Forbidden<IdResponse>("You don't have permissions");
+            return new Forbidden<IdResponse>(Messages.NoPermission);
 
         if (await _context.TouristPlaces.AnyAsync(tp => tp.Name == touristPlace.Name))
-            return new NotFound<IdResponse>("The tourist place with same name already exists");
+            return new Conflict<IdResponse>(Messages.TouristPlaceExists);
 
         if (!await _context.Cities.AnyAsync(c => c.Id == touristPlace.CityId))
-            return new NotFound<IdResponse>("The city not found");
+            return new NotFound<IdResponse>(Messages.CityNotFound);
 
         var entity = touristPlace.TouristPlace();
         _context.TouristPlaces.Add(entity);
@@ -38,19 +38,19 @@ public class TouristPlaceService : ITouristPlaceService
     public async Task<ApiResponse> UpdateTouristPlace(Guid id, TouristPlaceRequest touristPlaceRequest, UserBasic user)
     {
         if (!Helpers.CheckPermissions(user))
-            return new Forbidden("You don't have permissions");
+            return new Forbidden(Messages.NoPermission);
 
         var touristPlace = await _context.TouristPlaces.FindAsync(id);
-        if (touristPlace is null) return new NotFound("Tourist place not found");
+        if (touristPlace is null) return new NotFound(Messages.TouristPlaceNotFound);
 
         var inUse = await CheckDependency(id);
         if (!inUse.Ok) return inUse;
 
         if (await _context.TouristPlaces.AnyAsync(tp => tp.Name == touristPlaceRequest.Name && tp.Id != id))
-            return new NotFound("The tourist place with same name already exists");
+            return new Conflict(Messages.TouristPlaceExists);
 
         if (!await _context.Cities.AnyAsync(c => c.Id == touristPlace.CityId))
-            return new NotFound("The city not found");
+            return new NotFound(Messages.CityNotFound);
 
         var newTouristPlace = touristPlaceRequest.TouristPlace(touristPlace);
         newTouristPlace.Id = id;
@@ -64,13 +64,13 @@ public class TouristPlaceService : ITouristPlaceService
     public async Task<ApiResponse> DeleteTouristPlace(Guid id, UserBasic user)
     {
         if (!Helpers.CheckPermissions(user))
-            return new Forbidden("You don't have permissions");
+            return new Forbidden(Messages.NoPermission);
 
         var inUse = await CheckDependency(id);
         if (!inUse.Ok) return inUse;
 
         var touristPlace = await _context.TouristPlaces.FindAsync(id);
-        if (touristPlace is null) return new NotFound("Tourist place not found");
+        if (touristPlace is null) return new NotFound(Messages.TouristPlaceNotFound);
 
         _context.TouristPlaces.Remove(touristPlace);
         await _context.SaveChangesAsync();
@@ -81,9 +81,9 @@ public class TouristPlaceService : ITouristPlaceService
     private async Task<ApiResponse> CheckDependency(Guid id)
     {
         if (await _context.Hotels.AnyAsync(h => h.TouristPlaceId == id))
-            return new BadRequest("There is an hotel for this tourist place");
+            return new BadRequest(Messages.TouristPlaceHasHotel);
         if (await _context.Excursions.Include(e => e.Places).AnyAsync(e => e.Places.Any(p => p.Id == id)))
-            return new BadRequest("There is an excursion for this tourist place");
+            return new BadRequest(Messages.TouristPlaceHasExcursion);
 
         return new ApiResponse();
     }

@@ -20,10 +20,10 @@ public class HotelService : IHotelService
     public async Task<ApiResponse<IdResponse>> CreateHotel(HotelRequest hotel, UserBasic user)
     {
         if (!Helpers.CheckPermissions(user))
-            return new Forbidden<IdResponse>("You don't have permissions");
+            return new Forbidden<IdResponse>(Messages.NoPermission);
 
         if (await _context.Hotels.AnyAsync(h => h.Name == hotel.Name))
-            return new NotFound<IdResponse>("The hotel with same name already exists");
+            return new Conflict<IdResponse>(Messages.HotelExists);
 
         var response = await CreateHotel(hotel);
         if (!response.Ok) return response.ConvertApiResponse<IdResponse>();
@@ -38,15 +38,15 @@ public class HotelService : IHotelService
     public async Task<ApiResponse> UpdateHotel(Guid id, HotelRequest hotelRequest, UserBasic user)
     {
         if (!Helpers.CheckPermissions(user))
-            return new Forbidden("You don't have permissions");
+            return new Forbidden(Messages.NoPermission);
 
         var hotel = await _context.Hotels.Include(x => x.TouristPlace).Include(x => x.OverNightExcursions)
             .Include(x => x.Offers).Where(x => x.Id == id).FirstOrDefaultAsync();
         if (hotel is null)
-            return new NotFound("Hotel not found");
+            return new NotFound(Messages.HotelNotFound);
 
         if (await _context.Hotels.AnyAsync(h => h.Name == hotel.Name && id != h.Id))
-            return new NotFound("The hotel with same name already exists");
+            return new Conflict(Messages.HotelExists);
 
         var inUse = CheckDependency(hotel);
         if (!inUse.Ok) return inUse;
@@ -66,12 +66,12 @@ public class HotelService : IHotelService
     public async Task<ApiResponse> DeleteHotel(Guid id, UserBasic user)
     {
         if (!Helpers.CheckPermissions(user))
-            return new Forbidden("You don't have permissions");
+            return new Forbidden(Messages.NoPermission);
 
         var hotel = await _context.Hotels.Include(x => x.TouristPlace).Include(x => x.OverNightExcursions)
             .Include(x => x.Offers).Where(x => x.Id == id).FirstOrDefaultAsync();
         if (hotel is null)
-            return new NotFound("Hotel not found");
+            return new NotFound(Messages.HotelNotFound);
 
         var inUse = CheckDependency(hotel);
         if (!inUse.Ok) return inUse;
@@ -85,7 +85,7 @@ public class HotelService : IHotelService
     {
         hotel = request.Hotel(hotel);
         var touristPlace = await _context.TouristPlaces.FindAsync(request.TouristPlaceId);
-        if (touristPlace is null) return new BadRequest<Hotel>("Not found tourist place");
+        if (touristPlace is null) return new BadRequest<Hotel>(Messages.TouristPlaceNotFound);
 
         hotel.TouristPlace = touristPlace;
 
@@ -95,9 +95,9 @@ public class HotelService : IHotelService
     private ApiResponse CheckDependency(Hotel hotel)
     {
         if (hotel.Offers.Count != 0)
-            return new BadRequest("There is an offer for this hotel");
+            return new BadRequest(Messages.HotelHasOffer);
         if (hotel.OverNightExcursions.Count != 0)
-            return new BadRequest("There is an over night excursion for this hotel");
+            return new BadRequest(Messages.HotelHasExcursion);
 
         return new ApiResponse();
     }

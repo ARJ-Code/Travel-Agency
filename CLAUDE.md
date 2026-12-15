@@ -88,8 +88,13 @@ query in `AddAllServices`.
 ## Conventions
 
 - Code, identifiers, comments, commit messages and docs in English.
-- Error messages of `ApiResponse` are plain sentences without a final
-  period, e.g. `Package not found`.
+- The API speaks English (default) and Spanish, chosen by `Accept-Language`
+  (or `?culture=es`). Messages of `ApiResponse` are never literals: each one
+  is a key in `TravelAgency.Core/Resources/Messages.resx` and
+  `Messages.es.resx` (both, `LocalizationTests` checks it) and a property of
+  `Messages`, e.g. `new NotFound(Messages.PackageNotFound)`. They are plain
+  sentences without a final period. A new field of a request gets its name
+  in both files (`Field<Name>`) for the validation messages.
 - Every change of business rules (availability, permissions by role,
   validations) gets a test, plus one for the valid case. Tests go through
   the HTTP API (`Scenario`) and share one database, so each test creates its

@@ -25,13 +25,13 @@ public class ReserveQuery<T> : IQueryEntity<T> where T : Reserve
             userBasic?.Role == Roles.EmployeeAgency)
         {
             var agency = await _context.UserAgencies.FindAsync(userBasic.Id);
-            if (agency is null) return new NotFound<IQueryable<T>>("Not found agency");
+            if (agency is null) return new NotFound<IQueryable<T>>(Messages.AgencyNotFound);
 
             return new ApiResponse<IQueryable<T>>(
                 _context.Set<T>().AsNoTracking().Where(x => x.Offers.Any(o => o.AgencyId == agency!.AgencyId)));
         }
 
 
-        return new Forbidden<IQueryable<T>>("You do not have permissions");
+        return new Forbidden<IQueryable<T>>(Messages.NoPermission);
     }
 }

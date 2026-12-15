@@ -19,10 +19,10 @@ public class FlightService : IFlightService
     public async Task<ApiResponse<IdResponse>> CreateFlight(FlightRequest flight, UserBasic user)
     {
         if (!Helpers.CheckPermissions(user))
-            return new Forbidden<IdResponse>("You don't have permissions");
+            return new Forbidden<IdResponse>(Messages.NoPermission);
 
         if (await CheckIfFlightExists(flight))
-            return new NotFound<IdResponse>("The flight already exists");
+            return new Conflict<IdResponse>(Messages.FlightExists);
 
         var isCoherent = await CheckCoherence(flight);
         if (!isCoherent.Ok) return isCoherent.ConvertApiResponse<IdResponse>();
@@ -37,14 +37,14 @@ public class FlightService : IFlightService
     public async Task<ApiResponse> UpdateFlight(Guid id, FlightRequest flightRequest, UserBasic user)
     {
         if (!Helpers.CheckPermissions(user))
-            return new Forbidden("You don't have permissions");
+            return new Forbidden(Messages.NoPermission);
 
         var flight = await _context.Flights.FindAsync(id);
         if (flight is null)
-            return new NotFound("Flight not found");
+            return new NotFound(Messages.FlightNotFound);
 
         if (await CheckIfFlightExists(flightRequest))
-            return new NotFound("The flight already exists");
+            return new Conflict(Messages.FlightExists);
 
         var isCoherent = await CheckCoherence(flightRequest);
         if (!isCoherent.Ok) return isCoherent;
@@ -64,7 +64,7 @@ public class FlightService : IFlightService
     public async Task<ApiResponse> DeleteFlight(Guid id, UserBasic user)
     {
         if (!Helpers.CheckPermissions(user))
-            return new Forbidden("You don't have permissions");
+            return new Forbidden(Messages.NoPermission);
 
         var inUse = await CheckDependency(id);
         if (!inUse.Ok) return inUse;
@@ -72,7 +72,7 @@ public class FlightService : IFlightService
         var flight = await _context.Flights.FindAsync(id);
 
         if (flight is null)
-            return new NotFound("Hotel not found");
+            return new NotFound(Messages.FlightNotFound);
 
         _context.Flights.Remove(flight);
         await _context.SaveChangesAsync();
@@ -82,7 +82,7 @@ public class FlightService : IFlightService
     private async Task<ApiResponse> CheckDependency(Guid id)
     {
         if (await _context.FlightOffers.AnyAsync(o => o.FlightId == id))
-            return new BadRequest("There is an offer for this flight");
+            return new BadRequest(Messages.FlightHasOffer);
 
         return new ApiResponse();
     }
@@ -90,15 +90,15 @@ public class FlightService : IFlightService
     private async Task<ApiResponse> CheckCoherence(FlightRequest flight)
     {
         if (flight.OriginId == flight.DestinationId)
-            return new BadRequest("Origin and destination can't be the same");
+            return new BadRequest(Messages.SameOriginAndDestination);
         var origin = await _context.Cities.FindAsync(flight.OriginId);
         if (origin is null)
-            return new NotFound("Origin not found");
+            return new NotFound(Messages.OriginNotFound);
         var destination = await _context.Cities.FindAsync(flight.DestinationId);
         if (destination is null)
-            return new NotFound("Destination not found");
+            return new NotFound(Messages.DestinationNotFound);
         if (flight.Duration <= 0)
-            return new BadRequest("Duration can't be less than 0");
+            return new BadRequest(Messages.NegativeDuration);
 
         return new ApiResponse();
     }
