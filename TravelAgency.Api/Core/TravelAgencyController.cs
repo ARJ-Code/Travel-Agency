@@ -61,6 +61,10 @@ public abstract class TravelAgencyController : ControllerBase
     // $expand can nest up to this many levels (the client uses 3: package -> hotelOffers -> hotel -> image)
     public const int MaxExpansionDepth = 4;
 
+    // the nodes of $filter, $select... (OData allows 100 by default): the client filters the three kinds of
+    // offers of a package with all(...) and the offers on sale (dated or not), which takes about 150
+    public const int MaxNodeCount = 300;
+
     // With $count=true, the number of elements that match $filter (of every page) goes in this header.
     public const string TotalCountHeader = "X-Total-Count";
 
@@ -76,7 +80,7 @@ public abstract class TravelAgencyController : ControllerBase
         {
             options.Validate(new ODataValidationSettings
             {
-                MaxTop = MaxPageSize, MaxExpansionDepth = MaxExpansionDepth
+                MaxTop = MaxPageSize, MaxExpansionDepth = MaxExpansionDepth, MaxNodeCount = MaxNodeCount
             });
 
             var hidden = HiddenData(options.SelectExpand?.SelectExpandClause, options.Context.Model,

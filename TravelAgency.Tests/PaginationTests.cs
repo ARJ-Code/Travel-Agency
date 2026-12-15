@@ -114,4 +114,31 @@ public class PaginationTests
         Assert.Equal(HttpStatusCode.OK, nested.StatusCode);
         Assert.Equal(HttpStatusCode.BadRequest, tooDeep.StatusCode);
     }
+
+    // the packages of the ticket sale of the client: the offers of the agency still on sale, of every kind
+    [Fact]
+    public async Task A_filter_of_the_offers_on_sale_of_every_kind_is_accepted()
+    {
+        var onSale = (string o) =>
+            $"{o}/all(x: x/agencyId eq {Guid.NewGuid()} and (x/startDate ge 2027-01-01T00:00:00Z or " +
+            "(x/startDate eq null and (x/saleUntil eq null or x/saleUntil ge 2027-01-01T00:00:00Z))))";
+        var available = (string o) => $"{o}/all(x: x/availability sub x/reserved gt 0)";
+        var kinds = new[] { "hotelOffers", "flightOffers", "excursionOffers" };
+        var filter = $"contains(name,'x') and {string.Join(" and ", kinds.Select(available))} and " +
+                     string.Join(" and ", kinds.Select(onSale));
+
+        var response = await _scenario.Client().GetAsync($"Package?$top=10&$filter={Uri.EscapeDataString(filter)}");
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task A_filter_over_the_node_limit_is_rejected()
+    {
+        var filter = string.Join(" or ", Enumerable.Range(0, 200).Select(i => $"name eq 'n{i}'"));
+
+        var response = await _scenario.Client().GetAsync($"Package?$filter={Uri.EscapeDataString(filter)}");
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+    }
 }
