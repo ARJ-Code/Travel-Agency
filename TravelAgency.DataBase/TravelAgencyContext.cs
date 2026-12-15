@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using TravelAgency.Domain;
+using TravelAgency.Domain.Audit;
 using TravelAgency.Domain.Images;
 using TravelAgency.Domain.Offers;
 using TravelAgency.Domain.Packages;
@@ -65,6 +66,8 @@ public class TravelAgencyContext : DbContext
     public DbSet<Reaction> Reactions { get; set; } = null!;
 
     public DbSet<UserIdentity> UserIdentities { get; set; } = null!;
+
+    public DbSet<AuditEntry> AuditEntries { get; set; } = null!;
 
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)

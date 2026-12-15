@@ -40,6 +40,15 @@ follows [Semantic Versioning](https://semver.org/).
   rejected with 400 ("The offer is not available", "The package is not
   available"). Deactivating keeps the existing reserves.
 
+- Audit log of the administrative actions: `GET /AdminAudit` (OData,
+  paginated; `$orderby=createdAt desc` for the newest first) with when
+  (`createdAt`), who (`userId`, `userRole`), the `action`
+  (`HotelOfferDeactivated`, `PackageActivated`...), the target (`targetType`,
+  `targetId`, `agencyId`) and `data` (JSON with `before` and `after`). Every
+  activation change is recorded in the same transaction. The users of the
+  app read every entry, the admins and managers of an agency the ones about
+  it; anyone else gets 403.
+
 - Spanish: with `Accept-Language: es` (or `?culture=es`) every message of
   the API is in Spanish: the errors of the services (`detail`), the
   validation messages with the names of the fields, and the titles of the
