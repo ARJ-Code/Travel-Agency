@@ -12,6 +12,11 @@ follows [Semantic Versioning](https://semver.org/).
   packages and payments store it in `currency`, next to every amount.
 - Packages expose their `price` (the offers with the discount) in OData, so
   clients read the total instead of calculating it.
+- `createdAt` (UTC) on reserves, payments and agencies; the existing rows get
+  the moment of the migration.
+- `Platform:TimeZone` (`UTC` by default, an IANA id such as
+  `America/Havana`): the time zone of the platform, for grouping dates by
+  day. The API does not start with an unknown time zone.
 
 ### Changed
 
@@ -20,6 +25,12 @@ follows [Semantic Versioning](https://semver.org/).
   more than 2 decimals are rejected with 400. The price of a package is
   rounded once, at the end, to cents (half away from zero), and that is what a
   reserve pays.
+- **Breaking:** the dates of offers (`startDate`, `endDate`) are ISO 8601
+  instants (`timestamptz`) instead of Unix milliseconds, in the requests, the
+  responses and the OData filters (`$filter=startDate ge
+  2027-01-01T00:00:00Z`). They are stored and returned in UTC; the migration
+  keeps the instants of the existing offers. The duration of flights is still
+  milliseconds.
 
 - The client submodule points to `ARJ-Code/Travel-Agency-Client` (it pointed
   to an old copy in `Jara-Devs`), at its v2.0.0, which works with this API.

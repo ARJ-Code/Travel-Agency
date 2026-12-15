@@ -16,6 +16,9 @@ public class Payment : Entity
     // ISO 4217 code of the price
     public string Currency { get; set; }
 
+    // when it was created (UTC)
+    public DateTimeOffset CreatedAt { get; set; } = DateTimeOffset.UtcNow;
+
     public Guid UserIdentityId { get; set; }
     public UserIdentity UserIdentity { get; set; } = null!;
 }

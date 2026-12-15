@@ -167,6 +167,9 @@ namespace TravelAgency.DataBase.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<long>("FaxNumber")
                         .HasColumnType("bigint");
 
@@ -267,8 +270,8 @@ namespace TravelAgency.DataBase.Migrations
                         .HasMaxLength(21)
                         .HasColumnType("character varying(21)");
 
-                    b.Property<long>("EndDate")
-                        .HasColumnType("bigint");
+                    b.Property<DateTimeOffset>("EndDate")
+                        .HasColumnType("timestamp with time zone");
 
                     b.Property<Guid>("ImageId")
                         .HasColumnType("uuid");
@@ -284,8 +287,8 @@ namespace TravelAgency.DataBase.Migrations
                     b.Property<int>("Reserved")
                         .HasColumnType("integer");
 
-                    b.Property<long>("StartDate")
-                        .HasColumnType("bigint");
+                    b.Property<DateTimeOffset>("StartDate")
+                        .HasColumnType("timestamp with time zone");
 
                     b.Property<int>("Type")
                         .HasColumnType("integer");
@@ -363,6 +366,9 @@ namespace TravelAgency.DataBase.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<string>("Currency")
                         .IsRequired()
                         .HasMaxLength(3)
@@ -400,6 +406,9 @@ namespace TravelAgency.DataBase.Migrations
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
 
                     b.Property<string>("Discriminator")
                         .IsRequired()

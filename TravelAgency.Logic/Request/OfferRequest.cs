@@ -12,9 +12,9 @@ public abstract class OfferRequest<T> where T : Offer
 
     public decimal Price { get; set; } = 0;
 
-    public long StartDate { get; set; } = 0;
+    public DateTimeOffset StartDate { get; set; }
 
-    public long EndDate { get; set; } = 0;
+    public DateTimeOffset EndDate { get; set; }
 
     public Guid ImageId { get; set; }
 
@@ -29,14 +29,16 @@ public class HotelOfferRequest : OfferRequest<HotelOffer>
 
     public override HotelOffer Offer(Guid agencyId, HotelOffer? hotelOffer = null)
     {
-        hotelOffer ??= new HotelOffer(Name, Availability, Description, Price, StartDate, EndDate, agencyId, HotelId,
+        hotelOffer ??= new HotelOffer(Name, Availability, Description, Price, StartDate.ToUniversalTime(),
+            EndDate.ToUniversalTime(), agencyId, HotelId,
             ImageId);
         hotelOffer.Name = Name;
         hotelOffer.Availability = Availability;
         hotelOffer.Description = Description;
         hotelOffer.Price = Price;
-        hotelOffer.StartDate = StartDate;
-        hotelOffer.EndDate = EndDate;
+        // PostgreSQL stores timestamptz in UTC
+        hotelOffer.StartDate = StartDate.ToUniversalTime();
+        hotelOffer.EndDate = EndDate.ToUniversalTime();
         hotelOffer.HotelId = HotelId;
         hotelOffer.ImageId = ImageId;
 
@@ -50,14 +52,15 @@ public class ExcursionOfferRequest : OfferRequest<ExcursionOffer>
 
     public override ExcursionOffer Offer(Guid agencyId, ExcursionOffer? excursionOffer = null)
     {
-        excursionOffer ??= new ExcursionOffer(Name, Availability, Description, Price, StartDate, EndDate, agencyId,
+        excursionOffer ??= new ExcursionOffer(Name, Availability, Description, Price, StartDate.ToUniversalTime(),
+            EndDate.ToUniversalTime(), agencyId,
             ExcursionId, ImageId);
         excursionOffer.Name = Name;
         excursionOffer.Availability = Availability;
         excursionOffer.Description = Description;
         excursionOffer.Price = Price;
-        excursionOffer.StartDate = StartDate;
-        excursionOffer.EndDate = EndDate;
+        excursionOffer.StartDate = StartDate.ToUniversalTime();
+        excursionOffer.EndDate = EndDate.ToUniversalTime();
         excursionOffer.ExcursionId = ExcursionId;
         excursionOffer.ImageId = ImageId;
 
@@ -71,14 +74,15 @@ public class FlightOfferRequest : OfferRequest<FlightOffer>
 
     public override FlightOffer Offer(Guid agencyId, FlightOffer? flightOffer = null)
     {
-        flightOffer ??= new FlightOffer(Name, Availability, Description, Price, StartDate, EndDate, agencyId, FlightId,
+        flightOffer ??= new FlightOffer(Name, Availability, Description, Price, StartDate.ToUniversalTime(),
+            EndDate.ToUniversalTime(), agencyId, FlightId,
             ImageId);
         flightOffer.Name = Name;
         flightOffer.Availability = Availability;
         flightOffer.Description = Description;
         flightOffer.Price = Price;
-        flightOffer.StartDate = StartDate;
-        flightOffer.EndDate = EndDate;
+        flightOffer.StartDate = StartDate.ToUniversalTime();
+        flightOffer.EndDate = EndDate.ToUniversalTime();
         flightOffer.FlightId = FlightId;
         flightOffer.ImageId = ImageId;
 

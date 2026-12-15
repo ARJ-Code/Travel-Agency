@@ -49,25 +49,12 @@ public class Package : Entity
         return Money.Round(offers * (100 - Discount) / 100);
     }
 
-    public long StartDate()
-    {
-        var hotel = HotelOffers.Count == 0 ? long.MaxValue : HotelOffers.Min(h => h.StartDate);
-        var excursion = ExcursionOffers.Count == 0 ? long.MaxValue : ExcursionOffers.Min(e => e.StartDate);
-        var flight = FlightOffers.Count == 0 ? long.MaxValue : FlightOffers.Min(f => f.StartDate);
+    private IEnumerable<Offer> Offers() =>
+        HotelOffers.Cast<Offer>().Concat(ExcursionOffers).Concat(FlightOffers);
 
-        var values = new[] { hotel, excursion, flight };
+    // when its first offer starts (a package has at least one offer)
+    public DateTimeOffset StartDate() => Offers().Min(o => o.StartDate);
 
-        return values.Min();
-    }
-
-    public long EndDate()
-    {
-        var hotel = HotelOffers.Count == 0 ? long.MinValue : HotelOffers.Max(h => h.EndDate);
-        var excursion = ExcursionOffers.Count == 0 ? long.MaxValue : ExcursionOffers.Max(e => e.EndDate);
-        var flight = FlightOffers.Count == 0 ? long.MaxValue : FlightOffers.Max(f => f.EndDate);
-
-        var values = new[] { hotel, excursion, flight };
-
-        return values.Max();
-    }
+    // when its last offer ends
+    public DateTimeOffset EndDate() => Offers().Max(o => o.EndDate);
 }
