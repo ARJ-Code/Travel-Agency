@@ -1,22 +1,43 @@
 using TravelAgency.Core;
+using TravelAgency.Domain.Images;
 using TravelAgency.Domain.Users;
 
 namespace TravelAgency.Domain;
 
 public class Agency : Entity, IActivatable
 {
-    public Agency(string name, long faxNumber, string address)
+    public Agency(string name, string address)
     {
         Name = name;
-        FaxNumber = faxNumber;
         Address = address;
     }
 
+    // the commercial name, unique
     public string Name { get; set; }
 
-    public long FaxNumber { get; set; }
+    // the legal data the app reviews (#4): only the admin of the app changes them once registered
+    public string LegalName { get; set; } = "";
 
+    public string TaxId { get; set; } = "";
+
+    public string Country { get; set; } = "";
+
+    // the contact data and the public profile, which the agency keeps up to date
     public string Address { get; set; }
+
+    public string Phone { get; set; } = "";
+
+    public string ContactEmail { get; set; } = "";
+
+    public string? Website { get; set; }
+
+    public string? Description { get; set; }
+
+    public long? FaxNumber { get; set; }
+
+    public Guid? LogoId { get; set; }
+
+    public Image? Logo { get; set; }
 
     // when it was created (UTC)
     public DateTimeOffset CreatedAt { get; set; } = DateTimeOffset.UtcNow;
@@ -24,7 +45,25 @@ public class Agency : Entity, IActivatable
     // an inactive agency blocks all its users and its offers are not sold
     public bool IsActive { get; set; } = true;
 
+    // AgencyStatus: its users log in only when it is Approved
+    public string Status { get; set; } = AgencyStatus.Pending;
+
+    // the user of the app who approved or rejected it, when, and why it was rejected
+    public Guid? ReviewedById { get; set; }
+
+    public DateTimeOffset? ReviewedAt { get; set; }
+
+    public string? RejectionReason { get; set; }
+
+    // the fee it has to pay to join, as it was when it registered (#5)
+    public decimal? RegistrationFee { get; set; }
+
+    public string? Currency { get; set; }
+
     public ICollection<UserAgency> Users { get; set; } = null!;
+
+    // the documents of the review: private (only the agency and the app read them)
+    public ICollection<AgencyDocument> Documents { get; set; } = null!;
 
     public UserAgency Admin()
     {

@@ -15,9 +15,12 @@ public class AuthController : TravelAgencyController
 {
     private readonly IAuthenticationService _authService;
 
-    public AuthController(IAuthenticationService authService)
+    private readonly IAgencyService _agencyService;
+
+    public AuthController(IAuthenticationService authService, IAgencyService agencyService)
     {
         _authService = authService;
+        _agencyService = agencyService;
     }
 
     [HttpPost("login")]
@@ -36,9 +39,18 @@ public class AuthController : TravelAgencyController
 
     [HttpPost("register/agency")]
     [EnableRateLimiting(ProgramServices.AuthRateLimit)]
+    // the agency waits for the approval of the app: 201 without a session
     public async Task<IActionResult> RegisterAgency([FromBody] RegisterAgencyRequest request)
     {
-        return LoginResponse(await _authService.RegisterAgency(request));
+        return ToCreated(await _agencyService.Register(request));
+    }
+
+    // the admin of a pending or rejected agency sends new documents for a new review
+    [HttpPost("agency/resubmit")]
+    [EnableRateLimiting(ProgramServices.AuthRateLimit)]
+    public async Task<IActionResult> ResubmitAgency([FromBody] AgencyResubmitRequest request)
+    {
+        return ToResponse(await _agencyService.Resubmit(request));
     }
 
     [HttpPost("changePassword")]

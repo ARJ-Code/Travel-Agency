@@ -23,8 +23,13 @@ public class AdminAgencyQuery : IQueryEntity<AdminAgency>
         return Task.FromResult(new ApiResponse<IQueryable<AdminAgency>>(_context.Agencies.AsNoTracking()
             .Select(a => new AdminAgency
             {
-                Id = a.Id, Name = a.Name, FaxNumber = a.FaxNumber, Address = a.Address, IsActive = a.IsActive,
-                CreatedAt = a.CreatedAt, UserCount = a.Users.Count,
+                Id = a.Id, Name = a.Name, LegalName = a.LegalName, TaxId = a.TaxId, Country = a.Country,
+                Address = a.Address, Phone = a.Phone, ContactEmail = a.ContactEmail, Website = a.Website,
+                Description = a.Description, FaxNumber = a.FaxNumber, LogoId = a.LogoId,
+                LogoUrl = a.Logo != null ? a.Logo.Url : null, Status = a.Status, ReviewedById = a.ReviewedById,
+                ReviewedAt = a.ReviewedAt, RejectionReason = a.RejectionReason,
+                RegistrationFee = a.RegistrationFee, Currency = a.Currency, DocumentCount = a.Documents.Count,
+                IsActive = a.IsActive, CreatedAt = a.CreatedAt, UserCount = a.Users.Count,
                 OfferCount = _context.Offers.Count(o => o.AgencyId == a.Id)
             })));
     }

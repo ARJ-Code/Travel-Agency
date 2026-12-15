@@ -140,4 +140,29 @@
   <data name="FieldIsActive" xml:space="preserve"><value>Active</value></data>
   <data name="FieldCurrentPassword" xml:space="preserve"><value>Current Password</value></data>
   <data name="FieldTravelerIds" xml:space="preserve"><value>Saved Travelers</value></data>
+  <data name="AgencyPendingApproval" xml:space="preserve"><value>The agency is pending approval</value></data>
+  <data name="AgencyRejected" xml:space="preserve"><value>The agency was rejected: {0}</value></data>
+  <data name="AgencyNotPending" xml:space="preserve"><value>Only a pending agency can be approved or rejected</value></data>
+  <data name="AgencyAlreadyApproved" xml:space="preserve"><value>The agency is already approved</value></data>
+  <data name="DocumentNotFound" xml:space="preserve"><value>Document not found</value></data>
+  <data name="DocumentNotValid" xml:space="preserve"><value>The document must be a PDF, JPG or PNG file of up to 10 MB</value></data>
+  <data name="DocumentUploadFailed" xml:space="preserve"><value>The document could not be uploaded</value></data>
+  <data name="ImageNotFound" xml:space="preserve"><value>Image not found</value></data>
+  <data name="ValidationPhone" xml:space="preserve"><value>Must be a phone number</value></data>
+  <data name="ValidationWebsite" xml:space="preserve"><value>Must be a web address that starts with http:// or https://</value></data>
+  <data name="ValidationCurrency" xml:space="preserve"><value>Must be a currency code of 3 capital letters (ISO 4217)</value></data>
+  <data name="ValidationDocumentType" xml:space="preserve"><value>Must be one of: {0}</value></data>
+  <data name="FieldLegalName" xml:space="preserve"><value>Legal Name</value></data>
+  <data name="FieldTaxId" xml:space="preserve"><value>Tax ID</value></data>
+  <data name="FieldCountry" xml:space="preserve"><value>Country</value></data>
+  <data name="FieldPhone" xml:space="preserve"><value>Phone</value></data>
+  <data name="FieldContactEmail" xml:space="preserve"><value>Contact Email</value></data>
+  <data name="FieldWebsite" xml:space="preserve"><value>Website</value></data>
+  <data name="FieldLogoId" xml:space="preserve"><value>Logo</value></data>
+  <data name="FieldDocumentIds" xml:space="preserve"><value>Documents</value></data>
+  <data name="FieldReason" xml:space="preserve"><value>Reason</value></data>
+  <data name="FieldAmount" xml:space="preserve"><value>Amount</value></data>
+  <data name="FieldCurrency" xml:space="preserve"><value>Currency</value></data>
+  <data name="FieldType" xml:space="preserve"><value>Type</value></data>
+  <data name="FieldFile" xml:space="preserve"><value>File</value></data>
 </root>

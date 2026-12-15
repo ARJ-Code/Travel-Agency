@@ -1,0 +1,52 @@
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.OData.Query;
+using TravelAgency.Api.Core;
+using TravelAgency.Core;
+using TravelAgency.DataBase.Core;
+using TravelAgency.Domain;
+using TravelAgency.Logic.Core;
+using TravelAgency.Logic.Request;
+
+namespace TravelAgency.Api.Controllers.Settings;
+
+// The settings of the platform: the registration fee of agencies (public, to show it when registering),
+// changed by the admin of the app, with its history for the users of the app
+[ApiController]
+[Route("[controller]")]
+public class SettingsController : TravelAgencyController
+{
+    private readonly ISettingsService _settingsService;
+
+    private readonly IQueryEntity<AgencyFee> _fees;
+
+    public SettingsController(ISettingsService settingsService, IQueryEntity<AgencyFee> fees)
+    {
+        _settingsService = settingsService;
+        _fees = fees;
+    }
+
+    [HttpGet("agency-fee")]
+    [AllowAnonymous]
+    public async Task<IActionResult> GetAgencyFee()
+    {
+        return ToResponse(await _settingsService.GetAgencyFee());
+    }
+
+    [HttpPut("agency-fee")]
+    [Authorize(Roles = Roles.AdminApp)]
+    public async Task<IActionResult> SetAgencyFee([FromBody] AgencyFeeRequest request)
+    {
+        var user = CurrentUser!;
+        return ToResponse(await _settingsService.SetAgencyFee(request, user));
+    }
+
+    // newest first with $orderby=from desc
+    [HttpGet("agency-fee/history")]
+    [Authorize(Policy = Policies.App)]
+    public async Task<IActionResult> GetAgencyFeeHistory(ODataQueryOptions<AgencyFee> options)
+    {
+        var user = CurrentUser!;
+        return OdataResponse(await _fees.Get(user), options);
+    }
+}

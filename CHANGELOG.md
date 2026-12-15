@@ -105,6 +105,52 @@ follows [Semantic Versioning](https://semver.org/).
   validation messages with the names of the fields, and the titles of the
   errors. English stays the default. The keys of `errors` do not change.
 
+- Agency profile: `legalName`, `taxId`, `country`, `address`, `phone`,
+  `contactEmail`, `website`, `description`, `faxNumber` (now optional) and
+  a logo (`logoId`, an image). The existing agencies take their name as the
+  legal name and the email of their admin as the contact.
+- Approval of agencies: `status` (`Pending`, `Approved`, `Rejected`; the
+  existing agencies are `Approved`). `POST /AdminAgency/{id}/approve` and
+  `POST /AdminAgency/{id}/reject` with `{ reason }` (required), by
+  `AdminApp` and `EmployeeApp`, only from `Pending` (409 otherwise), with
+  `reviewedById`, `reviewedAt` and `rejectionReason`; both are in the audit
+  log (`AgencyApproved`, `AgencyRejected`). The users of a pending or
+  rejected agency cannot log in: 403 "The agency is pending approval" /
+  "The agency was rejected: {reason}". `POST /auth/agency/resubmit` with
+  `{ email, password, documentIds }` (the admin of the agency) sends new
+  documents and puts a pending or rejected agency back to `Pending` (409 if
+  it is approved; `AgencyResubmitted` in the audit log).
+- Documents of the review: `POST /AgencyDocument` (anonymous, multipart
+  `file` and `type`: `License`, `RegistrationCertificate`, `TaxCertificate`
+  or `Other`; PDF, JPG or PNG up to 10 MB) answers 201 `{ id, name, type }`,
+  and the registration attaches them with `documentIds`. They are stored in
+  Cloudinary as private (authenticated) raw files. `GET /AgencyDocument`
+  (OData) for the users of the app (every agency's, `$filter=agencyId eq
+  ...`) and the users of an agency (their own); 403 for anyone else.
+- `/AdminAgency` lists the whole profile, `status`, the review, the fee
+  (`registrationFee`, `currency`), `logoUrl` and `documentCount`
+  (`$filter=status eq 'Pending'` for the agencies to review).
+- `GET /Agency/me` (any user of an agency): the profile of their agency.
+  `PUT /Agency/me` (`AdminAgency`, `ManagerAgency`; 403 for
+  `EmployeeAgency`) with `{ address, phone, contactEmail, website?,
+  description?, faxNumber?, logoId? }`: the name, legal name, tax id,
+  country, documents and states are not editable by the agency. Recorded as
+  `AgencyEdited`.
+- `GET /Agency/{id}` (anonymous): the public profile of an approved, active
+  agency (`name`, `description`, `logoUrl`, `address`, `country`, `phone`,
+  `contactEmail`, `website`), 404 for the others. Its offers are the OData
+  lists filtered by `agencyId`.
+- `PUT /AdminAgency/{id}` (only `AdminApp`): every field of the profile,
+  the reviewed ones included; a used name is a 409. Recorded as
+  `AgencyEdited` with the fields that changed.
+- Registration fee of agencies: `GET /Settings/agency-fee` (anonymous)
+  `{ amount, currency, from }`, 100.00 USD at first; `PUT
+  /Settings/agency-fee` with `{ amount, currency }` (only `AdminApp`; amount
+  `>= 0` with 2 decimals, ISO 4217 currency) sets a new one from now on
+  (`AgencyFeeChanged` in the audit log); `GET /Settings/agency-fee/history`
+  (OData, users of the app) its history. A new agency keeps the fee of the
+  moment it registered (`registrationFee`, `currency`).
+
 ### Fixed
 
 - OData queries accept up to 300 nodes (`$filter`, `$select`...) instead of
@@ -115,6 +161,16 @@ follows [Semantic Versioning](https://semver.org/).
   the price of one person whatever the number of people.
 
 ### Changed
+
+- **Breaking:** `POST /auth/register/agency` takes the profile of the
+  agency (`legalName`, `taxId`, `country`, `address`, `phone`,
+  `contactEmail`, optional `website`, `description`, `faxNumber`, `logoId`,
+  `documentIds`) and answers 201 `{ agencyId, name, status, registrationFee,
+  currency }` without a session: the agency logs in once it is approved.
+- **Breaking:** `$expand=agency` (offers, packages) is refused with 400: the
+  legal data, review and fee of an agency are private, and its public
+  profile is `GET /Agency/{id}`.
+- `faxNumber` of agencies (and of the agency sessions) is optional.
 
 - **Breaking:** a token whose user no longer exists answers 401 instead of
   being accepted until it expires.

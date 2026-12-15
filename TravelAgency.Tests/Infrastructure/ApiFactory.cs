@@ -1,10 +1,13 @@
 using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.AspNetCore.TestHost;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Npgsql;
 using Testcontainers.PostgreSql;
 using TravelAgency.DataBase;
+using TravelAgency.Logic.Core;
 
 namespace TravelAgency.Tests.Infrastructure;
 
@@ -31,6 +34,8 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         builder.UseSetting("Admin:Password", AdminPassword);
         // the tests register many users from the same address; RateLimitTests lowers it
         builder.UseSetting("RateLimiting:Auth:PermitLimit", "100000");
+        // the documents of the agencies do not go to Cloudinary
+        builder.ConfigureTestServices(services => services.AddScoped<IDocumentStorage, FakeDocumentStorage>());
     }
 
     public async Task InitializeAsync()
@@ -78,3 +83,10 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
 
 [CollectionDefinition(nameof(ApiCollection))]
 public class ApiCollection : ICollectionFixture<ApiFactory>;
+
+// keeps nothing: a document gets a unique URL
+public class FakeDocumentStorage : IDocumentStorage
+{
+    public Task<string?> Upload(IFormFile file) =>
+        Task.FromResult<string?>($"https://documents.tests.com/{Guid.NewGuid():N}/{file.FileName}");
+}

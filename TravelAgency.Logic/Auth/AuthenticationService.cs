@@ -67,28 +67,6 @@ public class AuthenticationService : IAuthenticationService
         return await LoginResponse(user!.Id, user.Name, user.Role);
     }
 
-    public async Task<ApiResponse<LoginResponse>> RegisterAgency(RegisterAgencyRequest agencyRequest)
-    {
-        if (await _context.Agencies.CountAsync(a => a.Name == agencyRequest.NameAgency) != 0)
-            return new Conflict<LoginResponse>(Messages.AgencyExists);
-
-        var check = await CheckRegister(agencyRequest.Email, agencyRequest.Password);
-        if (!check.Ok) return check.ConvertApiResponse<LoginResponse>();
-
-        _context.Add(new Agency(agencyRequest.NameAgency, agencyRequest.FaxNumber, agencyRequest.Address));
-        await _context.SaveChangesAsync();
-
-        var agency = await _context.Agencies.Where(a => a.Name == agencyRequest.NameAgency).SingleOrDefaultAsync();
-
-        _context.Add(new UserAgency(agencyRequest.Name, agencyRequest.Email,
-            SecurityService.EncryptPassword(agencyRequest.Password), Roles.AdminAgency, agency!.Id));
-        await _context.SaveChangesAsync();
-
-        var user = await _context.Users.Where(u => u.Email == agencyRequest.Email).SingleOrDefaultAsync();
-
-        return await LoginResponse(user!.Id, user.Name, user.Role);
-    }
-
     public async Task<ApiResponse<IdResponse>> RegisterUserAgency(RegisterUserAgencyRequest userAgencyRequest,
         UserBasic user)
     {

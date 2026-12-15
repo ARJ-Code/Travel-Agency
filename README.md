@@ -120,7 +120,7 @@ environment variables (`Section__Key`).
 | `Jwt:Key` | Signing key of the tokens (HS512): at least 64 bytes |
 | `Jwt:Issuer`, `Jwt:Audience` | Issuer and audience of the tokens |
 | `Admin:User`, `Admin:Password` | Credentials of the app admin |
-| `Cloudinary:Cloud`, `Cloudinary:ApiKey`, `Cloudinary:ApiSecret` | Image storage |
+| `Cloudinary:Cloud`, `Cloudinary:ApiKey`, `Cloudinary:ApiSecret` | Image storage, and the documents of the agencies (private raw files) |
 | `Cors:Origins` | Origins of the client (default `http://localhost:3000`) |
 
 ## API

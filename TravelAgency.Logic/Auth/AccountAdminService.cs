@@ -1,4 +1,3 @@
-using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using TravelAgency.Core;
@@ -7,6 +6,7 @@ using TravelAgency.DataBase.Core;
 using TravelAgency.Domain;
 using TravelAgency.Domain.Users;
 using TravelAgency.DataBase.Queries.Admin;
+using TravelAgency.Logic.Audit;
 using TravelAgency.Logic.Core;
 using TravelAgency.Logic.Request;
 
@@ -122,7 +122,7 @@ public class AccountAdminService : IAccountAdminService
 
         var after = new { target.Name, target.Email, target.Role, IdentityId = (target as Tourist)?.UserIdentityId };
         _audit.Record(user, AuditActions.Edited(nameof(User)), nameof(User), id, (target as UserAgency)?.AgencyId,
-            Changes(before, after), Changes(after, before));
+            AuditLog.Changes(before, after), AuditLog.Changes(after, before));
         await _context.SaveChangesAsync();
         if (endSessions) _accountStatus.ForgetUser(id);
 
@@ -164,10 +164,4 @@ public class AccountAdminService : IAccountAdminService
 
         return new ApiResponse<User>(target);
     }
-
-    // the properties of the first that differ from the second (for the audit log)
-    private static Dictionary<string, object?> Changes(object first, object second) =>
-        first.GetType().GetProperties()
-            .Where(p => !Equals(p.GetValue(first), p.GetValue(second)))
-            .ToDictionary(p => JsonNamingPolicy.CamelCase.ConvertName(p.Name), p => p.GetValue(first));
 }

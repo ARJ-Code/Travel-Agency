@@ -3,7 +3,7 @@ namespace TravelAgency.Logic.Response;
 public class LoginResponseAgency : LoginResponse
 {
     public LoginResponseAgency(Guid id, string name, string token, string role, Guid agencyId, string agencyName,
-        long faxNumber)
+        long? faxNumber)
         : base(id, name, token, role)
     {
         AgencyId = agencyId;
@@ -15,5 +15,5 @@ public class LoginResponseAgency : LoginResponse
 
     public string AgencyName { get; set; }
 
-    public long FaxNumber { get; set; }
+    public long? FaxNumber { get; set; }
 }

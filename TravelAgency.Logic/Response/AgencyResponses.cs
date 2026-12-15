@@ -1,0 +1,55 @@
+namespace TravelAgency.Logic.Response;
+
+// auth/register/agency and auth/agency/resubmit: the agency waits for its review (no session)
+public record AgencyRegistrationResponse(Guid AgencyId, string Name, string Status, decimal? RegistrationFee,
+    string? Currency);
+
+// GET and PUT /Agency/me: the whole profile, for the users of the agency
+public class AgencyProfileResponse
+{
+    public Guid Id { get; set; }
+
+    public string Name { get; set; } = null!;
+
+    public string LegalName { get; set; } = null!;
+
+    public string TaxId { get; set; } = null!;
+
+    public string Country { get; set; } = null!;
+
+    public string Address { get; set; } = null!;
+
+    public string Phone { get; set; } = null!;
+
+    public string ContactEmail { get; set; } = null!;
+
+    public string? Website { get; set; }
+
+    public string? Description { get; set; }
+
+    public long? FaxNumber { get; set; }
+
+    public Guid? LogoId { get; set; }
+
+    public string? LogoUrl { get; set; }
+
+    public string Status { get; set; } = null!;
+
+    public bool IsActive { get; set; }
+
+    public decimal? RegistrationFee { get; set; }
+
+    public string? Currency { get; set; }
+
+    public DateTimeOffset CreatedAt { get; set; }
+}
+
+// GET /Agency/{id}: what anyone sees of an approved, active agency
+public record PublicAgencyResponse(Guid Id, string Name, string? Description, string? LogoUrl, string Address,
+    string Country, string Phone, string ContactEmail, string? Website);
+
+// POST /AgencyDocument
+public record AgencyDocumentResponse(Guid Id, string Name, string Type);
+
+// GET and PUT /Settings/agency-fee
+public record AgencyFeeResponse(decimal Amount, string Currency, DateTimeOffset From);

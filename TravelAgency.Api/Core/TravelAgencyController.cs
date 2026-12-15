@@ -112,9 +112,10 @@ public abstract class TravelAgencyController : ControllerBase
     }
 
     // navigations that no query can expand: the reserves of offers, packages and identities (they are read
-    // from /ReserveTourist and /ReserveTicket, with their permissions), the users of an agency and the
-    // tourist of a reaction
-    private static readonly string[] HiddenNavigations = ["Reserves", "Users", "Tourist"];
+    // from /ReserveTourist and /ReserveTicket, with their permissions), the users of an agency, the
+    // tourist of a reaction, the agency of an offer or a package (its legal data, review and fee are
+    // private: its public profile is GET /Agency/{id}) and the documents of an agency
+    private static readonly string[] HiddenNavigations = ["Reserves", "Users", "Tourist", "Agency", "Documents"];
 
     // Why a $select/$expand would expose private data, or null. Users (their email, their password
     // hash) only travel with an explicit $select, never the password.

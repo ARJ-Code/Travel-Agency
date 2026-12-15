@@ -2,14 +2,47 @@ using TravelAgency.Core;
 
 namespace TravelAgency.DataBase.Queries.Admin;
 
-// An agency as the users of the app see it in /AdminAgency
+// An agency as the users of the app see it in /AdminAgency: its whole profile, its review and its fee
 public class AdminAgency : Entity
 {
     public string Name { get; set; } = null!;
 
-    public long FaxNumber { get; set; }
+    public string LegalName { get; set; } = null!;
+
+    public string TaxId { get; set; } = null!;
+
+    public string Country { get; set; } = null!;
 
     public string Address { get; set; } = null!;
+
+    public string Phone { get; set; } = null!;
+
+    public string ContactEmail { get; set; } = null!;
+
+    public string? Website { get; set; }
+
+    public string? Description { get; set; }
+
+    public long? FaxNumber { get; set; }
+
+    public Guid? LogoId { get; set; }
+
+    public string? LogoUrl { get; set; }
+
+    // AgencyStatus (filter the pending ones with $filter=status eq 'Pending')
+    public string Status { get; set; } = null!;
+
+    public Guid? ReviewedById { get; set; }
+
+    public DateTimeOffset? ReviewedAt { get; set; }
+
+    public string? RejectionReason { get; set; }
+
+    public decimal? RegistrationFee { get; set; }
+
+    public string? Currency { get; set; }
+
+    public int DocumentCount { get; set; }
 
     public bool IsActive { get; set; }
 
