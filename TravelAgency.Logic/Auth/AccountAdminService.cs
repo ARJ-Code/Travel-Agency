@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using TravelAgency.Core;
 using TravelAgency.DataBase;
+using TravelAgency.DataBase.Core;
 using TravelAgency.Domain;
 using TravelAgency.Domain.Users;
 using TravelAgency.DataBase.Queries.Admin;
@@ -19,14 +20,18 @@ public class AccountAdminService : IAccountAdminService
 
     private readonly IAuditLog _audit;
 
+    private readonly IQueryEntity<AdminUser> _adminUsers;
+
     private readonly ILogger<AccountAdminService> _logger;
 
     public AccountAdminService(TravelAgencyContext context, AccountStatus accountStatus, IAuditLog audit,
+        IQueryEntity<AdminUser> adminUsers,
         ILogger<AccountAdminService> logger)
     {
         _context = context;
         _accountStatus = accountStatus;
         _audit = audit;
+        _adminUsers = adminUsers;
         _logger = logger;
     }
 
@@ -123,14 +128,9 @@ public class AccountAdminService : IAccountAdminService
 
         _logger.LogInformation("User {TargetId} edited by user {UserId}", id, user.Id);
 
-        var agencyName = target is UserAgency agencyUser
-            ? await _context.Agencies.Where(a => a.Id == agencyUser.AgencyId).Select(a => a.Name).FirstAsync()
-            : null;
-        return new ApiResponse<AdminUser>(new AdminUser
-        {
-            Id = target.Id, Name = target.Name, Email = target.Email, Role = target.Role, IsActive = target.IsActive,
-            CreatedAt = target.CreatedAt, AgencyId = (target as UserAgency)?.AgencyId, AgencyName = agencyName
-        });
+        // as /AdminUser lists it (the user of the app can read it: they just edited it)
+        var users = await _adminUsers.Get(user);
+        return new ApiResponse<AdminUser>(await users.Value!.FirstAsync(u => u.Id == id));
     }
 
     // the same permissions as editing; the sessions of the user end
