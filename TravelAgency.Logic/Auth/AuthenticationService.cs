@@ -16,13 +16,16 @@ public class AuthenticationService : IAuthenticationService
 
     private readonly SecurityService _securityService;
 
+    private readonly AccountStatus _accountStatus;
+
     private readonly ILogger<AuthenticationService> _logger;
 
     public AuthenticationService(TravelAgencyContext context, SecurityService securityService,
-        ILogger<AuthenticationService> logger)
+        AccountStatus accountStatus, ILogger<AuthenticationService> logger)
     {
         _context = context;
         _securityService = securityService;
+        _accountStatus = accountStatus;
         _logger = logger;
     }
 
@@ -39,6 +42,10 @@ public class AuthenticationService : IAuthenticationService
             _logger.LogWarning("Failed login");
             return new BadRequest<LoginResponse>(Messages.IncorrectCredentials);
         }
+
+        // only after the password, so it does not reveal which emails exist
+        var disabled = await _accountStatus.Disabled(user.Id);
+        if (disabled is not null) return new Forbidden<LoginResponse>(disabled);
 
         return await LoginResponse(user.Id, user.Name, user.Role);
     }
@@ -166,6 +173,9 @@ public class AuthenticationService : IAuthenticationService
 
     public async Task<ApiResponse<LoginResponse>> Renew(UserBasic user)
     {
+        var disabled = await _accountStatus.Disabled(user.Id);
+        if (disabled is not null) return new Forbidden<LoginResponse>(disabled);
+
         return await LoginResponse(user.Id, user.Name, user.Role);
     }
 

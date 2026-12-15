@@ -68,7 +68,7 @@ public class Offer : Entity, IActivatable
 
     public OfferType Type { get; set; }
 
-    // an offer is sold only while it and its service are active (Sellable)
+    // an offer is sold only while it, its service and its agency are active (Sellable)
     public bool IsActive { get; set; } = true;
 
     public ICollection<Facility> Facilities { get; set; }

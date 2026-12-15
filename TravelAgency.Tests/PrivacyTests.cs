@@ -62,6 +62,21 @@ public class PrivacyTests
     }
 
     [Fact]
+    public async Task The_list_of_every_user_never_shows_passwords()
+    {
+        var client = _scenario.Client(await _scenario.AppAdmin());
+
+        var plain = await client.GetAsync("AdminUser?$top=10");
+        var selected = await client.GetAsync("AdminUser?$select=name,password");
+        var filtered = await client.GetAsync("AdminUser?$filter=password eq 'x'");
+
+        Assert.Equal(HttpStatusCode.OK, plain.StatusCode);
+        Assert.DoesNotContain("password", await plain.Content.ReadAsStringAsync(), StringComparison.OrdinalIgnoreCase);
+        Assert.Equal(HttpStatusCode.BadRequest, selected.StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, filtered.StatusCode);
+    }
+
+    [Fact]
     public async Task An_agency_sees_who_reserved_with_a_select()
     {
         var admin = await _scenario.Agency();
