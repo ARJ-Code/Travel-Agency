@@ -20,10 +20,14 @@ public class FacilityController : TravelAgencyController
 
     private readonly IQueryEntity<Facility> _query;
 
-    public FacilityController(IFacilityService facilityService, IQueryEntity<Facility> query)
+    private readonly ICatalogActivationService<Facility> _activation;
+
+    public FacilityController(IFacilityService facilityService, IQueryEntity<Facility> query,
+        ICatalogActivationService<Facility> activation)
     {
         _facilityService = facilityService;
         _query = query;
+        _activation = activation;
     }
 
     [HttpGet]
@@ -66,5 +70,12 @@ public class FacilityController : TravelAgencyController
     {
         var user = CurrentUser;
         return ToResponse(await _facilityService.DeleteFacility(id, user!));
+    }
+
+    [HttpPatch("{id}/activation")]
+    public async Task<IActionResult> Activation(Guid id, [FromBody] ActivationRequest request)
+    {
+        var user = CurrentUser;
+        return ToResponse(await _activation.SetActive(id, request.IsActive!.Value, user!));
     }
 }

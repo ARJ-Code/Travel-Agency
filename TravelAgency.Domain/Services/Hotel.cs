@@ -5,7 +5,7 @@ using TravelAgency.Domain.Offers;
 
 namespace TravelAgency.Domain.Services;
 
-public class Hotel : Entity
+public class Hotel : Entity, IActivatable
 {
     public Hotel(string name, HotelCategory category, Guid touristPlaceId, Guid imageId)
     {
@@ -30,4 +30,6 @@ public class Hotel : Entity
     public ICollection<HotelOffer> Offers { get; set; } = null!;
 
     public ICollection<Excursion> OverNightExcursions { get; set; } = null!;
+
+    public bool IsActive { get; set; } = true;
 }

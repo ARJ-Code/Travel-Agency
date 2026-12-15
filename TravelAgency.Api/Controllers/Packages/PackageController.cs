@@ -68,4 +68,11 @@ public class PackageController : TravelAgencyController
         var user = CurrentUser;
         return ToResponse(await _packageService.RemovePackage(id, user!));
     }
+
+    [HttpPatch("{id}/activation")]
+    public async Task<IActionResult> Activation(Guid id, [FromBody] ActivationRequest request)
+    {
+        var user = CurrentUser;
+        return ToResponse(await _packageService.SetActive(id, request.IsActive!.Value, user!));
+    }
 }

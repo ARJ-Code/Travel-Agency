@@ -20,10 +20,14 @@ public class CityController : TravelAgencyController
 
     private readonly IQueryEntity<City> _query;
 
-    public CityController(ICityService cityService, IQueryEntity<City> query)
+    private readonly ICatalogActivationService<City> _activation;
+
+    public CityController(ICityService cityService, IQueryEntity<City> query,
+        ICatalogActivationService<City> activation)
     {
         _cityService = cityService;
         _query = query;
+        _activation = activation;
     }
 
     [HttpGet]
@@ -66,5 +70,12 @@ public class CityController : TravelAgencyController
     {
         var user = CurrentUser;
         return ToResponse(await _cityService.DeleteCity(id, user!));
+    }
+
+    [HttpPatch("{id}/activation")]
+    public async Task<IActionResult> Activation(Guid id, [FromBody] ActivationRequest request)
+    {
+        var user = CurrentUser;
+        return ToResponse(await _activation.SetActive(id, request.IsActive!.Value, user!));
     }
 }

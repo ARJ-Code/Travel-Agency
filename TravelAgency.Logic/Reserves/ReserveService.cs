@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
 using TravelAgency.Core;
 using TravelAgency.DataBase;
+using TravelAgency.DataBase.Queries;
 using TravelAgency.Domain.Offers;
 using TravelAgency.Domain.Packages;
 using TravelAgency.Domain.Payments;
@@ -50,6 +51,12 @@ public abstract class ReserveService<T1, T2> : IReserveService<T1, T2> where T1 
 
         if (!await CheckPermissions(userBasic, package))
             return new Forbidden<IdResponse>(Messages.NoPermission);
+
+        // the package, its offers and their services must be active
+        if (!await Context.Packages.Where(p => p.Id == package.Id).AnyAsync(Sellable.Package))
+            return new BadRequest<IdResponse>(package.IsSingleOffer
+                ? Messages.OfferNotAvailable
+                : Messages.PackageNotAvailable);
 
         if (package.IsExpired(DateTimeOffset.UtcNow))
             return new BadRequest<IdResponse>(package.IsSingleOffer ? Messages.OfferExpired : Messages.PackageExpired);

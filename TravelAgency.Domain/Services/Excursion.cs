@@ -4,7 +4,7 @@ using TravelAgency.Domain.Offers;
 
 namespace TravelAgency.Domain.Services;
 
-public class Excursion : Entity
+public class Excursion : Entity, IActivatable
 {
     public Excursion(string name, Guid imageId)
     {
@@ -28,4 +28,6 @@ public class Excursion : Entity
     public Guid ImageId { get; set; }
 
     public ICollection<ExcursionOffer> Offers { get; set; } = null!;
+
+    public bool IsActive { get; set; } = true;
 }

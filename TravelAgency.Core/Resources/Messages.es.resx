@@ -74,6 +74,8 @@
   <data name="TouristPlaceNotFound" xml:space="preserve"><value>Lugar turístico no encontrado</value></data>
   <data name="TouristPlaceHasHotel" xml:space="preserve"><value>Hay un hotel en este lugar turístico</value></data>
   <data name="TouristPlaceHasExcursion" xml:space="preserve"><value>Hay una excursión a este lugar turístico</value></data>
+  <data name="PackageNotAvailable" xml:space="preserve"><value>El paquete no está disponible</value></data>
+  <data name="OfferNotAvailable" xml:space="preserve"><value>La oferta no está disponible</value></data>
   <data name="ElementNotFound" xml:space="preserve"><value>Elemento no encontrado</value></data>
   <data name="InvalidQuery" xml:space="preserve"><value>Consulta no válida: {0}</value></data>
   <data name="CannotBeExpanded" xml:space="preserve"><value>{0} no se puede expandir</value></data>
@@ -125,4 +127,5 @@
   <data name="FieldTravelDate" xml:space="preserve"><value>Fecha del viaje</value></data>
   <data name="FieldUserIdentities" xml:space="preserve"><value>Personas</value></data>
   <data name="FieldUserIdentity" xml:space="preserve"><value>Titular</value></data>
+  <data name="FieldIsActive" xml:space="preserve"><value>Activo</value></data>
 </root>

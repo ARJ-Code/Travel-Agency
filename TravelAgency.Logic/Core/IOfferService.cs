@@ -10,4 +10,5 @@ public interface IOfferService<T> where T : Offer
     Task<ApiResponse<IdResponse>> CreateOffer(OfferRequest<T> offer, UserBasic user);
     Task<ApiResponse> UpdateOffer(Guid id, OfferRequest<T> offer, UserBasic user);
     Task<ApiResponse> DeleteOffer(Guid id, UserBasic user);
+    Task<ApiResponse> SetActive(Guid id, bool isActive, UserBasic user);
 }

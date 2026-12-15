@@ -7,7 +7,7 @@ using TravelAgency.Domain.Services;
 
 namespace TravelAgency.Domain.Offers;
 
-public class Offer : Entity
+public class Offer : Entity, IActivatable
 {
     public Offer(string description, decimal price, string name, int availability, DateTimeOffset? startDate,
         DateTimeOffset? endDate,
@@ -67,6 +67,9 @@ public class Offer : Entity
     public Guid ImageId { get; set; }
 
     public OfferType Type { get; set; }
+
+    // an offer is sold only while it and its service are active (Sellable)
+    public bool IsActive { get; set; } = true;
 
     public ICollection<Facility> Facilities { get; set; }
 

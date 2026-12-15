@@ -4,7 +4,7 @@ using TravelAgency.Domain.Offers;
 
 namespace TravelAgency.Domain.Services;
 
-public class Facility : Entity
+public class Facility : Entity, IActivatable
 {
     public string Name { get; set; }
 
@@ -17,4 +17,6 @@ public class Facility : Entity
     }
 
     public ICollection<Offer> Offers { get; set; } = null!;
+
+    public bool IsActive { get; set; } = true;
 }

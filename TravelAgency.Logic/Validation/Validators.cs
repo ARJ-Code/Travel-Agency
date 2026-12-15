@@ -192,3 +192,11 @@ public class ReactionRequestValidator : AbstractValidator<ReactionRequest>
         RuleFor(x => x.ReactionState).IsInEnum();
     }
 }
+
+public class ActivationRequestValidator : AbstractValidator<ActivationRequest>
+{
+    public ActivationRequestValidator()
+    {
+        RuleFor(x => x.IsActive).NotNull();
+    }
+}

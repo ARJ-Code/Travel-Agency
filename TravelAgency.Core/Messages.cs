@@ -93,6 +93,8 @@ public static class Messages
     public static string TouristPlaceNotFound => Get(nameof(TouristPlaceNotFound));
     public static string TouristPlaceHasHotel => Get(nameof(TouristPlaceHasHotel));
     public static string TouristPlaceHasExcursion => Get(nameof(TouristPlaceHasExcursion));
+    public static string PackageNotAvailable => Get(nameof(PackageNotAvailable));
+    public static string OfferNotAvailable => Get(nameof(OfferNotAvailable));
     public static string ElementNotFound => Get(nameof(ElementNotFound));
     public static string InvalidQuery(string error) => string.Format(Get(nameof(InvalidQuery)), error);
     public static string CannotBeExpanded(string name) => string.Format(Get(nameof(CannotBeExpanded)), name);

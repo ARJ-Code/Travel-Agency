@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using TravelAgency.Core;
 using TravelAgency.DataBase;
@@ -16,10 +17,14 @@ public class PackageService : IPackageService
 
     private readonly PlatformOptions _platform;
 
-    public PackageService(TravelAgencyContext context, IOptions<PlatformOptions> platform)
+    private readonly ILogger<PackageService> _logger;
+
+    public PackageService(TravelAgencyContext context, IOptions<PlatformOptions> platform,
+        ILogger<PackageService> logger)
     {
         _context = context;
         _platform = platform.Value;
+        _logger = logger;
     }
 
     public async Task<ApiResponse<IdResponse>> CreatePackage(PackageRequest request, UserBasic userBasic,
@@ -88,6 +93,29 @@ public class PackageService : IPackageService
 
         _context.Packages.Remove(oldPackage);
         await _context.SaveChangesAsync();
+
+        return new ApiResponse();
+    }
+
+    // the package of a single offer follows its offer: it is activated with the offer, not by itself
+    public async Task<ApiResponse> SetActive(Guid id, bool isActive, UserBasic userBasic)
+    {
+        var package = await _context.Packages.Include(x => x.FlightOffers).Include(x => x.HotelOffers)
+            .Include(x => x.ExcursionOffers).Where(p => p.Id == id).FirstOrDefaultAsync();
+        if (package is null) return new NotFound(Messages.PackageNotFound);
+
+        var responsePermissions = await CheckPermissions(userBasic, PackageAgencyId(package));
+        if (!responsePermissions.Ok) return responsePermissions.ConvertApiResponse();
+
+        if (package.IsSingleOffer) return new BadRequest(Messages.PackageOfSingleOffer);
+
+        if (package.IsActive == isActive) return new ApiResponse();
+
+        package.IsActive = isActive;
+        await _context.SaveChangesAsync();
+
+        _logger.LogInformation("Package {PackageId} {State} by user {UserId}", id,
+            isActive ? "activated" : "deactivated", userBasic.Id);
 
         return new ApiResponse();
     }

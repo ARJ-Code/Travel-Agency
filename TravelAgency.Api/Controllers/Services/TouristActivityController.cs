@@ -17,13 +17,17 @@ namespace TravelAgency.Api.Controllers.Services;
 public class TouristActivityController : TravelAgencyController
 {
     private readonly IQueryEntity<TouristActivity> _query;
+
+    private readonly ICatalogActivationService<TouristActivity> _activation;
     private readonly ITouristActivityService _touristActivityService;
 
     public TouristActivityController(ITouristActivityService touristActivityService,
-        IQueryEntity<TouristActivity> query)
+        IQueryEntity<TouristActivity> query,
+        ICatalogActivationService<TouristActivity> activation)
     {
         _touristActivityService = touristActivityService;
         _query = query;
+        _activation = activation;
     }
 
     [HttpGet]
@@ -65,5 +69,12 @@ public class TouristActivityController : TravelAgencyController
     {
         var user = CurrentUser;
         return ToResponse(await _touristActivityService.DeleteTouristActivity(id, user!));
+    }
+
+    [HttpPatch("{id}/activation")]
+    public async Task<IActionResult> Activation(Guid id, [FromBody] ActivationRequest request)
+    {
+        var user = CurrentUser;
+        return ToResponse(await _activation.SetActive(id, request.IsActive!.Value, user!));
     }
 }
