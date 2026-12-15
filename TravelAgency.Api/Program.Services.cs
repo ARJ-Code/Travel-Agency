@@ -137,7 +137,8 @@ public static class ProgramServices
                         new SymmetricSecurityKey(
                             Encoding.UTF8.GetBytes(configuration["Jwt:Key"]!))
                 };
-                // a valid token of a user (or agency) deactivated since it was issued stops working: 401
+                // a valid token of a user (or agency) deactivated since it was issued, or of a session ended by a
+                // new email, role or password, stops working: 401
                 // with the reason in detail, so the client can close the session and show it
                 options.Events = new JwtBearerEvents
                 {
@@ -145,7 +146,9 @@ public static class ProgramServices
                     {
                         var user = SecurityService.User(context.Principal!);
                         var status = context.HttpContext.RequestServices.GetRequiredService<AccountStatus>();
-                        var disabled = user is null ? null : await status.Disabled(user.Id);
+                        var disabled = user is null
+                            ? null
+                            : await status.Disabled(user.Id, SecurityService.SessionVersion(context.Principal!));
                         if (disabled is null) return;
 
                         context.HttpContext.Items[DisabledAccount] = disabled;

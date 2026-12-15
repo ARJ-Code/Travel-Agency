@@ -24,10 +24,11 @@ public class AccountStatus
         _cache = cache;
     }
 
-    private record UserState(bool IsActive, Guid? AgencyId);
+    private record UserState(bool IsActive, Guid? AgencyId, int SessionVersion);
 
-    // why the user cannot work (the message of the error), or null if they can
-    public async Task<string?> Disabled(Guid userId)
+    // why the user cannot work (the message of the error), or null if they can; with the session version
+    // of a token, also whether that session was ended (a new email, role or password)
+    public async Task<string?> Disabled(Guid userId, int? sessionVersion = null)
     {
         // the admin of the configuration is not in the database
         if (userId == SecurityService.AdminId) return null;
@@ -36,12 +37,14 @@ public class AccountStatus
         {
             entry.AbsoluteExpirationRelativeToNow = Duration;
             return _context.Users.AsNoTracking().Where(u => u.Id == userId)
-                .Select(u => new UserState(u.IsActive, u is UserAgency ? ((UserAgency)u).AgencyId : null))
+                .Select(u => new UserState(u.IsActive, u is UserAgency ? ((UserAgency)u).AgencyId : null,
+                    u.SessionVersion))
                 .FirstOrDefaultAsync();
         });
 
         if (user is null) return Messages.UserNotFound;
         if (!user.IsActive) return Messages.AccountDisabled;
+        if (sessionVersion < user.SessionVersion) return Messages.SessionEnded;
         if (user.AgencyId is null) return null;
 
         var agencyActive = await _cache.GetOrCreateAsync(AgencyKey(user.AgencyId.Value), entry =>

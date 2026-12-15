@@ -224,7 +224,8 @@ public class AuthenticationService : IAuthenticationService
 
     private async Task<ApiResponse<LoginResponse>> LoginResponse(Guid id, string name, string role)
     {
-        var token = _securityService.JwtAuth(id, name, role);
+        var version = await _context.Users.Where(u => u.Id == id).Select(u => u.SessionVersion).FirstOrDefaultAsync();
+        var token = _securityService.JwtAuth(id, name, role, version);
 
         if (role == Roles.Tourist)
         {
@@ -239,7 +240,6 @@ public class AuthenticationService : IAuthenticationService
                 user!.Agency.Name, user!.Agency.FaxNumber));
         }
 
-        return new ApiResponse<LoginResponse>(new LoginResponse(id, name,
-            _securityService.JwtAuth(id, name, role), role));
+        return new ApiResponse<LoginResponse>(new LoginResponse(id, name, token, role));
     }
 }

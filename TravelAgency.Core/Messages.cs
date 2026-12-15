@@ -98,6 +98,10 @@ public static class Messages
     public static string AccountDisabled => Get(nameof(AccountDisabled));
     public static string AgencyDisabled => Get(nameof(AgencyDisabled));
     public static string CannotChangeYourOwnState => Get(nameof(CannotChangeYourOwnState));
+    public static string SessionEnded => Get(nameof(SessionEnded));
+    public static string RoleCannotChange => Get(nameof(RoleCannotChange));
+    public static string OnlyTouristsHaveIdentity => Get(nameof(OnlyTouristsHaveIdentity));
+    public static string IdentityInUse => Get(nameof(IdentityInUse));
     public static string ElementNotFound => Get(nameof(ElementNotFound));
     public static string InvalidQuery(string error) => string.Format(Get(nameof(InvalidQuery)), error);
     public static string CannotBeExpanded(string name) => string.Format(Get(nameof(CannotBeExpanded)), name);

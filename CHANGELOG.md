@@ -66,6 +66,20 @@ follows [Semantic Versioning](https://semver.org/).
   /AdminAgency/{id}/activation` with `{ "isActive": bool }`: only `AdminApp`
   switches the users of the app, and nobody switches themselves (400). Every
   change is in the audit log (`UserDeactivated`, `AgencyActivated`...).
+- Editing users from the app panel: `PUT /AdminUser/{id}` with `{ name,
+  email, role?, userIdentity? }` answers the user as `/AdminUser` lists it,
+  and `POST /AdminUser/{id}/password` with `{ password }` sets a new one.
+  `AdminApp` edits any user, `EmployeeApp` only tourists and agency users
+  (403 for the users of the app). The role changes only between
+  `ManagerAgency` and `EmployeeAgency` (400 for the admin of an agency and
+  for the others), the identity only of tourists (400 otherwise; 409 if
+  another tourist has it). A used email is a 409. Every change is in the
+  audit log (`UserEdited` with the fields that changed, `UserPasswordSet`
+  without data).
+- A new email, role or password ends the sessions of the user: their tokens
+  answer 401 "The session ended, log in again" (tokens carry the session
+  version in the `sv` claim; the ones without it keep working until the
+  user's first change).
 
 - Spanish: with `Accept-Language: es` (or `?culture=es`) every message of
   the API is in Spanish: the errors of the services (`detail`), the

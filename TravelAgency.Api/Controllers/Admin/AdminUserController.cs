@@ -50,4 +50,18 @@ public class AdminUserController : TravelAgencyController
         var user = CurrentUser!;
         return ToResponse(await _accountAdminService.SetUserActive(id, request.IsActive!.Value, user));
     }
+
+    [HttpPut("{id}")]
+    public async Task<IActionResult> Update(Guid id, [FromBody] AdminUserRequest request)
+    {
+        var user = CurrentUser!;
+        return ToResponse(await _accountAdminService.UpdateUser(id, request, user));
+    }
+
+    [HttpPost("{id}/password")]
+    public async Task<IActionResult> SetPassword(Guid id, [FromBody] AdminPasswordRequest request)
+    {
+        var user = CurrentUser!;
+        return ToResponse(await _accountAdminService.SetUserPassword(id, request, user));
+    }
 }

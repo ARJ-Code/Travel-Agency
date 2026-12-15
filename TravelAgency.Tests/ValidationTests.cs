@@ -52,6 +52,28 @@ public class ValidationTests
     }
 
     [Fact]
+    public async Task Editing_a_user_validates_the_email_the_role_and_the_password()
+    {
+        var tourist = await _scenario.Tourist();
+        var admin = await _scenario.AppAdmin();
+
+        var edit = await _scenario.Client(admin).PutAsJsonAsync($"AdminUser/{tourist.Id}", new AdminUserRequest
+        {
+            Name = "", Email = "not-an-email", Role = "AdminApp"
+        });
+        var password = await _scenario.Client(admin).PostAsJsonAsync($"AdminUser/{tourist.Id}/password",
+            new AdminPasswordRequest { Password = "123" });
+
+        Assert.Equal(HttpStatusCode.BadRequest, edit.StatusCode);
+        var errors = (await Scenario.Value(edit)).GetProperty("errors");
+        Assert.True(errors.TryGetProperty("name", out _));
+        Assert.True(errors.TryGetProperty("email", out _));
+        Assert.True(errors.TryGetProperty("role", out _));
+        Assert.Equal(HttpStatusCode.BadRequest, password.StatusCode);
+        Assert.True((await Scenario.Value(password)).GetProperty("errors").TryGetProperty("password", out _));
+    }
+
+    [Fact]
     public async Task A_credit_card_must_be_digits()
     {
         var offer = await _scenario.HotelOffer(await _scenario.Agency());
