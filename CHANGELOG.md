@@ -82,6 +82,21 @@ follows [Semantic Versioning](https://semver.org/).
   answer 401 "The session ended, log in again" (tokens carry the session
   version in the `sv` claim; the ones without it keep working until the
   user's first change).
+- Tourist profile: `GET /Tourist/me` (`id`, `name`, `email`, `userIdentity`)
+  and `PUT /Tourist/me` with `{ name, email, userIdentity, currentPassword? }`
+  (only tourists, 403 otherwise). A new email needs the current password
+  (400) and ends the other sessions; the answer carries a new `token` to
+  use from then on. Identities follow the rules of `PUT /AdminUser/{id}`.
+- Saved travelers: `GET /Traveler` (OData, only the tourist's own),
+  `GET /Traveler/{id}`, `POST /Traveler` (201), `PUT /Traveler/{id}` and
+  `DELETE /Traveler/{id}` with `{ name, identityDocument, nationality }`; a
+  document once per tourist (409), another tourist's travelers are 404.
+- Reserves of tourists: `travelerIds` adds saved travelers to the people of
+  the reserve (404 "Traveler not found" if one is not the tourist's), and
+  `userIdentity` (who pays) can be left out: then it is the tourist. A
+  reserve copies the travelers, so editing or deleting them later does not
+  change it. `userIdentities` can be empty when `travelerIds` is not.
+  Counter sales (`/ReserveTicket`) still need both.
 
 - Spanish: with `Accept-Language: es` (or `?culture=es`) every message of
   the API is in Spanish: the errors of the services (`detail`), the

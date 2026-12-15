@@ -768,6 +768,44 @@ namespace TravelAgency.DataBase.Migrations
                     b.ToTable("UserIdentities");
                 });
 
+            modelBuilder.Entity("TravelAgency.Domain.Users.Traveler", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("IdentityDocument")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<string>("Nationality")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<Guid>("TouristId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Id")
+                        .IsUnique();
+
+                    b.HasIndex("TouristId", "IdentityDocument", "Nationality")
+                        .IsUnique();
+
+                    b.ToTable("Travelers");
+                });
+
             modelBuilder.Entity("TravelAgency.Domain.Users.User", b =>
                 {
                     b.Property<Guid>("Id")
@@ -1213,6 +1251,15 @@ namespace TravelAgency.DataBase.Migrations
                     b.Navigation("City");
 
                     b.Navigation("Image");
+                });
+
+            modelBuilder.Entity("TravelAgency.Domain.Users.Traveler", b =>
+                {
+                    b.HasOne("TravelAgency.Domain.Users.Tourist", null)
+                        .WithMany()
+                        .HasForeignKey("TouristId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("TravelAgency.Domain.Offers.ExcursionOffer", b =>

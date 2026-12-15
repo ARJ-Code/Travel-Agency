@@ -7,9 +7,11 @@ public abstract class ReserveRequest<T1, T2> where T1 : Reserve where T2 : Payme
     public Guid Id { get; set; }
 
     public bool IsSingleOffer { get; set; }
-    public ICollection<UserIdentityRequest> UserIdentities { get; set; } = null!;
+    // the people that travel
+    public ICollection<UserIdentityRequest> UserIdentities { get; set; } = [];
 
-    public UserIdentityRequest UserIdentity { get; set; } = null!;
+    // who pays (a tourist can leave it out: then it is them)
+    public UserIdentityRequest? UserIdentity { get; set; }
 
     // the date of the trip, only for a package without dates
     public DateTimeOffset? TravelDate { get; set; }
@@ -21,6 +23,9 @@ public abstract class ReserveRequest<T1, T2> where T1 : Reserve where T2 : Payme
 public class ReserveTouristRequest : ReserveRequest<ReserveTourist, PaymentOnline>
 {
     public string CreditCard { get; set; } = null!;
+
+    // saved travelers (/Traveler) that also travel, besides UserIdentities
+    public ICollection<Guid> TravelerIds { get; set; } = [];
 
     public override PaymentOnline Payment(Guid userIdentity, decimal price, string currency)
     {

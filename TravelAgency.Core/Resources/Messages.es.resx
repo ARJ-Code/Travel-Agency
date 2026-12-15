@@ -90,6 +90,8 @@
   <data name="ValidationAgencyRole" xml:space="preserve"><value>'{{PropertyName}}' debe ser {0} o {1}.</value></data>
   <data name="ValidationReserveNeedsPerson" xml:space="preserve"><value>Una reserva debe tener al menos una persona.</value></data>
   <data name="IdentityOfAnotherPerson" xml:space="preserve"><value>Ya hay una persona con este documento y otro nombre</value></data>
+  <data name="TravelerNotFound" xml:space="preserve"><value>Viajero no encontrado</value></data>
+  <data name="TravelerExists" xml:space="preserve"><value>Ya guardaste un viajero con este documento</value></data>
   <data name="SessionEnded" xml:space="preserve"><value>La sesión terminó, inicia sesión de nuevo</value></data>
   <data name="RoleCannotChange" xml:space="preserve"><value>El rol de este usuario no se puede cambiar</value></data>
   <data name="OnlyTouristsHaveIdentity" xml:space="preserve"><value>Solo los turistas tienen identidad</value></data>
@@ -136,4 +138,6 @@
   <data name="FieldUserIdentities" xml:space="preserve"><value>Personas</value></data>
   <data name="FieldUserIdentity" xml:space="preserve"><value>Titular</value></data>
   <data name="FieldIsActive" xml:space="preserve"><value>Activo</value></data>
+  <data name="FieldCurrentPassword" xml:space="preserve"><value>Contraseña actual</value></data>
+  <data name="FieldTravelerIds" xml:space="preserve"><value>Viajeros guardados</value></data>
 </root>
