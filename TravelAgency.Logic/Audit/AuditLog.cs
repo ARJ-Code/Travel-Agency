@@ -26,4 +26,10 @@ public class AuditLog : IAuditLog
             Data = before is null && after is null ? null : JsonSerializer.Serialize(new { before, after }, Json)
         });
     }
+
+    // the properties of the first that differ from the second, camelCase (the before or after of an edit)
+    public static Dictionary<string, object?> Changes(object first, object second) =>
+        first.GetType().GetProperties()
+            .Where(p => !Equals(p.GetValue(first), p.GetValue(second)))
+            .ToDictionary(p => JsonNamingPolicy.CamelCase.ConvertName(p.Name), p => p.GetValue(first));
 }

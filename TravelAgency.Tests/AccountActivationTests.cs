@@ -215,7 +215,7 @@ public class AccountActivationTests
         (await _scenario.SetActive(app, "AdminAgency", agency.AgencyId!.Value, true)).EnsureSuccessStatusCode();
 
         var response = await _scenario.Client(agency)
-            .GetAsync($"AdminAudit?$filter=agencyId eq {agency.AgencyId}&$orderby=createdAt");
+            .GetAsync($"AdminAudit?$filter=agencyId eq {agency.AgencyId} and action ne 'AgencyApproved'&$orderby=createdAt");
         var actions = (await Scenario.Value(response)).EnumerateArray()
             .Select(e => e.GetProperty("action").GetString());
         Assert.Equal(["UserDeactivated", "AgencyDeactivated", "AgencyActivated"], actions);

@@ -11,6 +11,7 @@ using TravelAgency.DataBase;
 using TravelAgency.DataBase.Core;
 using TravelAgency.DataBase.Queries;
 using TravelAgency.DataBase.Queries.Admin;
+using TravelAgency.DataBase.Queries.Agencies;
 using TravelAgency.DataBase.Queries.Audit;
 using TravelAgency.DataBase.Queries.Offers;
 using TravelAgency.DataBase.Queries.Packages;
@@ -26,6 +27,7 @@ using TravelAgency.Domain.Reactions;
 using TravelAgency.Domain.Services;
 using TravelAgency.Domain.Users;
 using TravelAgency.Logic;
+using TravelAgency.Logic.Agencies;
 using TravelAgency.Logic.Audit;
 using TravelAgency.Logic.Auth;
 using TravelAgency.Logic.Core;
@@ -76,10 +78,16 @@ public static class ProgramServices
         services.AddScoped<IQueryEntity<AdminUser>, AdminUserQuery>();
         services.AddScoped<IQueryEntity<AdminAgency>, AdminAgencyQuery>();
 
+        services.AddScoped<IQueryEntity<AgencyDocument>, AgencyDocumentQuery>();
+        services.AddScoped<IQueryEntity<AgencyFee>, AgencyFeeQuery>();
+
         // Configure commands
         services.AddScoped<IAuthenticationService, AuthenticationService>();
         services.AddScoped<IAccountAdminService, AccountAdminService>();
         services.AddScoped<ITouristService, TouristService>();
+        services.AddScoped<IAgencyService, AgencyService>();
+        services.AddScoped<ISettingsService, SettingsService>();
+        services.AddScoped<IDocumentStorage, CloudinaryDocumentStorage>();
 
         services.AddScoped<IExcursionService, ExcursionService>();
         services.AddScoped<IHotelService, HotelService>();

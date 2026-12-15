@@ -53,16 +53,84 @@ public class RegisterTouristRequestValidator : AbstractValidator<RegisterTourist
     }
 }
 
+public class AgencyContactRequestValidator : AbstractValidator<AgencyContactRequest>
+{
+    public AgencyContactRequestValidator()
+    {
+        RuleFor(x => x.Address).Text(300);
+        RuleFor(x => x.Phone).NotEmpty().Matches(@"^\+?[0-9 ()-]{6,30}$").WithMessage(_ => Messages.ValidationPhone);
+        RuleFor(x => x.ContactEmail).Email();
+        RuleFor(x => x.Website).MaximumLength(300)
+            .Must(url => Uri.TryCreate(url, UriKind.Absolute, out var uri) && uri.Scheme is "http" or "https")
+            .When(x => !string.IsNullOrEmpty(x.Website)).WithMessage(_ => Messages.ValidationWebsite);
+        RuleFor(x => x.Description).MaximumLength(2000);
+        RuleFor(x => x.FaxNumber).GreaterThan(0).When(x => x.FaxNumber is not null);
+        RuleFor(x => x.LogoId).NotEqual(Guid.Empty).When(x => x.LogoId is not null);
+    }
+}
+
+public class AdminAgencyRequestValidator : AbstractValidator<AdminAgencyRequest>
+{
+    public AdminAgencyRequestValidator()
+    {
+        Include(new AgencyContactRequestValidator());
+        RuleFor(x => x.Name).Text();
+        RuleFor(x => x.LegalName).Text();
+        RuleFor(x => x.TaxId).Text(50);
+        RuleFor(x => x.Country).Text(100);
+    }
+}
+
 public class RegisterAgencyRequestValidator : AbstractValidator<RegisterAgencyRequest>
 {
     public RegisterAgencyRequestValidator()
     {
+        Include(new AgencyContactRequestValidator());
         RuleFor(x => x.Email).Email();
         RuleFor(x => x.Password).Password();
         RuleFor(x => x.Name).Text();
         RuleFor(x => x.NameAgency).Text();
-        RuleFor(x => x.Address).Text(300);
-        RuleFor(x => x.FaxNumber).GreaterThan(0);
+        RuleFor(x => x.LegalName).Text();
+        RuleFor(x => x.TaxId).Text(50);
+        RuleFor(x => x.Country).Text(100);
+        RuleFor(x => x.DocumentIds).Must(ids => ids!.Count <= 20).When(x => x.DocumentIds is not null);
+    }
+}
+
+public class AgencyResubmitRequestValidator : AbstractValidator<AgencyResubmitRequest>
+{
+    public AgencyResubmitRequestValidator()
+    {
+        RuleFor(x => x.Email).NotEmpty();
+        RuleFor(x => x.Password).NotEmpty();
+        RuleFor(x => x.DocumentIds).NotEmpty().Must(ids => ids.Count <= 20);
+    }
+}
+
+public class AgencyRejectRequestValidator : AbstractValidator<AgencyRejectRequest>
+{
+    public AgencyRejectRequestValidator()
+    {
+        RuleFor(x => x.Reason).Text(1000);
+    }
+}
+
+public class AgencyFeeRequestValidator : AbstractValidator<AgencyFeeRequest>
+{
+    public AgencyFeeRequestValidator()
+    {
+        RuleFor(x => x.Amount).GreaterThanOrEqualTo(0).PrecisionScale(18, 2, true);
+        RuleFor(x => x.Currency).NotEmpty().Matches("^[A-Z]{3}$").WithMessage(_ => Messages.ValidationCurrency);
+    }
+}
+
+public class AgencyDocumentRequestValidator : AbstractValidator<AgencyDocumentRequest>
+{
+    public AgencyDocumentRequestValidator()
+    {
+        RuleFor(x => x.File).NotNull();
+        RuleFor(x => x.Type).Must(type => AgencyDocumentTypes.All.Contains(type))
+            .WithMessage(_ => Messages.ValidationDocumentType(string.Join(", ", AgencyDocumentTypes.All)));
     }
 }
 

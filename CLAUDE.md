@@ -28,7 +28,8 @@ TravelAgency.Domain/      entities: Agency, City, Offers, Packages, Payments (re
 TravelAgency.DataBase/    TravelAgencyContext, Configurations (Fluent API), Migrations,
                            Queries (IQueryEntity<T>: what each user can read)
 TravelAgency.Logic/       services (commands): Auth, Offers, Packages, Reserves, Services,
-                           Images (Cloudinary), Reactions; Request/Response DTOs; SecurityService (JWT, hashing)
+                           Agencies (registration, review, profile, fee), Images (Cloudinary), Reactions;
+                           Request/Response DTOs; SecurityService (JWT, hashing)
 TravelAgency.Api/         controllers (TravelAgencyController base), Program.Services.cs (DI,
                            auth, OData EDM model, policies)
 TravelAgency.Seed/        console app that migrates and seeds from Data/*.json

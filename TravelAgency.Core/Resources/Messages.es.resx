@@ -140,4 +140,29 @@
   <data name="FieldIsActive" xml:space="preserve"><value>Activo</value></data>
   <data name="FieldCurrentPassword" xml:space="preserve"><value>Contraseña actual</value></data>
   <data name="FieldTravelerIds" xml:space="preserve"><value>Viajeros guardados</value></data>
+  <data name="AgencyPendingApproval" xml:space="preserve"><value>La agencia está pendiente de aprobación</value></data>
+  <data name="AgencyRejected" xml:space="preserve"><value>La agencia fue rechazada: {0}</value></data>
+  <data name="AgencyNotPending" xml:space="preserve"><value>Solo se puede aprobar o rechazar una agencia pendiente</value></data>
+  <data name="AgencyAlreadyApproved" xml:space="preserve"><value>La agencia ya está aprobada</value></data>
+  <data name="DocumentNotFound" xml:space="preserve"><value>Documento no encontrado</value></data>
+  <data name="DocumentNotValid" xml:space="preserve"><value>El documento debe ser un archivo PDF, JPG o PNG de hasta 10 MB</value></data>
+  <data name="DocumentUploadFailed" xml:space="preserve"><value>No se pudo subir el documento</value></data>
+  <data name="ImageNotFound" xml:space="preserve"><value>Imagen no encontrada</value></data>
+  <data name="ValidationPhone" xml:space="preserve"><value>Debe ser un número de teléfono</value></data>
+  <data name="ValidationWebsite" xml:space="preserve"><value>Debe ser una dirección web que empiece por http:// o https://</value></data>
+  <data name="ValidationCurrency" xml:space="preserve"><value>Debe ser un código de moneda de 3 letras mayúsculas (ISO 4217)</value></data>
+  <data name="ValidationDocumentType" xml:space="preserve"><value>Debe ser uno de: {0}</value></data>
+  <data name="FieldLegalName" xml:space="preserve"><value>Razón social</value></data>
+  <data name="FieldTaxId" xml:space="preserve"><value>Identificación fiscal</value></data>
+  <data name="FieldCountry" xml:space="preserve"><value>País</value></data>
+  <data name="FieldPhone" xml:space="preserve"><value>Teléfono</value></data>
+  <data name="FieldContactEmail" xml:space="preserve"><value>Correo de contacto</value></data>
+  <data name="FieldWebsite" xml:space="preserve"><value>Sitio web</value></data>
+  <data name="FieldLogoId" xml:space="preserve"><value>Logo</value></data>
+  <data name="FieldDocumentIds" xml:space="preserve"><value>Documentos</value></data>
+  <data name="FieldReason" xml:space="preserve"><value>Motivo</value></data>
+  <data name="FieldAmount" xml:space="preserve"><value>Importe</value></data>
+  <data name="FieldCurrency" xml:space="preserve"><value>Moneda</value></data>
+  <data name="FieldType" xml:space="preserve"><value>Tipo</value></data>
+  <data name="FieldFile" xml:space="preserve"><value>Archivo</value></data>
 </root>

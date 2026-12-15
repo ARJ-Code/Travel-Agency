@@ -18,11 +18,15 @@ public class AdminAgencyController : TravelAgencyController
 {
     private readonly IAccountAdminService _accountAdminService;
 
+    private readonly IAgencyService _agencyService;
+
     private readonly IQueryEntity<AdminAgency> _query;
 
-    public AdminAgencyController(IAccountAdminService accountAdminService, IQueryEntity<AdminAgency> query)
+    public AdminAgencyController(IAccountAdminService accountAdminService, IAgencyService agencyService,
+        IQueryEntity<AdminAgency> query)
     {
         _accountAdminService = accountAdminService;
+        _agencyService = agencyService;
         _query = query;
     }
 
@@ -49,5 +53,27 @@ public class AdminAgencyController : TravelAgencyController
     {
         var user = CurrentUser!;
         return ToResponse(await _accountAdminService.SetAgencyActive(id, request.IsActive!.Value, user));
+    }
+
+    // only AdminApp: every field of the profile
+    [HttpPut("{id}")]
+    public async Task<IActionResult> Update(Guid id, [FromBody] AdminAgencyRequest request)
+    {
+        var user = CurrentUser!;
+        return ToResponse(await _agencyService.Update(id, request, user));
+    }
+
+    [HttpPost("{id}/approve")]
+    public async Task<IActionResult> Approve(Guid id)
+    {
+        var user = CurrentUser!;
+        return ToResponse(await _agencyService.Approve(id, user));
+    }
+
+    [HttpPost("{id}/reject")]
+    public async Task<IActionResult> Reject(Guid id, [FromBody] AgencyRejectRequest request)
+    {
+        var user = CurrentUser!;
+        return ToResponse(await _agencyService.Reject(id, request, user));
     }
 }

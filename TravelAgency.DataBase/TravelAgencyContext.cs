@@ -71,6 +71,10 @@ public class TravelAgencyContext : DbContext
 
     public DbSet<Traveler> Travelers { get; set; } = null!;
 
+    public DbSet<AgencyDocument> AgencyDocuments { get; set; } = null!;
+
+    public DbSet<AgencyFee> AgencyFees { get; set; } = null!;
+
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

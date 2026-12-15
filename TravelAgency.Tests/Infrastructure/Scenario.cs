@@ -60,19 +60,47 @@ public class Scenario
         return new Session(value.GetProperty("id").GetGuid(), value.GetProperty("token").GetString()!);
     }
 
-    // the admin of a new agency
+    // a registration of an agency with a complete profile; the admin's email is the contact email too
+    public static RegisterAgencyRequest AgencyRequest(List<Guid>? documentIds = null)
+    {
+        var email = $"{Unique("agency")}@tests.com";
+        return new RegisterAgencyRequest
+        {
+            Email = email, Password = "password", Name = "Admin", NameAgency = Unique("agency"),
+            LegalName = "Agency S.A.", TaxId = Unique("tax")[..30], Country = "Cuba", Address = "Address",
+            Phone = "+53 7 123 4567", ContactEmail = email, Website = "https://agency.tests.com",
+            Description = "Description", DocumentIds = documentIds
+        };
+    }
+
+    // a new agency, pending approval: its id
+    public async Task<Guid> PendingAgency(RegisterAgencyRequest? request = null)
+    {
+        var response = await Client().PostAsJsonAsync("auth/register/agency", request ?? AgencyRequest());
+        Assert.Equal(System.Net.HttpStatusCode.Created, response.StatusCode);
+        return (await Value(response)).GetProperty("agencyId").GetGuid();
+    }
+
+    // the admin of a new agency, approved by the admin of the app, logged in
     public async Task<Session> Agency()
     {
-        var response = await Client().PostAsJsonAsync("auth/register/agency", new RegisterAgencyRequest
-        {
-            Email = $"{Unique("agency")}@tests.com", Password = "password", Name = "Admin",
-            NameAgency = Unique("agency"), FaxNumber = 1, Address = "Address"
-        });
-        response.EnsureSuccessStatusCode();
-        var value = await Value(response);
+        var request = AgencyRequest();
+        var agencyId = await PendingAgency(request);
+        (await Client(await AppAdmin()).PostAsync($"AdminAgency/{agencyId}/approve", null)).EnsureSuccessStatusCode();
 
-        return new Session(value.GetProperty("id").GetGuid(), value.GetProperty("token").GetString()!,
-            value.GetProperty("agencyId").GetGuid());
+        var session = await Login(request.Email, request.Password);
+        return session with { AgencyId = agencyId };
+    }
+
+    // a document uploaded for a registration (the tests store it in FakeDocumentStorage)
+    public async Task<Guid> Document(string type = "License")
+    {
+        using var content = new MultipartFormDataContent();
+        content.Add(new ByteArrayContent("%PDF-1.4 test"u8.ToArray()), "file", "license.pdf");
+        content.Add(new StringContent(type), "type");
+        var response = await Client().PostAsync("AgencyDocument", content);
+        Assert.Equal(System.Net.HttpStatusCode.Created, response.StatusCode);
+        return (await Value(response)).GetProperty("id").GetGuid();
     }
 
     // a user of the agency with the role (EmployeeAgency or ManagerAgency), logged in
