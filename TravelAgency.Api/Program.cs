@@ -18,7 +18,11 @@ if (!builder.Environment.IsDevelopment())
     builder.Logging.AddJsonConsole();
 
 // Add services to the container.
-builder.Services.AddControllers(options => options.Filters.Add<ValidationFilter>())
+builder.Services.AddControllers(options =>
+    {
+        options.Filters.Add<AgencyApprovalFilter>();
+        options.Filters.Add<ValidationFilter>();
+    })
     // the responses with $select or $expand are dictionaries: camelCase keys, like every other response
     .AddJsonOptions(options => options.JsonSerializerOptions.DictionaryKeyPolicy = JsonNamingPolicy.CamelCase);
 builder.Services.AddValidatorsFromAssemblyContaining<LoginRequestValidator>();

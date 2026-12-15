@@ -47,7 +47,10 @@ ProblemDetails with the message in `detail`. Services answer `BadRequest`,
 `Conflict`; 401 is left to the JWT middleware. `OdataResponse` refuses queries that expose private data (`HiddenData`):
 navigations in `HiddenNavigations` cannot be expanded and users only travel
 with an explicit `$select`, never the password; a new navigation to private
-data goes there, with a test in `PrivacyTests`. OData lists are paginated
+data goes there, with a test in `PrivacyTests`. The users of an agency that is not approved yet
+only read: `AgencyApprovalFilter` answers 403 to every other request of
+theirs, except the actions marked `[AllowUnapprovedAgency]` (their account,
+the profile and documents of the agency). OData lists are paginated
 (`DefaultPageSize` 50, `$top` up to `MaxPageSize` 100, total in the
 `X-Total-Count` header with `$count=true`). The client
 (`Travel-Agency-Client`) depends on this contract: tell it about changes.

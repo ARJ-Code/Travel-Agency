@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.OData.Query;
 using Microsoft.AspNetCore.RateLimiting;
 using TravelAgency.Api.Core;
+using TravelAgency.Api.Infrastructure;
 using TravelAgency.DataBase.Core;
 using TravelAgency.Domain;
 using TravelAgency.Logic.Core;
@@ -35,6 +36,7 @@ public class AgencyDocumentController : TravelAgencyController
     }
 
     [HttpPost]
+    [AllowUnapprovedAgency]
     [AllowAnonymous]
     [EnableRateLimiting(ProgramServices.AuthRateLimit)]
     [RequestSizeLimit(11 * 1024 * 1024)]

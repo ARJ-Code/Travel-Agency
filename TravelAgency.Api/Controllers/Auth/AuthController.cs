@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
 using TravelAgency.Api.Core;
+using TravelAgency.Api.Infrastructure;
 using TravelAgency.Core;
 using TravelAgency.Logic.Core;
 using TravelAgency.Logic.Request;
@@ -9,8 +10,10 @@ using TravelAgency.Logic.Response;
 
 namespace TravelAgency.Api.Controllers.Auth;
 
+// the account of the user: also for the users of an agency not approved yet
 [ApiController]
 [Route("[controller]")]
+[AllowUnapprovedAgency]
 public class AuthController : TravelAgencyController
 {
     private readonly IAuthenticationService _authService;
@@ -39,18 +42,17 @@ public class AuthController : TravelAgencyController
 
     [HttpPost("register/agency")]
     [EnableRateLimiting(ProgramServices.AuthRateLimit)]
-    // the agency waits for the approval of the app: 201 without a session
+    // 201 with the session of its admin: the agency is pending, so its users only read (and complete its
+    // profile and documents) until the app approves it
     public async Task<IActionResult> RegisterAgency([FromBody] RegisterAgencyRequest request)
     {
-        return ToCreated(await _agencyService.Register(request));
-    }
+        var registered = await _agencyService.Register(request);
+        if (!registered.Ok) return ToResponse(registered);
 
-    // the admin of a pending or rejected agency sends new documents for a new review
-    [HttpPost("agency/resubmit")]
-    [EnableRateLimiting(ProgramServices.AuthRateLimit)]
-    public async Task<IActionResult> ResubmitAgency([FromBody] AgencyResubmitRequest request)
-    {
-        return ToResponse(await _agencyService.Resubmit(request));
+        var session = await _authService.Login(new LoginRequest { Email = request.Email, Password = request.Password });
+        return session.Ok
+            ? ToCreated(new ApiResponse<LoginResponseAgency>((LoginResponseAgency)session.Value!))
+            : ToResponse(session);
     }
 
     [HttpPost("changePassword")]

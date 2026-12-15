@@ -6,9 +6,10 @@ using TravelAgency.Domain.Users;
 
 namespace TravelAgency.Logic.Auth;
 
-// Whether a user can work: they and their agency (if they have one) are active, and the agency is approved. Checked on login and
+// Whether a user can work: they and their agency (if they have one) are active. Checked on login and
 // on every request with a token (the JWT lasts 2 hours, so a deactivation must also cut the sessions
-// already open). The states are cached for a minute to avoid a query per request; the changes made by
+// already open). A pending or rejected agency logs in and reads, but only changes what its review needs
+// until it is approved (NotApproved, checked by AgencyApprovalFilter). The states are cached for a minute to avoid a query per request; the changes made by
 // this instance forget them at once, the ones of other instances take up to that minute.
 public class AccountStatus
 {
@@ -35,7 +36,36 @@ public class AccountStatus
         // the admin of the configuration is not in the database
         if (userId == SecurityService.AdminId) return null;
 
-        var user = await _cache.GetOrCreateAsync(UserKey(userId), entry =>
+        var user = await User(userId);
+        if (user is null) return Messages.UserNotFound;
+        if (!user.IsActive) return Messages.AccountDisabled;
+        if (sessionVersion < user.SessionVersion) return Messages.SessionEnded;
+        if (user.AgencyId is null) return null;
+
+        var agency = await Agency(user.AgencyId.Value);
+        return agency is null || !agency.IsActive ? Messages.AgencyDisabled : null;
+    }
+
+    // why the agency of the user cannot sell yet (pending or rejected), or null if it is approved or the
+    // user has no agency
+    public async Task<string?> NotApproved(Guid userId)
+    {
+        if (userId == SecurityService.AdminId) return null;
+
+        var user = await User(userId);
+        if (user?.AgencyId is null) return null;
+
+        var agency = await Agency(user.AgencyId.Value);
+        return agency?.Status switch
+        {
+            null or AgencyStatus.Approved => null,
+            AgencyStatus.Rejected => Messages.AgencyRejected(agency.RejectionReason ?? ""),
+            _ => Messages.AgencyPendingApproval
+        };
+    }
+
+    private Task<UserState?> User(Guid userId) =>
+        _cache.GetOrCreateAsync(UserKey(userId), entry =>
         {
             entry.AbsoluteExpirationRelativeToNow = Duration;
             return _context.Users.AsNoTracking().Where(u => u.Id == userId)
@@ -44,27 +74,13 @@ public class AccountStatus
                 .FirstOrDefaultAsync();
         });
 
-        if (user is null) return Messages.UserNotFound;
-        if (!user.IsActive) return Messages.AccountDisabled;
-        if (sessionVersion < user.SessionVersion) return Messages.SessionEnded;
-        if (user.AgencyId is null) return null;
-
-        var agency = await _cache.GetOrCreateAsync(AgencyKey(user.AgencyId.Value), entry =>
+    private Task<AgencyState?> Agency(Guid agencyId) =>
+        _cache.GetOrCreateAsync(AgencyKey(agencyId), entry =>
         {
             entry.AbsoluteExpirationRelativeToNow = Duration;
-            return _context.Agencies.AsNoTracking().Where(a => a.Id == user.AgencyId)
+            return _context.Agencies.AsNoTracking().Where(a => a.Id == agencyId)
                 .Select(a => new AgencyState(a.IsActive, a.Status, a.RejectionReason)).FirstOrDefaultAsync();
         });
-
-        if (agency is null || !agency.IsActive) return Messages.AgencyDisabled;
-
-        return agency.Status switch
-        {
-            AgencyStatus.Approved => null,
-            AgencyStatus.Rejected => Messages.AgencyRejected(agency.RejectionReason ?? ""),
-            _ => Messages.AgencyPendingApproval
-        };
-    }
 
     public void ForgetUser(Guid userId) => _cache.Remove(UserKey(userId));
 

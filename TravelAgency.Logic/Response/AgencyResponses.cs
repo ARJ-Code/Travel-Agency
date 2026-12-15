@@ -1,6 +1,6 @@
 namespace TravelAgency.Logic.Response;
 
-// auth/register/agency and auth/agency/resubmit: the agency waits for its review (no session)
+// POST /Agency/me/resubmit (and the registration, before its session): the agency waits for its review
 public record AgencyRegistrationResponse(Guid AgencyId, string Name, string Status, decimal? RegistrationFee,
     string? Currency);
 
@@ -34,6 +34,9 @@ public class AgencyProfileResponse
     public string? LogoUrl { get; set; }
 
     public string Status { get; set; } = null!;
+
+    // why the app rejected it, while it is rejected
+    public string? RejectionReason { get; set; }
 
     public bool IsActive { get; set; }
 

@@ -51,14 +51,10 @@ public class RegisterAgencyRequest : AgencyContactRequest
     public List<Guid>? DocumentIds { get; set; }
 }
 
-// POST auth/agency/resubmit: the admin of a pending or rejected agency sends new documents, and the agency
-// is reviewed again
-public class AgencyResubmitRequest
+// POST /Agency/me/documents: documents uploaded (POST /AgencyDocument) for the review of the agency of the
+// user, while it is not approved
+public class AgencyDocumentsRequest
 {
-    public string Email { get; set; } = null!;
-
-    public string Password { get; set; } = null!;
-
     public List<Guid> DocumentIds { get; set; } = null!;
 }
 

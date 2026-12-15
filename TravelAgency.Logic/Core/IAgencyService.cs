@@ -11,7 +11,9 @@ public interface IAgencyService
 {
     Task<ApiResponse<AgencyRegistrationResponse>> Register(RegisterAgencyRequest request);
 
-    Task<ApiResponse<AgencyRegistrationResponse>> Resubmit(AgencyResubmitRequest request);
+    Task<ApiResponse<AgencyRegistrationResponse>> Resubmit(UserBasic user);
+
+    Task<ApiResponse> AttachDocuments(AgencyDocumentsRequest request, UserBasic user);
 
     Task<ApiResponse<AgencyDocumentResponse>> UploadDocument(AgencyDocumentRequest request);
 

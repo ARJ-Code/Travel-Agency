@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using TravelAgency.Api.Core;
+using TravelAgency.Api.Infrastructure;
 using TravelAgency.Core;
 using TravelAgency.Logic.Core;
 using TravelAgency.Logic.Request;
@@ -30,10 +31,31 @@ public class AgencyController : TravelAgencyController
 
     [HttpPut("me")]
     [Authorize(Policy = Policies.AgencyManager)]
+    [AllowUnapprovedAgency]
     public async Task<IActionResult> UpdateOwn([FromBody] AgencyContactRequest request)
     {
         var user = CurrentUser!;
         return ToResponse(await _agencyService.UpdateOwn(request, user));
+    }
+
+    // documents uploaded with POST /AgencyDocument, for the review of an agency not approved yet
+    [HttpPost("me/documents")]
+    [Authorize(Policy = Policies.AgencyManager)]
+    [AllowUnapprovedAgency]
+    public async Task<IActionResult> AttachDocuments([FromBody] AgencyDocumentsRequest request)
+    {
+        var user = CurrentUser!;
+        return ToResponse(await _agencyService.AttachDocuments(request, user));
+    }
+
+    // a rejected agency, fixed, waits for a new review
+    [HttpPost("me/resubmit")]
+    [Authorize(Roles = Roles.AdminAgency)]
+    [AllowUnapprovedAgency]
+    public async Task<IActionResult> Resubmit()
+    {
+        var user = CurrentUser!;
+        return ToResponse(await _agencyService.Resubmit(user));
     }
 
     [HttpGet("{id:guid}")]
