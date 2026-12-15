@@ -19,14 +19,17 @@ public class OfferService<T> : IOfferService<T> where T : Offer
 
     private readonly PlatformOptions _platform;
 
+    private readonly IAuditLog _audit;
+
     private readonly ILogger<OfferService<T>> _logger;
 
     public OfferService(TravelAgencyContext context, IPackageService packageService,
-        IOptions<PlatformOptions> platform, ILogger<OfferService<T>> logger)
+        IOptions<PlatformOptions> platform, IAuditLog audit, ILogger<OfferService<T>> logger)
     {
         _context = context;
         _packageService = packageService;
         _platform = platform.Value;
+        _audit = audit;
         _logger = logger;
     }
 
@@ -160,6 +163,8 @@ public class OfferService<T> : IOfferService<T> where T : Offer
         if (offer.IsActive == isActive) return new ApiResponse();
 
         offer.IsActive = isActive;
+        _audit.Record(user, AuditActions.Activation(typeof(T).Name, isActive), typeof(T).Name, id, offer.AgencyId,
+            new { IsActive = !isActive }, new { IsActive = isActive });
         await _context.SaveChangesAsync();
 
         _logger.LogInformation("Offer {OfferId} {State} by user {UserId}", id,

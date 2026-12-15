@@ -10,11 +10,13 @@ using TravelAgency.Core;
 using TravelAgency.DataBase;
 using TravelAgency.DataBase.Core;
 using TravelAgency.DataBase.Queries;
+using TravelAgency.DataBase.Queries.Audit;
 using TravelAgency.DataBase.Queries.Offers;
 using TravelAgency.DataBase.Queries.Packages;
 using TravelAgency.DataBase.Queries.Reserves;
 using TravelAgency.DataBase.Queries.Users;
 using TravelAgency.Domain;
+using TravelAgency.Domain.Audit;
 using TravelAgency.Domain.Images;
 using TravelAgency.Domain.Offers;
 using TravelAgency.Domain.Packages;
@@ -23,6 +25,7 @@ using TravelAgency.Domain.Reactions;
 using TravelAgency.Domain.Services;
 using TravelAgency.Domain.Users;
 using TravelAgency.Logic;
+using TravelAgency.Logic.Audit;
 using TravelAgency.Logic.Auth;
 using TravelAgency.Logic.Core;
 using TravelAgency.Logic.Images;
@@ -65,6 +68,8 @@ public static class ProgramServices
 
         services.AddScoped<IQueryEntity<Reaction>, PublicQuery<Reaction>>();
 
+        services.AddScoped<IQueryEntity<AuditEntry>, AuditQuery>();
+
         // Configure commands
         services.AddScoped<IAuthenticationService, AuthenticationService>();
 
@@ -88,6 +93,8 @@ public static class ProgramServices
 
         services.AddScoped<IImageService, ImageService>();
         services.AddScoped<IReactionService, ReactionService>();
+
+        services.AddScoped<IAuditLog, AuditLog>();
 
         services.AddScoped<SecurityService>();
     }

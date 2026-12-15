@@ -17,13 +17,16 @@ public class PackageService : IPackageService
 
     private readonly PlatformOptions _platform;
 
+    private readonly IAuditLog _audit;
+
     private readonly ILogger<PackageService> _logger;
 
-    public PackageService(TravelAgencyContext context, IOptions<PlatformOptions> platform,
+    public PackageService(TravelAgencyContext context, IOptions<PlatformOptions> platform, IAuditLog audit,
         ILogger<PackageService> logger)
     {
         _context = context;
         _platform = platform.Value;
+        _audit = audit;
         _logger = logger;
     }
 
@@ -112,6 +115,8 @@ public class PackageService : IPackageService
         if (package.IsActive == isActive) return new ApiResponse();
 
         package.IsActive = isActive;
+        _audit.Record(userBasic, AuditActions.Activation(nameof(Package), isActive), nameof(Package), id,
+            responsePermissions.Value, new { IsActive = !isActive }, new { IsActive = isActive });
         await _context.SaveChangesAsync();
 
         _logger.LogInformation("Package {PackageId} {State} by user {UserId}", id,
