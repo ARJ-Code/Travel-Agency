@@ -51,8 +51,11 @@ public abstract class ReserveService<T1, T2> : IReserveService<T1, T2> where T1 
         if (!await CheckPermissions(userBasic, package))
             return new Forbidden<IdResponse>("You don't have permissions");
 
-        if (!Helpers.ValidDate(package.StartDate()))
+        if (package.IsExpired(DateTimeOffset.UtcNow))
             return new BadRequest<IdResponse>($"The {(package.IsSingleOffer ? "offer" : "package")} has expired");
+
+        var travelDate = CheckTravelDate(request.TravelDate, package);
+        if (!travelDate.Ok) return travelDate.ConvertApiResponse<IdResponse>();
 
         var offers = Offers(package).ToList();
 
@@ -79,6 +82,7 @@ public abstract class ReserveService<T1, T2> : IReserveService<T1, T2> where T1 
         await Context.SaveChangesAsync();
 
         var reserve = request.Reserve(package.Id, payment.Id, userBasic.Id, request.UserIdentities.Count);
+        reserve.TravelDate = request.TravelDate?.ToUniversalTime();
         foreach (var offer in offers)
             reserve.Offers.Add(offer);
 
@@ -94,6 +98,23 @@ public abstract class ReserveService<T1, T2> : IReserveService<T1, T2> where T1 
             reserve.Id, package.Id, request.UserIdentities.Count, price, package.Currency, userBasic.Id);
 
         return new ApiResponse<IdResponse>(new IdResponse { Id = reserve.Id });
+    }
+
+    // the tourist chooses the date of the trip of a package without dates, within its sale; the dates
+    // of the other packages are the ones of their offers
+    private static ApiResponse CheckTravelDate(DateTimeOffset? travelDate, Package package)
+    {
+        if (package.HasDates())
+            return travelDate is null
+                ? new ApiResponse()
+                : new BadRequest("An offer with dates does not take a travel date");
+
+        if (travelDate is null)
+            return new BadRequest("The travel date is required for an offer without dates");
+
+        return travelDate > package.SaleUntil()
+            ? new BadRequest("The travel date must be before the end of the sale")
+            : new ApiResponse();
     }
 
     private bool CheckUniqueIdentity(ICollection<UserIdentityRequest> identityRequests) =>

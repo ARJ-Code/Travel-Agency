@@ -18,6 +18,15 @@ follows [Semantic Versioning](https://semver.org/).
   `America/Havana`): the time zone of the platform, for grouping dates by
   day. The API does not start with an unknown time zone.
 
+- Offers without fixed dates: `startDate` and `endDate` are both sent or
+  both left out. An offer without dates is sold until its optional
+  `saleUntil`, or always, and its reserves take the date of the trip chosen
+  by the tourist (`travelDate`, in the future and not after `saleUntil`);
+  a reserve of an offer or package with dates rejects a `travelDate`. A
+  package expires when one of its offers does (the first one with dates
+  starts, or the sale of one without dates ends), so a package of offers
+  without dates and without `saleUntil` never expires.
+
 ### Fixed
 
 - A reserve pays the price of the package for every person in it; it paid

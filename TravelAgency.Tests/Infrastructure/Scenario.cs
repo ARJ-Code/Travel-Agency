@@ -147,6 +147,19 @@ public class Scenario
         return (await Value(response)).GetProperty("id").GetGuid();
     }
 
+    // a hotel offer without dates, sold until saleUntil (always without it)
+    public async Task<Guid> OpenHotelOffer(Session agency, DateTimeOffset? saleUntil = null)
+    {
+        var response = await Client(agency).PostAsJsonAsync("HotelOffer", new HotelOfferRequest
+        {
+            Name = Unique("offer"), Availability = 10, Description = "Description", Price = 100,
+            SaleUntil = saleUntil, ImageId = await Image(), Facilities = [], HotelId = await Hotel()
+        });
+        response.EnsureSuccessStatusCode();
+
+        return (await Value(response)).GetProperty("id").GetGuid();
+    }
+
     // a package of hotel offers of the agency
     public async Task<Guid> Package(Session agency, decimal discount, params Guid[] hotelOffers)
     {
@@ -160,20 +173,22 @@ public class Scenario
         return (await Value(response)).GetProperty("id").GetGuid();
     }
 
-    public Task<HttpResponseMessage> ReservePackage(Session tourist, Guid packageId, int people = 1)
+    public Task<HttpResponseMessage> ReservePackage(Session tourist, Guid packageId, int people = 1,
+        DateTimeOffset? travelDate = null)
     {
         return Client(tourist).PostAsJsonAsync("ReserveTourist", new ReserveTouristRequest
         {
-            Id = packageId, IsSingleOffer = false, CreditCard = "4242424242424242", UserIdentity = Identity(),
+            Id = packageId, IsSingleOffer = false, TravelDate = travelDate, CreditCard = "4242424242424242", UserIdentity = Identity(),
             UserIdentities = Enumerable.Range(0, people).Select(_ => Identity()).ToList()
         });
     }
 
-    public Task<HttpResponseMessage> ReserveOffer(Session tourist, Guid offerId, int people = 1)
+    public Task<HttpResponseMessage> ReserveOffer(Session tourist, Guid offerId, int people = 1,
+        DateTimeOffset? travelDate = null)
     {
         return Client(tourist).PostAsJsonAsync("ReserveTourist", new ReserveTouristRequest
         {
-            Id = offerId, IsSingleOffer = true, CreditCard = "4242424242424242", UserIdentity = Identity(),
+            Id = offerId, IsSingleOffer = true, TravelDate = travelDate, CreditCard = "4242424242424242", UserIdentity = Identity(),
             UserIdentities = Enumerable.Range(0, people).Select(_ => Identity()).ToList()
         });
     }

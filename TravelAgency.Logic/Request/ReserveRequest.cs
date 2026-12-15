@@ -10,6 +10,9 @@ public abstract class ReserveRequest<T1, T2> where T1 : Reserve where T2 : Payme
     public ICollection<UserIdentityRequest> UserIdentities { get; set; } = null!;
 
     public UserIdentityRequest UserIdentity { get; set; } = null!;
+
+    // the date of the trip, only for a package without dates
+    public DateTimeOffset? TravelDate { get; set; }
     public abstract T2 Payment(Guid userIdentityId, decimal price, string currency);
 
     public abstract T1 Reserve(Guid packageId, Guid paymentId, Guid userId, int quantity);

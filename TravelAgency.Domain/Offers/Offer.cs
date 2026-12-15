@@ -9,8 +9,8 @@ namespace TravelAgency.Domain.Offers;
 
 public class Offer : Entity
 {
-    public Offer(string description, decimal price, string name, int availability, DateTimeOffset startDate,
-        DateTimeOffset endDate,
+    public Offer(string description, decimal price, string name, int availability, DateTimeOffset? startDate,
+        DateTimeOffset? endDate,
         Guid agencyId, Guid imageId, OfferType type)
     {
         Description = description;
@@ -46,9 +46,21 @@ public class Offer : Entity
     // ISO 4217 code of the price (Platform:Currency when it was created)
     public string Currency { get; set; } = "USD";
 
-    public DateTimeOffset StartDate { get; set; }
+    // Fixed dates (StartDate and EndDate) or none: an offer without dates (an excursion that runs every
+    // day, a hotel deal valid all year) is sold until its SaleUntil, or always if it has none, and the
+    // tourist chooses the date of the trip when reserving it.
+    public DateTimeOffset? StartDate { get; set; }
 
-    public DateTimeOffset EndDate { get; set; }
+    public DateTimeOffset? EndDate { get; set; }
+
+    // the end of the sale of an offer without dates
+    public DateTimeOffset? SaleUntil { get; set; }
+
+    // methods, not properties: OData would expose them as columns
+    public bool HasDates() => StartDate is not null;
+
+    // an offer with dates expires when it starts; one without dates, when its sale ends
+    public bool IsExpired(DateTimeOffset now) => HasDates() ? StartDate < now : SaleUntil < now;
 
     public Image Image { get; set; } = null!;
 
