@@ -72,8 +72,10 @@ follows [Semantic Versioning](https://semver.org/).
   `AdminApp` edits any user, `EmployeeApp` only tourists and agency users
   (403 for the users of the app). The role changes only between
   `ManagerAgency` and `EmployeeAgency` (400 for the admin of an agency and
-  for the others), the identity only of tourists (400 otherwise; 409 if
-  another tourist has it). A used email is a 409. Every change is in the
+  for the others), the identity only of tourists (400 otherwise): the name
+  of their own identity is corrected, and another document is 409 if
+  another tourist has it or a person with that document has another name.
+  A used email is a 409. Every change is in the
   audit log (`UserEdited` with the fields that changed, `UserPasswordSet`
   without data).
 - A new email, role or password ends the sessions of the user: their tokens

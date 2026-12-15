@@ -218,6 +218,48 @@ public class UserEditingTests
     }
 
     [Fact]
+    public async Task The_name_of_the_identity_of_a_tourist_is_corrected()
+    {
+        var identity = Scenario.Identity();
+        var (tourist, email) = await Tourist(identity);
+        identity.Name = Scenario.Unique("corrected");
+
+        var response = await Edit(await _scenario.AppAdmin(), tourist.Id,
+            new AdminUserRequest { Name = "Tourist", Email = email, UserIdentity = identity });
+        var login = await Scenario.Value(await Login(email));
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Equal(identity.Name, login.GetProperty("userIdentity").GetProperty("name").GetString());
+    }
+
+    [Fact]
+    public async Task A_tourist_cannot_take_the_document_of_a_person_with_another_name()
+    {
+        // a person who reserved, but is not a tourist
+        var agency = await _scenario.Agency();
+        var offer = await _scenario.HotelOffer(agency);
+        var person = Scenario.Identity();
+        (await _scenario.Client(agency).PostAsJsonAsync("ReserveTicket", new ReserveTicketRequest
+        {
+            Id = offer, IsSingleOffer = true, UserIdentity = person, UserIdentities = [person]
+        })).EnsureSuccessStatusCode();
+        var (tourist, email) = await Tourist();
+
+        var other = await Edit(await _scenario.AppAdmin(), tourist.Id, new AdminUserRequest
+        {
+            Name = "Tourist", Email = email, UserIdentity = new UserIdentityRequest
+            {
+                Name = "Another name", IdentityDocument = person.IdentityDocument, Nationality = person.Nationality
+            }
+        });
+        var same = await Edit(await _scenario.AppAdmin(), tourist.Id,
+            new AdminUserRequest { Name = "Tourist", Email = email, UserIdentity = person });
+
+        Assert.Equal(HttpStatusCode.Conflict, other.StatusCode);
+        Assert.Equal(HttpStatusCode.OK, same.StatusCode);
+    }
+
+    [Fact]
     public async Task A_new_password_replaces_the_old_one_and_ends_the_sessions()
     {
         var (tourist, email) = await Tourist();

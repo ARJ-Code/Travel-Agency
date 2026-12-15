@@ -98,6 +98,7 @@ public static class Messages
     public static string AccountDisabled => Get(nameof(AccountDisabled));
     public static string AgencyDisabled => Get(nameof(AgencyDisabled));
     public static string CannotChangeYourOwnState => Get(nameof(CannotChangeYourOwnState));
+    public static string IdentityOfAnotherPerson => Get(nameof(IdentityOfAnotherPerson));
     public static string SessionEnded => Get(nameof(SessionEnded));
     public static string RoleCannotChange => Get(nameof(RoleCannotChange));
     public static string OnlyTouristsHaveIdentity => Get(nameof(OnlyTouristsHaveIdentity));

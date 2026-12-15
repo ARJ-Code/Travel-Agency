@@ -12,8 +12,6 @@ public static class Helpers
     // whether the date has not passed yet
     public static bool ValidDate(DateTimeOffset date) => DateTimeOffset.UtcNow <= date;
 
-    // The identities are shared by every reserve that names the same person, so they are never edited:
-    // a person with another name, document or nationality is another identity.
     public static async Task<List<UserIdentity>> ManageUserIdentity(IEnumerable<UserIdentityRequest> userIdentities,
         TravelAgencyContext context)
     {
@@ -23,8 +21,7 @@ public static class Helpers
         {
             var userIdentityDb =
                 await context.UserIdentities.FirstOrDefaultAsync(u =>
-                    u.IdentityDocument == userIdentity.IdentityDocument && u.Nationality == userIdentity.Nationality &&
-                    u.Name == userIdentity.Name);
+                    u.IdentityDocument == userIdentity.IdentityDocument && u.Nationality == userIdentity.Nationality);
 
             if (userIdentityDb is null)
             {
@@ -40,18 +37,31 @@ public static class Helpers
         return users;
     }
 
-    // Points the tourist to the identity of the request (saving it if it is new); another tourist cannot
-    // have the same one (409). Past reserves keep the identity they had.
+    // Points the tourist to the identity of the request. An identity is a person (one per document and
+    // nationality) shared by every reserve that names them: the tourist corrects the name of their own,
+    // but cannot take the identity of another tourist, nor rename one that reserves already use (409).
     public static async Task<ApiResponse> ChangeTouristIdentity(Tourist tourist, UserIdentityRequest request,
         TravelAgencyContext context)
     {
-        var identity = (await ManageUserIdentity(new[] { request }, context))[0];
-        if (identity.Id == tourist.UserIdentityId) return new ApiResponse();
+        var identity = await context.UserIdentities.FirstOrDefaultAsync(u =>
+            u.IdentityDocument == request.IdentityDocument && u.Nationality == request.Nationality);
 
-        if (await context.Tourists.AnyAsync(t => t.UserIdentityId == identity.Id && t.Id != tourist.Id))
+        if (identity is null)
+        {
+            identity = request.UserIdentity();
+            context.UserIdentities.Add(identity);
+        }
+        else if (identity.Id == tourist.UserIdentityId)
+        {
+            identity.Name = request.Name;
+            return new ApiResponse();
+        }
+        else if (await context.Tourists.AnyAsync(t => t.UserIdentityId == identity.Id))
             return new Conflict(Messages.IdentityInUse);
+        else if (identity.Name != request.Name)
+            return new Conflict(Messages.IdentityOfAnotherPerson);
 
-        tourist.UserIdentityId = identity.Id;
+        tourist.UserIdentity = identity;
         return new ApiResponse();
     }
 }

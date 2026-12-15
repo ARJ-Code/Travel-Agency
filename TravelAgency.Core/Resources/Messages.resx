@@ -89,6 +89,7 @@
   <data name="ValidationSaleUntilWithDates" xml:space="preserve"><value>An offer with dates has no '{PropertyName}'.</value></data>
   <data name="ValidationAgencyRole" xml:space="preserve"><value>'{{PropertyName}}' must be {0} or {1}.</value></data>
   <data name="ValidationReserveNeedsPerson" xml:space="preserve"><value>A reserve must have at least one person.</value></data>
+  <data name="IdentityOfAnotherPerson" xml:space="preserve"><value>There is already a person with this document and another name</value></data>
   <data name="SessionEnded" xml:space="preserve"><value>The session ended, log in again</value></data>
   <data name="RoleCannotChange" xml:space="preserve"><value>The role of this user cannot be changed</value></data>
   <data name="OnlyTouristsHaveIdentity" xml:space="preserve"><value>Only tourists have an identity</value></data>

@@ -89,6 +89,7 @@
   <data name="ValidationSaleUntilWithDates" xml:space="preserve"><value>Una oferta con fechas no lleva '{PropertyName}'.</value></data>
   <data name="ValidationAgencyRole" xml:space="preserve"><value>'{{PropertyName}}' debe ser {0} o {1}.</value></data>
   <data name="ValidationReserveNeedsPerson" xml:space="preserve"><value>Una reserva debe tener al menos una persona.</value></data>
+  <data name="IdentityOfAnotherPerson" xml:space="preserve"><value>Ya hay una persona con este documento y otro nombre</value></data>
   <data name="SessionEnded" xml:space="preserve"><value>La sesión terminó, inicia sesión de nuevo</value></data>
   <data name="RoleCannotChange" xml:space="preserve"><value>El rol de este usuario no se puede cambiar</value></data>
   <data name="OnlyTouristsHaveIdentity" xml:space="preserve"><value>Solo los turistas tienen identidad</value></data>
