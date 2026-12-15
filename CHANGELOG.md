@@ -29,6 +29,10 @@ follows [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
+- OData queries accept up to 300 nodes (`$filter`, `$select`...) instead of
+  the default 100, which rejected the filters of the offers on sale of every
+  kind of a package (the ticket sale of the client).
+
 - A reserve pays the price of the package for every person in it; it paid
   the price of one person whatever the number of people.
 
