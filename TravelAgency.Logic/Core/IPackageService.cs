@@ -12,4 +12,6 @@ public interface IPackageService
     Task<ApiResponse> UpdatePackage(Guid id, PackageRequest request, UserBasic userBasic);
 
     Task<ApiResponse> RemovePackage(Guid id, UserBasic userBasic);
+
+    Task<ApiResponse> SetActive(Guid id, bool isActive, UserBasic userBasic);
 }

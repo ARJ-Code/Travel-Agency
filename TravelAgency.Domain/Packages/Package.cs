@@ -4,7 +4,7 @@ using TravelAgency.Domain.Payments;
 
 namespace TravelAgency.Domain.Packages;
 
-public class Package : Entity
+public class Package : Entity, IActivatable
 {
     public Package(string name, string description, decimal discount = 0)
     {
@@ -26,6 +26,9 @@ public class Package : Entity
     public string Description { get; set; }
 
     public bool IsSingleOffer { get; set; }
+
+    // a package is sold only while it and all its offers are sellable (Sellable.Package)
+    public bool IsActive { get; set; } = true;
 
     // the offer of a single offer package, created and removed with it
     public Guid? SingleOfferId { get; set; }

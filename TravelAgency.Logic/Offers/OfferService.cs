@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using TravelAgency.Core;
 using TravelAgency.Core.Enums;
@@ -18,12 +19,15 @@ public class OfferService<T> : IOfferService<T> where T : Offer
 
     private readonly PlatformOptions _platform;
 
+    private readonly ILogger<OfferService<T>> _logger;
+
     public OfferService(TravelAgencyContext context, IPackageService packageService,
-        IOptions<PlatformOptions> platform)
+        IOptions<PlatformOptions> platform, ILogger<OfferService<T>> logger)
     {
         _context = context;
         _packageService = packageService;
         _platform = platform.Value;
+        _logger = logger;
     }
 
     public async Task<ApiResponse<IdResponse>> CreateOffer(OfferRequest<T> offer, UserBasic user)
@@ -138,6 +142,28 @@ public class OfferService<T> : IOfferService<T> where T : Offer
         _context.Set<T>().Remove(offer);
         _context.Packages.Remove(package);
         await _context.SaveChangesAsync();
+
+        return new ApiResponse();
+    }
+
+    // an inactive offer is not sold (nor are the packages that have it) but keeps its reserves
+    public async Task<ApiResponse> SetActive(Guid id, bool isActive, UserBasic user)
+    {
+        var offer = await _context.Set<T>().FindAsync(id);
+        if (offer is null)
+            return new NotFound(Messages.OfferNotFound);
+
+        var check = await CheckPermissions(user, offer.AgencyId);
+        if (!check.Ok)
+            return check.ConvertApiResponse();
+
+        if (offer.IsActive == isActive) return new ApiResponse();
+
+        offer.IsActive = isActive;
+        await _context.SaveChangesAsync();
+
+        _logger.LogInformation("Offer {OfferId} {State} by user {UserId}", id,
+            isActive ? "activated" : "deactivated", user.Id);
 
         return new ApiResponse();
     }

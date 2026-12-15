@@ -201,6 +201,9 @@ namespace TravelAgency.DataBase.Migrations
                     b.Property<Guid>("ImageId")
                         .HasColumnType("uuid");
 
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasColumnType("text");
@@ -276,6 +279,9 @@ namespace TravelAgency.DataBase.Migrations
                     b.Property<Guid>("ImageId")
                         .HasColumnType("uuid");
 
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasColumnType("text");
@@ -334,6 +340,9 @@ namespace TravelAgency.DataBase.Migrations
                     b.Property<decimal>("Discount")
                         .HasPrecision(5, 2)
                         .HasColumnType("numeric(5,2)");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean");
 
                     b.Property<bool>("IsSingleOffer")
                         .HasColumnType("boolean");
@@ -484,6 +493,9 @@ namespace TravelAgency.DataBase.Migrations
                     b.Property<Guid>("ImageId")
                         .HasColumnType("uuid");
 
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasColumnType("text");
@@ -506,6 +518,9 @@ namespace TravelAgency.DataBase.Migrations
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean");
 
                     b.Property<string>("Name")
                         .IsRequired()
@@ -541,6 +556,9 @@ namespace TravelAgency.DataBase.Migrations
                     b.Property<long>("Duration")
                         .HasColumnType("bigint");
 
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean");
+
                     b.Property<Guid>("OriginId")
                         .HasColumnType("uuid");
 
@@ -567,6 +585,9 @@ namespace TravelAgency.DataBase.Migrations
 
                     b.Property<Guid>("ImageId")
                         .HasColumnType("uuid");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean");
 
                     b.Property<string>("Name")
                         .IsRequired()
@@ -602,6 +623,9 @@ namespace TravelAgency.DataBase.Migrations
 
                     b.Property<Guid>("ImageId")
                         .HasColumnType("uuid");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean");
 
                     b.Property<string>("Name")
                         .IsRequired()
@@ -639,6 +663,9 @@ namespace TravelAgency.DataBase.Migrations
 
                     b.Property<Guid>("ImageId")
                         .HasColumnType("uuid");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean");
 
                     b.Property<string>("Name")
                         .IsRequired()

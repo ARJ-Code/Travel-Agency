@@ -4,7 +4,7 @@ using TravelAgency.Domain.Services;
 
 namespace TravelAgency.Domain;
 
-public class City : Entity
+public class City : Entity, IActivatable
 {
     public string Name { get; set; }
 
@@ -26,4 +26,6 @@ public class City : Entity
     public ICollection<Flight> OriginFlights { get; set; } = null!;
 
     public ICollection<Flight> DestinationFlights { get; set; } = null!;
+
+    public bool IsActive { get; set; } = true;
 }

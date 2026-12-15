@@ -100,6 +100,28 @@ public class Scenario
         return new Session(value.GetProperty("id").GetGuid(), value.GetProperty("token").GetString()!);
     }
 
+    // the admin of the app (of the configuration)
+    public Task<Session> AppAdmin() => Login(ApiFactory.AdminEmail, ApiFactory.AdminPassword);
+
+    // an employee of the app, registered by its admin, logged in
+    public async Task<Session> AppEmployee()
+    {
+        var email = $"{Unique("employee")}@tests.com";
+        var register = await Client(await AppAdmin()).PostAsJsonAsync("UserApp", new RegisterUserAppRequest
+        {
+            Email = email, Password = "password", Name = "Employee"
+        });
+        register.EnsureSuccessStatusCode();
+
+        return await Login(email, "password");
+    }
+
+    // PATCH {resource}/{id}/activation
+    public Task<HttpResponseMessage> SetActive(Session? session, string resource, Guid id, bool isActive)
+    {
+        return Client(session).PatchAsJsonAsync($"{resource}/{id}/activation", new ActivationRequest { IsActive = isActive });
+    }
+
     public async Task<Guid> Hotel()
     {
         return await _factory.WithContext(async context =>

@@ -10,6 +10,8 @@ using TravelAgency.Core;
 using TravelAgency.DataBase;
 using TravelAgency.DataBase.Core;
 using TravelAgency.DataBase.Queries;
+using TravelAgency.DataBase.Queries.Offers;
+using TravelAgency.DataBase.Queries.Packages;
 using TravelAgency.DataBase.Queries.Reserves;
 using TravelAgency.DataBase.Queries.Users;
 using TravelAgency.Domain;
@@ -44,19 +46,19 @@ public static class ProgramServices
         services.AddScoped<IQueryEntity<UserAgency>, UserAgencyQuery>();
         services.AddScoped<IQueryEntity<User>, UserAppQuery>();
 
-        services.AddScoped<IQueryEntity<Flight>, PublicQuery<Flight>>();
-        services.AddScoped<IQueryEntity<Excursion>, PublicQuery<Excursion>>();
-        services.AddScoped<IQueryEntity<Hotel>, PublicQuery<Hotel>>();
-        services.AddScoped<IQueryEntity<TouristActivity>, PublicQuery<TouristActivity>>();
-        services.AddScoped<IQueryEntity<Facility>, PublicQuery<Facility>>();
-        services.AddScoped<IQueryEntity<TouristPlace>, PublicQuery<TouristPlace>>();
-        services.AddScoped<IQueryEntity<City>, PublicQuery<City>>();
+        services.AddScoped<IQueryEntity<Flight>, CatalogQuery<Flight>>();
+        services.AddScoped<IQueryEntity<Excursion>, CatalogQuery<Excursion>>();
+        services.AddScoped<IQueryEntity<Hotel>, CatalogQuery<Hotel>>();
+        services.AddScoped<IQueryEntity<TouristActivity>, CatalogQuery<TouristActivity>>();
+        services.AddScoped<IQueryEntity<Facility>, CatalogQuery<Facility>>();
+        services.AddScoped<IQueryEntity<TouristPlace>, CatalogQuery<TouristPlace>>();
+        services.AddScoped<IQueryEntity<City>, CatalogQuery<City>>();
 
-        services.AddScoped<IQueryEntity<ExcursionOffer>, PublicQuery<ExcursionOffer>>();
-        services.AddScoped<IQueryEntity<HotelOffer>, PublicQuery<HotelOffer>>();
-        services.AddScoped<IQueryEntity<FlightOffer>, PublicQuery<FlightOffer>>();
+        services.AddScoped<IQueryEntity<ExcursionOffer>, ExcursionOfferQuery>();
+        services.AddScoped<IQueryEntity<HotelOffer>, HotelOfferQuery>();
+        services.AddScoped<IQueryEntity<FlightOffer>, FlightOfferQuery>();
 
-        services.AddScoped<IQueryEntity<Package>, PublicQuery<Package>>();
+        services.AddScoped<IQueryEntity<Package>, PackageQuery>();
 
         services.AddScoped<IQueryEntity<ReserveTicket>, ReserveQuery<ReserveTicket>>();
         services.AddScoped<IQueryEntity<ReserveTourist>, ReserveQuery<ReserveTourist>>();
@@ -73,6 +75,7 @@ public static class ProgramServices
         services.AddScoped<ITouristActivityService, TouristActivityService>();
         services.AddScoped<IFacilityService, FacilityService>();
         services.AddScoped<ICityService, CityService>();
+        services.AddScoped(typeof(ICatalogActivationService<>), typeof(CatalogActivationService<>));
 
         services.AddScoped<IOfferService<HotelOffer>, OfferService<HotelOffer>>();
         services.AddScoped<IOfferService<ExcursionOffer>, OfferService<ExcursionOffer>>();

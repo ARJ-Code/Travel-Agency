@@ -27,6 +27,19 @@ follows [Semantic Versioning](https://semver.org/).
   starts, or the sale of one without dates ends), so a package of offers
   without dates and without `saleUntil` never expires.
 
+- Activation instead of deletion: cities, tourist places and activities,
+  hotels, flights, excursions, facilities, offers and packages have
+  `isActive` (`true` for the existing rows) and `PATCH
+  /{Resource}/{id}/activation` with `{ "isActive": bool }`. The catalog is
+  switched by the users of the app, offers and packages by the admins and
+  managers of their agency (403 otherwise); the package of a single offer
+  follows its offer (400). Anonymous users, tourists and other agencies only
+  see what can be sold: active offers of active services, and active packages
+  whose offers all are; their managers and the users of the app also see the
+  inactive ones (`$filter=isActive eq false`). A reserve of anything else is
+  rejected with 400 ("The offer is not available", "The package is not
+  available"). Deactivating keeps the existing reserves.
+
 - Spanish: with `Accept-Language: es` (or `?culture=es`) every message of
   the API is in Spanish: the errors of the services (`detail`), the
   validation messages with the names of the fields, and the titles of the

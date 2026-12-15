@@ -70,4 +70,11 @@ public abstract class OfferController<TOffer, TRequest> : TravelAgencyController
         var user = CurrentUser;
         return ToResponse(await _offerService.DeleteOffer(id, user!));
     }
+
+    [HttpPatch("{id}/activation")]
+    public async Task<IActionResult> Activation(Guid id, [FromBody] ActivationRequest request)
+    {
+        var user = CurrentUser;
+        return ToResponse(await _offerService.SetActive(id, request.IsActive!.Value, user!));
+    }
 }

@@ -3,7 +3,7 @@ using TravelAgency.Domain.Offers;
 
 namespace TravelAgency.Domain.Services;
 
-public class Flight : Entity
+public class Flight : Entity, IActivatable
 {
     public Flight(string company, long duration, Guid originId, Guid destinationId)
     {
@@ -26,4 +26,6 @@ public class Flight : Entity
     public City Destination { get; set; } = null!;
 
     public ICollection<FlightOffer> Offers { get; set; } = null!;
+
+    public bool IsActive { get; set; } = true;
 }

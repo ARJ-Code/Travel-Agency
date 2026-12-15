@@ -3,7 +3,7 @@ using TravelAgency.Domain.Images;
 
 namespace TravelAgency.Domain.Services;
 
-public class TouristPlace : Entity
+public class TouristPlace : Entity, IActivatable
 {
     public TouristPlace(string name, string description, string address, Guid cityId, Guid imageId)
     {
@@ -31,4 +31,6 @@ public class TouristPlace : Entity
     public ICollection<Excursion> Excursions { get; set; } = null!;
 
     public ICollection<Hotel> Hotels { get; set; } = null!;
+
+    public bool IsActive { get; set; } = true;
 }
