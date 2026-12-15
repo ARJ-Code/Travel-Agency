@@ -49,6 +49,24 @@ follows [Semantic Versioning](https://semver.org/).
   app read every entry, the admins and managers of an agency the ones about
   it; anyone else gets 403.
 
+- Users and agencies can be deactivated (`isActive`, `true` for the existing
+  ones). An inactive user, or a user of an inactive agency, cannot log in
+  (403 "The account is disabled" / "The agency is disabled", only after the
+  right password) nor renew, and the tokens they already have stop working:
+  401 with the same message in `detail` (within a minute on other instances
+  of the API). The offers and packages of an inactive agency are neither
+  public nor sold. Users have `createdAt` (the moment of the migration for
+  the existing ones).
+- Administration of accounts for the users of the app (`AdminApp`,
+  `EmployeeApp`; 403 for anyone else): `GET /AdminUser` (OData, paginated)
+  lists every user with `id`, `name`, `email`, `role`, `isActive`,
+  `createdAt`, `agencyId` and `agencyName`, never the password; `GET
+  /AdminAgency` every agency with `isActive`, `createdAt`, `userCount` and
+  `offerCount`. `PATCH /AdminUser/{id}/activation` and `PATCH
+  /AdminAgency/{id}/activation` with `{ "isActive": bool }`: only `AdminApp`
+  switches the users of the app, and nobody switches themselves (400). Every
+  change is in the audit log (`UserDeactivated`, `AgencyActivated`...).
+
 - Spanish: with `Accept-Language: es` (or `?culture=es`) every message of
   the API is in Spanish: the errors of the services (`detail`), the
   validation messages with the names of the fields, and the titles of the
@@ -64,6 +82,9 @@ follows [Semantic Versioning](https://semver.org/).
   the price of one person whatever the number of people.
 
 ### Changed
+
+- **Breaking:** a token whose user no longer exists answers 401 instead of
+  being accepted until it expires.
 
 - **Breaking:** a name that already exists (offers, packages, users,
   agencies, cities, hotels, flights, excursions, tourist places and

@@ -10,6 +10,7 @@ using TravelAgency.Core;
 using TravelAgency.DataBase;
 using TravelAgency.DataBase.Core;
 using TravelAgency.DataBase.Queries;
+using TravelAgency.DataBase.Queries.Admin;
 using TravelAgency.DataBase.Queries.Audit;
 using TravelAgency.DataBase.Queries.Offers;
 using TravelAgency.DataBase.Queries.Packages;
@@ -70,8 +71,12 @@ public static class ProgramServices
 
         services.AddScoped<IQueryEntity<AuditEntry>, AuditQuery>();
 
+        services.AddScoped<IQueryEntity<AdminUser>, AdminUserQuery>();
+        services.AddScoped<IQueryEntity<AdminAgency>, AdminAgencyQuery>();
+
         // Configure commands
         services.AddScoped<IAuthenticationService, AuthenticationService>();
+        services.AddScoped<IAccountAdminService, AccountAdminService>();
 
         services.AddScoped<IExcursionService, ExcursionService>();
         services.AddScoped<IHotelService, HotelService>();
@@ -97,6 +102,8 @@ public static class ProgramServices
         services.AddScoped<IAuditLog, AuditLog>();
 
         services.AddScoped<SecurityService>();
+        services.AddMemoryCache();
+        services.AddScoped<AccountStatus>();
     }
 
     public static void AddDataBase(this IServiceCollection services, IConfiguration configuration)
@@ -130,8 +137,38 @@ public static class ProgramServices
                         new SymmetricSecurityKey(
                             Encoding.UTF8.GetBytes(configuration["Jwt:Key"]!))
                 };
+                // a valid token of a user (or agency) deactivated since it was issued stops working: 401
+                // with the reason in detail, so the client can close the session and show it
+                options.Events = new JwtBearerEvents
+                {
+                    OnTokenValidated = async context =>
+                    {
+                        var user = SecurityService.User(context.Principal!);
+                        var status = context.HttpContext.RequestServices.GetRequiredService<AccountStatus>();
+                        var disabled = user is null ? null : await status.Disabled(user.Id);
+                        if (disabled is null) return;
+
+                        context.HttpContext.Items[DisabledAccount] = disabled;
+                        context.Fail(disabled);
+                    },
+                    OnChallenge = async context =>
+                    {
+                        if (context.HttpContext.Items[DisabledAccount] is not string disabled) return;
+
+                        context.HandleResponse();
+                        context.Response.StatusCode = StatusCodes.Status401Unauthorized;
+                        await context.HttpContext.RequestServices.GetRequiredService<IProblemDetailsService>()
+                            .WriteAsync(new ProblemDetailsContext
+                            {
+                                HttpContext = context.HttpContext,
+                                ProblemDetails = { Status = StatusCodes.Status401Unauthorized, Detail = disabled }
+                            });
+                    }
+                };
             });
     }
+
+    private const string DisabledAccount = "DisabledAccount";
 
     public const string AuthRateLimit = "auth";
 

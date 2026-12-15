@@ -76,6 +76,9 @@
   <data name="TouristPlaceHasExcursion" xml:space="preserve"><value>There is an excursion to this tourist place</value></data>
   <data name="PackageNotAvailable" xml:space="preserve"><value>The package is not available</value></data>
   <data name="OfferNotAvailable" xml:space="preserve"><value>The offer is not available</value></data>
+  <data name="AccountDisabled" xml:space="preserve"><value>The account is disabled</value></data>
+  <data name="AgencyDisabled" xml:space="preserve"><value>The agency is disabled</value></data>
+  <data name="CannotChangeYourOwnState" xml:space="preserve"><value>You cannot activate or deactivate your own account</value></data>
   <data name="ElementNotFound" xml:space="preserve"><value>Element not found</value></data>
   <data name="InvalidQuery" xml:space="preserve"><value>Invalid query: {0}</value></data>
   <data name="CannotBeExpanded" xml:space="preserve"><value>{0} cannot be expanded</value></data>

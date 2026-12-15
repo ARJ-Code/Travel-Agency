@@ -3,7 +3,7 @@ using TravelAgency.Domain.Users;
 
 namespace TravelAgency.Domain;
 
-public class Agency : Entity
+public class Agency : Entity, IActivatable
 {
     public Agency(string name, long faxNumber, string address)
     {
@@ -20,6 +20,9 @@ public class Agency : Entity
 
     // when it was created (UTC)
     public DateTimeOffset CreatedAt { get; set; } = DateTimeOffset.UtcNow;
+
+    // an inactive agency blocks all its users and its offers are not sold
+    public bool IsActive { get; set; } = true;
 
     public ICollection<UserAgency> Users { get; set; } = null!;
 

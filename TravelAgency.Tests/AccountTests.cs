@@ -64,7 +64,7 @@ public class AccountTests
     }
 
     [Fact]
-    public async Task A_removed_admin_cannot_register_users()
+    public async Task The_token_of_a_removed_admin_stops_working()
     {
         var admin = await _scenario.Agency();
         await _factory.WithContext(async context =>
@@ -72,13 +72,13 @@ public class AccountTests
             await context.UserAgencies.Where(u => u.Id == admin.Id).ExecuteDeleteAsync();
         });
 
-        // the token is still valid until it expires
+        // the token has not expired, but its user no longer exists
         var response = await _scenario.Client(admin).PostAsJsonAsync("UserAgency", new RegisterUserAgencyRequest
         {
             Email = $"{Scenario.Unique("user")}@tests.com", Password = "password", Name = "User",
             Role = Roles.EmployeeAgency
         });
 
-        Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
+        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
     }
 }
