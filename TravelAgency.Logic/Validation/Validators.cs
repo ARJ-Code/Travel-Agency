@@ -106,9 +106,15 @@ public abstract class OfferRequestValidator<TRequest, TOffer> : AbstractValidato
         RuleFor(x => x.Description).Text(2000);
         RuleFor(x => x.Availability).GreaterThanOrEqualTo(0);
         RuleFor(x => x.Price).GreaterThanOrEqualTo(0).PrecisionScale(18, 2, true);
-        RuleFor(x => x.StartDate).NotEmpty();
+        // fixed dates (both) or none, and then optionally the end of the sale
+        RuleFor(x => x.StartDate).NotNull().When(x => x.EndDate is not null);
+        RuleFor(x => x.EndDate).NotNull().When(x => x.StartDate is not null);
         RuleFor(x => x.EndDate).GreaterThanOrEqualTo(x => x.StartDate)
+            .When(x => x.StartDate is not null && x.EndDate is not null)
             .WithMessage("'End Date' must not be before 'Start Date'.");
+        RuleFor(x => x.SaleUntil).Null().When(x => x.StartDate is not null)
+            .WithMessage("An offer with dates has no 'Sale Until'.");
+        RuleFor(x => x.SaleUntil).GreaterThan(_ => DateTimeOffset.UtcNow).When(x => x.SaleUntil is not null);
         RuleFor(x => x.ImageId).NotEmpty();
         RuleFor(x => x.Facilities).NotNull();
     }
@@ -161,6 +167,7 @@ public abstract class ReserveRequestValidator<TRequest, TReserve, TPayment> : Ab
         RuleFor(x => x.UserIdentities).NotEmpty()
             .WithMessage("A reserve must have at least one person.");
         RuleForEach(x => x.UserIdentities).SetValidator(new UserIdentityRequestValidator());
+        RuleFor(x => x.TravelDate).GreaterThan(_ => DateTimeOffset.UtcNow).When(x => x.TravelDate is not null);
     }
 }
 

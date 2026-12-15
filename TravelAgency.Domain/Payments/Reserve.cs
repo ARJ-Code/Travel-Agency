@@ -15,6 +15,9 @@ public class Reserve : Entity
 
     public int Quantity { get; set; }
 
+    // the date of the trip chosen by the tourist, for a package without dates (null otherwise)
+    public DateTimeOffset? TravelDate { get; set; }
+
     // when it was created (UTC)
     public DateTimeOffset CreatedAt { get; set; } = DateTimeOffset.UtcNow;
 

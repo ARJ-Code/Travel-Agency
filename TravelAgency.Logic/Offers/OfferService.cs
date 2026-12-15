@@ -160,8 +160,11 @@ public class OfferService<T> : IOfferService<T> where T : Offer
 
     private static bool CheckValidity(OfferRequest<T> offer)
     {
-        return offer.Availability >= 0 && offer.Price >= 0 && offer.StartDate <= offer.EndDate &&
-               Helpers.ValidDate(offer.StartDate);
+        var dates = offer.StartDate is null
+            ? offer.EndDate is null && (offer.SaleUntil is null || Helpers.ValidDate(offer.SaleUntil.Value))
+            : offer.EndDate >= offer.StartDate && offer.SaleUntil is null && Helpers.ValidDate(offer.StartDate.Value);
+
+        return offer.Availability >= 0 && offer.Price >= 0 && dates;
     }
 
     // an offer cannot change while it is in a package (other than its own) or reserved

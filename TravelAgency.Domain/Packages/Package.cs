@@ -52,9 +52,19 @@ public class Package : Entity
     private IEnumerable<Offer> Offers() =>
         HotelOffers.Cast<Offer>().Concat(ExcursionOffers).Concat(FlightOffers);
 
-    // when its first offer starts (a package has at least one offer)
-    public DateTimeOffset StartDate() => Offers().Min(o => o.StartDate);
+    // when its first offer with dates starts (null if no offer has dates)
+    public DateTimeOffset? StartDate() => Offers().Min(o => o.StartDate);
 
-    // when its last offer ends
-    public DateTimeOffset EndDate() => Offers().Max(o => o.EndDate);
+    // when its last offer with dates ends
+    public DateTimeOffset? EndDate() => Offers().Max(o => o.EndDate);
+
+    // a package expires when any of its offers does: the first one with dates starts, or the sale of
+    // one without dates ends. A package of offers without dates and without end of sale never expires.
+    public bool IsExpired(DateTimeOffset now) => Offers().Any(o => o.IsExpired(now));
+
+    // without any offer with dates, the tourist chooses the date of the trip
+    public bool HasDates() => Offers().Any(o => o.HasDates());
+
+    // the first end of sale of its offers without dates
+    public DateTimeOffset? SaleUntil() => Offers().Min(o => o.SaleUntil);
 }

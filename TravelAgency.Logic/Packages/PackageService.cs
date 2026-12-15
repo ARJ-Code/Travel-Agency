@@ -135,7 +135,7 @@ public class PackageService : IPackageService
             if (offer is null) return new NotFound<Package>("Hotel offer not found");
             if (offer.AgencyId != agencyId) return new Forbidden<Package>("You don't have permissions");
 
-            if (!Helpers.ValidDate(offer.StartDate)) return new BadRequest<Package>("The offer has expired");
+            if (offer.IsExpired(DateTimeOffset.UtcNow)) return new BadRequest<Package>("The offer has expired");
 
             hotelOffers.Add(offer);
         }
@@ -148,7 +148,7 @@ public class PackageService : IPackageService
             if (offer is null) return new NotFound<Package>("Excursion offer not found");
             if (offer.AgencyId != agencyId) return new Forbidden<Package>("You don't have permissions");
 
-            if (!Helpers.ValidDate(offer.StartDate)) return new BadRequest<Package>("The offer has expired");
+            if (offer.IsExpired(DateTimeOffset.UtcNow)) return new BadRequest<Package>("The offer has expired");
 
             excursionOffers.Add(offer);
         }
@@ -161,7 +161,7 @@ public class PackageService : IPackageService
             if (offer is null) return new NotFound<Package>("Flight offer not found");
             if (offer.AgencyId != agencyId) return new Forbidden<Package>("You don't have permissions");
 
-            if (!Helpers.ValidDate(offer.StartDate)) return new BadRequest<Package>("The offer has expired");
+            if (offer.IsExpired(DateTimeOffset.UtcNow)) return new BadRequest<Package>("The offer has expired");
 
             flightOffers.Add(offer);
         }
