@@ -34,6 +34,7 @@ using TravelAgency.Logic.Offers;
 using TravelAgency.Logic.Packages;
 using TravelAgency.Logic.Reactions;
 using TravelAgency.Logic.Reserves;
+using TravelAgency.Logic.Tourists;
 using TravelAgency.Logic.Services;
 
 namespace TravelAgency.Api;
@@ -49,6 +50,7 @@ public static class ProgramServices
         // Configure queries
         services.AddScoped<IQueryEntity<UserAgency>, UserAgencyQuery>();
         services.AddScoped<IQueryEntity<User>, UserAppQuery>();
+        services.AddScoped<IQueryEntity<Traveler>, TravelerQuery>();
 
         services.AddScoped<IQueryEntity<Flight>, CatalogQuery<Flight>>();
         services.AddScoped<IQueryEntity<Excursion>, CatalogQuery<Excursion>>();
@@ -77,6 +79,7 @@ public static class ProgramServices
         // Configure commands
         services.AddScoped<IAuthenticationService, AuthenticationService>();
         services.AddScoped<IAccountAdminService, AccountAdminService>();
+        services.AddScoped<ITouristService, TouristService>();
 
         services.AddScoped<IExcursionService, ExcursionService>();
         services.AddScoped<IHotelService, HotelService>();

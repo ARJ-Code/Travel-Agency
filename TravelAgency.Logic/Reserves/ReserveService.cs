@@ -12,6 +12,8 @@ using TravelAgency.Logic.Response;
 
 namespace TravelAgency.Logic.Reserves;
 
+public record ReservePeople(UserIdentityRequest Payer, List<UserIdentityRequest> Travelers);
+
 public abstract class ReserveService<T1, T2> : IReserveService<T1, T2> where T1 : Reserve where T2 : Payment
 {
     protected readonly TravelAgencyContext Context;
@@ -26,10 +28,14 @@ public abstract class ReserveService<T1, T2> : IReserveService<T1, T2> where T1 
 
     public async Task<ApiResponse<IdResponse>> CreateReserve(ReserveRequest<T1, T2> request, UserBasic userBasic)
     {
-        if (request.UserIdentities.Count == 0)
+        var resolved = await People(request, userBasic);
+        if (!resolved.Ok) return resolved.ConvertApiResponse<IdResponse>();
+        var (payer, people) = resolved.Value!;
+
+        if (people.Count == 0)
             return new BadRequest<IdResponse>(Messages.ReserveNeedsPerson);
 
-        if (!CheckUniqueIdentity(request.UserIdentities))
+        if (!CheckUniqueIdentity(people))
             return new BadRequest<IdResponse>(Messages.RepeatedIdentities);
 
         // Everything below is one transaction: the payment, the identities and the reserve are saved
@@ -73,27 +79,27 @@ public abstract class ReserveService<T1, T2> : IReserveService<T1, T2> where T1 
         await Context.Database.ExecuteSqlInterpolatedAsync(
             $"SELECT 1 FROM \"Offers\" WHERE \"Id\" = ANY({offerIds}) ORDER BY \"Id\" FOR UPDATE");
 
-        if (!await TakePlaces(offers, request.UserIdentities.Count))
+        if (!await TakePlaces(offers, people.Count))
         {
             Logger.LogInformation("Reserve of {People} people rejected: package {PackageId} has no availability",
-                request.UserIdentities.Count, package.Id);
+                people.Count, package.Id);
             return new BadRequest<IdResponse>(Messages.NoAvailability);
         }
 
         // every person pays the package
-        var price = package.CalculatePrice() * request.UserIdentities.Count;
+        var price = package.CalculatePrice() * people.Count;
 
-        var identity = await Helpers.ManageUserIdentity(new[] { request.UserIdentity }, Context);
+        var identity = await Helpers.ManageUserIdentity(new[] { payer }, Context);
         var payment = request.Payment(identity[0].Id, price, package.Currency);
         Context.Set<T2>().Add(payment);
         await Context.SaveChangesAsync();
 
-        var reserve = request.Reserve(package.Id, payment.Id, userBasic.Id, request.UserIdentities.Count);
+        var reserve = request.Reserve(package.Id, payment.Id, userBasic.Id, people.Count);
         reserve.TravelDate = request.TravelDate?.ToUniversalTime();
         foreach (var offer in offers)
             reserve.Offers.Add(offer);
 
-        var identities = await Helpers.ManageUserIdentity(request.UserIdentities, Context);
+        var identities = await Helpers.ManageUserIdentity(people, Context);
         reserve.UserIdentities = identities;
 
         Context.Set<T1>().Add(reserve);
@@ -102,7 +108,7 @@ public abstract class ReserveService<T1, T2> : IReserveService<T1, T2> where T1 
         await transaction.CommitAsync();
 
         Logger.LogInformation("Reserve {ReserveId} of package {PackageId}: {People} people, {Price} {Currency} paid by user {UserId}",
-            reserve.Id, package.Id, request.UserIdentities.Count, price, package.Currency, userBasic.Id);
+            reserve.Id, package.Id, people.Count, price, package.Currency, userBasic.Id);
 
         return new ApiResponse<IdResponse>(new IdResponse { Id = reserve.Id });
     }
@@ -123,6 +129,11 @@ public abstract class ReserveService<T1, T2> : IReserveService<T1, T2> where T1 
             ? new BadRequest(Messages.TravelDateAfterSale)
             : new ApiResponse();
     }
+
+    // who pays and who travels: the ones of the request by default
+    internal virtual Task<ApiResponse<ReservePeople>> People(ReserveRequest<T1, T2> request, UserBasic user) =>
+        Task.FromResult(new ApiResponse<ReservePeople>(
+            new ReservePeople(request.UserIdentity!, request.UserIdentities.ToList())));
 
     private bool CheckUniqueIdentity(ICollection<UserIdentityRequest> identityRequests) =>
         identityRequests.Select(x => new { x.Name, x.Nationality, x.IdentityDocument }).Distinct().Count() ==

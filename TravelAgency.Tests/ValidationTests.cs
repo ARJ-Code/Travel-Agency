@@ -74,6 +74,29 @@ public class ValidationTests
     }
 
     [Fact]
+    public async Task The_profile_of_a_tourist_needs_a_valid_email_and_identity()
+    {
+        var tourist = await _scenario.Tourist();
+
+        var response = await _scenario.Client(tourist).PutAsJsonAsync("Tourist/me", new TouristProfileRequest
+        {
+            Name = "Tourist", Email = "not-an-email",
+            UserIdentity = new UserIdentityRequest { Name = "Person", IdentityDocument = "", Nationality = "Cuba" }
+        });
+        var traveler = await _scenario.Client(tourist).PostAsJsonAsync("Traveler", new UserIdentityRequest
+        {
+            Name = "", IdentityDocument = "document", Nationality = "Cuba"
+        });
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        var errors = (await Scenario.Value(response)).GetProperty("errors");
+        Assert.True(errors.TryGetProperty("email", out _));
+        Assert.True(errors.TryGetProperty("userIdentity.identityDocument", out _));
+        Assert.Equal(HttpStatusCode.BadRequest, traveler.StatusCode);
+        Assert.True((await Scenario.Value(traveler)).GetProperty("errors").TryGetProperty("name", out _));
+    }
+
+    [Fact]
     public async Task A_credit_card_must_be_digits()
     {
         var offer = await _scenario.HotelOffer(await _scenario.Agency());

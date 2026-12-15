@@ -109,6 +109,16 @@ public class AdminPasswordRequestValidator : AbstractValidator<AdminPasswordRequ
     }
 }
 
+public class TouristProfileRequestValidator : AbstractValidator<TouristProfileRequest>
+{
+    public TouristProfileRequestValidator()
+    {
+        RuleFor(x => x.Name).Text();
+        RuleFor(x => x.Email).Email();
+        RuleFor(x => x.UserIdentity).NotNull().SetValidator(new UserIdentityRequestValidator());
+    }
+}
+
 public class ChangePasswordRequestValidator : AbstractValidator<ChangePasswordRequest>
 {
     public ChangePasswordRequestValidator()
@@ -184,9 +194,7 @@ public abstract class ReserveRequestValidator<TRequest, TReserve, TPayment> : Ab
     protected ReserveRequestValidator()
     {
         RuleFor(x => x.Id).NotEmpty();
-        RuleFor(x => x.UserIdentity).NotNull().SetValidator(new UserIdentityRequestValidator());
-        RuleFor(x => x.UserIdentities).NotEmpty()
-            .WithMessage(_ => Messages.ValidationReserveNeedsPerson);
+        RuleFor(x => x.UserIdentity).SetValidator(new UserIdentityRequestValidator()!).When(x => x.UserIdentity is not null);
         RuleForEach(x => x.UserIdentities).SetValidator(new UserIdentityRequestValidator());
         RuleFor(x => x.TravelDate).GreaterThan(_ => DateTimeOffset.UtcNow).When(x => x.TravelDate is not null);
     }
@@ -199,11 +207,20 @@ public class ReserveTouristRequestValidator
     {
         RuleFor(x => x.CreditCard).NotEmpty().Matches("^[0-9]{12,19}$")
             .WithMessage(_ => Messages.ValidationCreditCard);
+        RuleFor(x => x.UserIdentities).NotEmpty().When(x => x.TravelerIds is not { Count: > 0 })
+            .WithMessage(_ => Messages.ValidationReserveNeedsPerson);
     }
 }
 
 public class ReserveTicketRequestValidator
-    : ReserveRequestValidator<ReserveTicketRequest, ReserveTicket, PaymentTicket>;
+    : ReserveRequestValidator<ReserveTicketRequest, ReserveTicket, PaymentTicket>
+{
+    public ReserveTicketRequestValidator()
+    {
+        RuleFor(x => x.UserIdentity).NotNull();
+        RuleFor(x => x.UserIdentities).NotEmpty().WithMessage(_ => Messages.ValidationReserveNeedsPerson);
+    }
+}
 
 public class ReactionRequestValidator : AbstractValidator<ReactionRequest>
 {
