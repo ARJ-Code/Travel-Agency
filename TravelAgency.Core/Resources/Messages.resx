@@ -165,4 +165,7 @@
   <data name="FieldCurrency" xml:space="preserve"><value>Currency</value></data>
   <data name="FieldType" xml:space="preserve"><value>Type</value></data>
   <data name="FieldFile" xml:space="preserve"><value>File</value></data>
+  <data name="PaymentsNotConfigured" xml:space="preserve"><value>Online payments are not configured</value></data>
+  <data name="PaymentProviderUnavailable" xml:space="preserve"><value>The payment provider could not be reached, try again later</value></data>
+  <data name="InvalidWebhookSignature" xml:space="preserve"><value>The signature of the event is not valid</value></data>
 </root>

@@ -8,6 +8,16 @@ follows [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- Online payments with Stripe (instead of PayPal, without Connect: the
+  platform collects every online payment and settles the agencies later).
+  Configuration `Stripe:SecretKey`, `Stripe:PublishableKey` and
+  `Stripe:WebhookSecret`; `GET /payments/config` gives the client the
+  publishable key. `POST /webhooks/stripe` receives the events of Stripe
+  (signature verified, each event handled once) and keeps the refunds of the
+  payments up to date. Payments have `provider` (`Stripe`, `Counter`),
+  `providerPaymentId`, `status`, `refundedAmount` and `paidAt`; the existing
+  ones are `Counter` and `Completed`.
+
 - `Platform:Currency` (`USD` by default): the currency of the platform. Offers,
   packages and payments store it in `currency`, next to every amount.
 - Packages expose their `price` (the offers with the discount) in OData, so

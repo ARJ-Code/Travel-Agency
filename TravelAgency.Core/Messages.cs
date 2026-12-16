@@ -127,4 +127,7 @@ public static class Messages
     public static string ValidationSaleUntilWithDates => Get(nameof(ValidationSaleUntilWithDates));
     public static string ValidationAgencyRole(string role, string other) => string.Format(Get(nameof(ValidationAgencyRole)), role, other);
     public static string ValidationReserveNeedsPerson => Get(nameof(ValidationReserveNeedsPerson));
+    public static string PaymentsNotConfigured => Get(nameof(PaymentsNotConfigured));
+    public static string PaymentProviderUnavailable => Get(nameof(PaymentProviderUnavailable));
+    public static string InvalidWebhookSignature => Get(nameof(InvalidWebhookSignature));
 }

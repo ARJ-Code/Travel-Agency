@@ -5,6 +5,7 @@ using TravelAgency.Core.Enums;
 using TravelAgency.Domain;
 using TravelAgency.Domain.Images;
 using TravelAgency.Domain.Services;
+using TravelAgency.Logic.Payments;
 using TravelAgency.Logic.Request;
 
 namespace TravelAgency.Tests.Infrastructure;
@@ -25,6 +26,35 @@ public class Scenario
     public static string Unique(string prefix) => $"{prefix}-{Guid.NewGuid():N}";
 
     public static DateTimeOffset InDays(int days) => DateTimeOffset.UtcNow.AddDays(days);
+
+    public FakePaymentGateway Payments => _factory.Payments;
+
+    // an event of Stripe signed like Stripe does (or at another time, to test old ones)
+    public Task<HttpResponseMessage> StripeEvent(string payload, DateTimeOffset? at = null,
+        string secret = ApiFactory.WebhookSecret)
+    {
+        var timestamp = (at ?? DateTimeOffset.UtcNow).ToUnixTimeSeconds();
+        var content = new StringContent(payload, System.Text.Encoding.UTF8, "application/json");
+        content.Headers.Add(StripeWebhook.SignatureHeader,
+            $"t={timestamp},v1={StripeWebhook.Sign(payload, timestamp, secret)}");
+        return Client().PostAsync("webhooks/stripe", content);
+    }
+
+    // the payload of an event of a PaymentIntent of Stripe
+    public static string PaymentIntentEvent(string type, string paymentId, string purpose, Guid reference,
+        string? eventId = null) => JsonSerializer.Serialize(new
+    {
+        id = eventId ?? $"evt_{Guid.NewGuid():N}",
+        type,
+        data = new
+        {
+            @object = new
+            {
+                id = paymentId, @object = "payment_intent", amount = 1000, currency = "usd",
+                metadata = new { purpose, reference = reference.ToString() }
+            }
+        }
+    });
 
     public HttpClient Client(Session? session = null) => Client(session?.Token);
 
