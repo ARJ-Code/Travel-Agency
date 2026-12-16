@@ -173,7 +173,7 @@ public abstract class ReserveService<T1, T2> : IReserveService<T1, T2> where T1 
             new ReservePeople(request.UserIdentity!, request.UserIdentities.ToList())));
 
     private bool CheckUniqueIdentity(ICollection<UserIdentityRequest> identityRequests) =>
-        identityRequests.Select(x => new { x.Name, x.Nationality, x.IdentityDocument }).Distinct().Count() ==
+        identityRequests.Select(x => new { x.Name, x.NationalityCode, x.IdentityDocument }).Distinct().Count() ==
         identityRequests.Count;
 
     // Reads the places reserved after the lock (the offers of the package were loaded before it) and,

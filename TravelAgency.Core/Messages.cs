@@ -116,6 +116,7 @@ public static class Messages
     public static string ValidationPhone => Get(nameof(ValidationPhone));
     public static string ValidationWebsite => Get(nameof(ValidationWebsite));
     public static string ValidationCurrency => Get(nameof(ValidationCurrency));
+    public static string ValidationCountry => Get(nameof(ValidationCountry));
     public static string ValidationDocumentType(string types) => string.Format(Get(nameof(ValidationDocumentType)), types);
     public static string ElementNotFound => Get(nameof(ElementNotFound));
     public static string InvalidQuery(string error) => string.Format(Get(nameof(InvalidQuery)), error);

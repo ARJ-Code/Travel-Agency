@@ -51,7 +51,7 @@ public class ReserveTouristService : ReserveService<ReserveTourist, PaymentOnlin
             .Where(t => t.TouristId == user.Id && ids.Contains(t.Id))
             .Select(t => new UserIdentityRequest
             {
-                Name = t.Name, IdentityDocument = t.IdentityDocument, Nationality = t.Nationality
+                Name = t.Name, IdentityDocument = t.IdentityDocument, NationalityCode = t.NationalityCode
             })
             .ToListAsync();
         if (travelers.Count != ids.Count) return new NotFound<ReservePeople>(Messages.TravelerNotFound);
@@ -60,7 +60,7 @@ public class ReserveTouristService : ReserveService<ReserveTourist, PaymentOnlin
             .Select(t => new UserIdentityRequest
             {
                 Name = t.UserIdentity.Name, IdentityDocument = t.UserIdentity.IdentityDocument,
-                Nationality = t.UserIdentity.Nationality
+                NationalityCode = t.UserIdentity.NationalityCode
             })
             .FirstAsync();
 
@@ -195,20 +195,20 @@ public class ReserveTouristService : ReserveService<ReserveTourist, PaymentOnlin
                     return new NotFound<CheckoutResponse>(Messages.TravelerNotFound);
                 people.Add(new UserIdentityRequest
                 {
-                    Name = t.Name, IdentityDocument = t.IdentityDocument, Nationality = t.Nationality
+                    Name = t.Name, IdentityDocument = t.IdentityDocument, NationalityCode = t.NationalityCode
                 });
             }
             else people.Add(person.Identity!);
         }
 
-        if (people.Select(x => new { x.Name, x.Nationality, x.IdentityDocument }).Distinct().Count() != people.Count)
+        if (people.Select(x => new { x.Name, x.NationalityCode, x.IdentityDocument }).Distinct().Count() != people.Count)
             return new BadRequest<CheckoutResponse>(Messages.RepeatedIdentities);
 
         var payer = request.UserIdentity ?? await Context.Tourists.AsNoTracking().Where(t => t.Id == user.Id)
             .Select(t => new UserIdentityRequest
             {
                 Name = t.UserIdentity.Name, IdentityDocument = t.UserIdentity.IdentityDocument,
-                Nationality = t.UserIdentity.Nationality
+                NationalityCode = t.UserIdentity.NationalityCode
             })
             .FirstAsync();
 

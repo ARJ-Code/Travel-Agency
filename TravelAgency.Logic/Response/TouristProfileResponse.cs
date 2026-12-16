@@ -1,6 +1,6 @@
 namespace TravelAgency.Logic.Response;
 
-public record IdentityResponse(Guid Id, string Name, string IdentityDocument, string Nationality);
+public record IdentityResponse(Guid Id, string Name, string IdentityDocument, string NationalityCode);
 
 // GET and PUT /Tourist/me. PUT also returns a new token (with the new name), which the client must use:
 // a new email ends the sessions open until then.

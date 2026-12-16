@@ -26,5 +26,5 @@ public class AdminUser : Entity
 
     public string? IdentityDocument { get; set; }
 
-    public string? IdentityNationality { get; set; }
+    public string? IdentityNationalityCode { get; set; }
 }

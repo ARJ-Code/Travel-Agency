@@ -19,10 +19,10 @@ public class PaginationTests
         _scenario = new Scenario(factory);
     }
 
-    // count cities of a country of their own, so the other tests do not change the numbers
+    // count cities with a name prefix of their own, so the other tests do not change the numbers
     private async Task<string> Cities(int count)
     {
-        var country = Scenario.Unique("country");
+        var prefix = Scenario.Unique("page");
         await _factory.WithContext(async context =>
         {
             var image = new Image(Scenario.Unique("image"), $"https://images.tests.com/{Guid.NewGuid():N}");
@@ -30,10 +30,10 @@ public class PaginationTests
             await context.SaveChangesAsync();
 
             for (var i = 0; i < count; i++)
-                context.Add(new City(Scenario.Unique("city"), country, image.Id));
+                context.Add(new City($"{prefix}-{i:D3}", "CU", image.Id));
             await context.SaveChangesAsync();
         });
-        return country;
+        return prefix;
     }
 
     private async Task<(HttpResponseMessage Response, JsonElement[] Items)> Get(string query)
@@ -48,9 +48,9 @@ public class PaginationTests
     [Fact]
     public async Task Without_top_a_list_is_the_first_page()
     {
-        var country = await Cities(TravelAgencyController.DefaultPageSize + 5);
+        var prefix = await Cities(TravelAgencyController.DefaultPageSize + 5);
 
-        var (_, items) = await Get($"$filter=country eq '{country}'");
+        var (_, items) = await Get($"$filter=startswith(name, '{prefix}')");
 
         Assert.Equal(TravelAgencyController.DefaultPageSize, items.Length);
     }
@@ -58,12 +58,12 @@ public class PaginationTests
     [Fact]
     public async Task Top_and_skip_walk_the_pages_without_repeating()
     {
-        var country = await Cities(25);
+        var prefix = await Cities(25);
 
         var pages = new List<string>();
         for (var skip = 0; skip < 25; skip += 10)
         {
-            var (_, items) = await Get($"$filter=country eq '{country}'&$top=10&$skip={skip}");
+            var (_, items) = await Get($"$filter=startswith(name, '{prefix}')&$top=10&$skip={skip}");
             pages.AddRange(items.Select(i => i.GetProperty("id").GetString()!));
         }
 
@@ -74,9 +74,9 @@ public class PaginationTests
     [Fact]
     public async Task Count_gives_the_total_of_the_filter_in_a_header()
     {
-        var country = await Cities(12);
+        var prefix = await Cities(12);
 
-        var (response, items) = await Get($"$filter=country eq '{country}'&$top=5&$count=true");
+        var (response, items) = await Get($"$filter=startswith(name, '{prefix}')&$top=5&$count=true");
 
         Assert.Equal(5, items.Length);
         Assert.Equal("12", response.Headers.GetValues(TravelAgencyController.TotalCountHeader).Single());

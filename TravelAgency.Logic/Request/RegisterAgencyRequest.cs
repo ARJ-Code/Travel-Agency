@@ -27,7 +27,8 @@ public class AdminAgencyRequest : AgencyContactRequest
 
     public string TaxId { get; set; } = null!;
 
-    public string Country { get; set; } = null!;
+    // ISO 3166-1 alpha-2
+    public string CountryCode { get; set; } = null!;
 }
 
 // POST auth/register/agency: the agency with its profile, its admin (email, password, name) and the
@@ -46,7 +47,8 @@ public class RegisterAgencyRequest : AgencyContactRequest
 
     public string TaxId { get; set; } = null!;
 
-    public string Country { get; set; } = null!;
+    // ISO 3166-1 alpha-2
+    public string CountryCode { get; set; } = null!;
 
     public List<Guid>? DocumentIds { get; set; }
 }

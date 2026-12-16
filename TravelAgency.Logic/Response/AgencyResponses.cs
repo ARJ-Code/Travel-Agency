@@ -15,7 +15,8 @@ public class AgencyProfileResponse
 
     public string TaxId { get; set; } = null!;
 
-    public string Country { get; set; } = null!;
+    // ISO 3166-1 alpha-2 (null: registered before it was asked)
+    public string? CountryCode { get; set; }
 
     public string Address { get; set; } = null!;
 
@@ -61,7 +62,7 @@ public record AgencyFeePaymentResponse(string? ClientSecret, decimal Amount, str
 
 // GET /Agency/{id}: what anyone sees of an approved, active agency
 public record PublicAgencyResponse(Guid Id, string Name, string? Description, string? LogoUrl, string Address,
-    string Country, string Phone, string ContactEmail, string? Website,
+    string? CountryCode, string Phone, string ContactEmail, string? Website,
     // null: the one of the platform (GET /Settings/cancellation-policy)
     List<TravelAgency.Core.CancellationTier>? CancellationPolicy);
 

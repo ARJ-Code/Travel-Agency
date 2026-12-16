@@ -11,7 +11,8 @@ public class AdminAgency : Entity
 
     public string TaxId { get; set; } = null!;
 
-    public string Country { get; set; } = null!;
+    // ISO 3166-1 alpha-2 (null: registered before it was asked)
+    public string? CountryCode { get; set; }
 
     public string Address { get; set; } = null!;
 

@@ -123,7 +123,7 @@
   <data name="FieldImageId" xml:space="preserve"><value>Imagen</value></data>
   <data name="FieldName" xml:space="preserve"><value>Nombre</value></data>
   <data name="FieldNameAgency" xml:space="preserve"><value>Nombre de la agencia</value></data>
-  <data name="FieldNationality" xml:space="preserve"><value>Nacionalidad</value></data>
+  <data name="FieldNationalityCode" xml:space="preserve"><value>Nacionalidad</value></data>
   <data name="FieldNewPassword" xml:space="preserve"><value>Contraseña nueva</value></data>
   <data name="FieldOfferId" xml:space="preserve"><value>Oferta</value></data>
   <data name="FieldOldPassword" xml:space="preserve"><value>Contraseña actual</value></data>
@@ -150,10 +150,11 @@
   <data name="ValidationPhone" xml:space="preserve"><value>Debe ser un número de teléfono</value></data>
   <data name="ValidationWebsite" xml:space="preserve"><value>Debe ser una dirección web que empiece por http:// o https://</value></data>
   <data name="ValidationCurrency" xml:space="preserve"><value>Debe ser un código de moneda de 3 letras mayúsculas (ISO 4217)</value></data>
+  <data name="ValidationCountry" xml:space="preserve"><value>Debe ser un código de país de 2 letras mayúsculas (ISO 3166-1)</value></data>
   <data name="ValidationDocumentType" xml:space="preserve"><value>Debe ser uno de: {0}</value></data>
   <data name="FieldLegalName" xml:space="preserve"><value>Razón social</value></data>
   <data name="FieldTaxId" xml:space="preserve"><value>Identificación fiscal</value></data>
-  <data name="FieldCountry" xml:space="preserve"><value>País</value></data>
+  <data name="FieldCountryCode" xml:space="preserve"><value>País</value></data>
   <data name="FieldPhone" xml:space="preserve"><value>Teléfono</value></data>
   <data name="FieldContactEmail" xml:space="preserve"><value>Correo de contacto</value></data>
   <data name="FieldWebsite" xml:space="preserve"><value>Sitio web</value></data>

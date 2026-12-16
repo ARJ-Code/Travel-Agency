@@ -8,6 +8,10 @@ follows [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- Countries of ISO 3166-1 as a read-only catalog (249, from Unicode CLDR,
+  seeded by the migrations): `GET /Country` (OData, every country in one page,
+  up to `$top=300`) and `GET /Country/{code}`, each with `code` (alpha-2),
+  `code3`, `nameEn`, `nameEs` and `currency` (ISO 4217, null for none).
 - The admin of an agency manages its managers and employees:
   `PATCH /UserAgency/{id}/activation` (`isActive`), `PUT /UserAgency/{id}`
   (`name`, `email`, `role`: `EmployeeAgency` or `ManagerAgency`) and
@@ -276,6 +280,17 @@ follows [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- **Breaking:** countries and nationalities are codes of the catalog of countries
+  (`CU`), not free text: `country` became `countryCode` in cities, agency
+  registration, `PUT /AdminAgency/{id}`, `/Agency/me`, `GET /Agency/{id}` and
+  `/AdminAgency` (null for agencies registered before it was asked), and
+  `nationality` became `nationalityCode` in identities (tourist registration,
+  reserves, checkout, travelers, `/Tourist/me`), and `identityNationality` became
+  `identityNationalityCode` in `/AdminUser`. Cities and identities expand
+  `country` / `nationality` with OData. Another text answers 400; a city also
+  validates its name and image now. The migration maps the existing texts
+  (code, alpha-3 or name in English or Spanish, in any case) and stops,
+  listing them, when one is not a country.
 - **Breaking:** online reserves are paid with Stripe and the API no longer
   receives, stores or returns card numbers (`creditCard` is gone from
   `POST /ReserveTourist`, from payments and from the database).

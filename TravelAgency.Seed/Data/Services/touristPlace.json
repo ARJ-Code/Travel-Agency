@@ -8,7 +8,7 @@
     },
     "city": {
       "name": "Denver",
-      "country": "United States"
+      "countryCode": "US"
     }
   },
   {
@@ -20,7 +20,7 @@
     },
     "city": {
       "name": "Cairns",
-      "country": "Australia"
+      "countryCode": "AU"
     }
   },
   {
@@ -32,7 +32,7 @@
     },
     "city": {
       "name": "Arusha",
-      "country": "Tanzania"
+      "countryCode": "TZ"
     }
   },
   {
@@ -44,7 +44,7 @@
     },
     "city": {
       "name": "Flagstaff",
-      "country": "United States"
+      "countryCode": "US"
     }
   },
   {
@@ -56,7 +56,7 @@
     },
     "city": {
       "name": "Paris",
-      "country": "France"
+      "countryCode": "FR"
     }
   },
   {
@@ -65,11 +65,11 @@
     "address": "Vatican City",
     "image": {
       "name": "vaticano",
-      "country": "Italy"
+      "countryCode": "IT"
     },
     "city": {
       "name": "Rome",
-      "country": "Italy"
+      "countryCode": "IT"
     }
   },
   {
@@ -81,7 +81,7 @@
     },
     "city": {
       "name": "Rome",
-      "country": "Italy"
+      "countryCode": "IT"
     }
   },
   {
@@ -93,7 +93,7 @@
     },
     "city": {
       "name": "Paris",
-      "country": "France"
+      "countryCode": "FR"
     }
   }
 ]

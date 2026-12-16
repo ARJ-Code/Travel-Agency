@@ -12,8 +12,9 @@ public class TravelerConfiguration : EntityConfiguration<Traveler>
         builder.HasOne<Tourist>().WithMany().HasForeignKey(t => t.TouristId).OnDelete(DeleteBehavior.Cascade);
         builder.Property(t => t.Name).HasMaxLength(200);
         builder.Property(t => t.IdentityDocument).HasMaxLength(50);
-        builder.Property(t => t.Nationality).HasMaxLength(100);
+        builder.HasOne(x => x.Nationality).WithMany().HasForeignKey(x => x.NationalityCode).HasPrincipalKey(c => c.Code)
+            .OnDelete(DeleteBehavior.Restrict);
         // a person once per tourist
-        builder.HasIndex(t => new { t.TouristId, t.IdentityDocument, t.Nationality }).IsUnique();
+        builder.HasIndex(t => new { t.TouristId, t.IdentityDocument, t.NationalityCode }).IsUnique();
     }
 }

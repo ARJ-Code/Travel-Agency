@@ -1,5 +1,6 @@
 using FluentValidation;
 using TravelAgency.Core;
+using TravelAgency.DataBase.Catalogs;
 using TravelAgency.Domain.Offers;
 using TravelAgency.Domain.Payments;
 using TravelAgency.Logic.Request;
@@ -21,6 +22,10 @@ public static class Rules
 
     public static IRuleBuilderOptions<T, string> Text<T>(this IRuleBuilder<T, string> rule, int maxLength = 200) =>
         rule.NotEmpty().MaximumLength(maxLength);
+
+    // the ISO 3166-1 alpha-2 code of a country of the catalog (CU)
+    public static IRuleBuilderOptions<T, string> Country<T>(this IRuleBuilder<T, string> rule) =>
+        rule.NotEmpty().Must(CountryCatalog.Exists).WithMessage(_ => Messages.ValidationCountry);
 }
 
 public class LoginRequestValidator : AbstractValidator<LoginRequest>
@@ -38,7 +43,7 @@ public class UserIdentityRequestValidator : AbstractValidator<UserIdentityReques
     {
         RuleFor(x => x.Name).Text();
         RuleFor(x => x.IdentityDocument).Text(50);
-        RuleFor(x => x.Nationality).Text(100);
+        RuleFor(x => x.NationalityCode).Country();
     }
 }
 
@@ -50,6 +55,16 @@ public class RegisterTouristRequestValidator : AbstractValidator<RegisterTourist
         RuleFor(x => x.Password).Password();
         RuleFor(x => x.Name).Text();
         RuleFor(x => x.UserIdentity).NotNull().SetValidator(new UserIdentityRequestValidator());
+    }
+}
+
+public class CityRequestValidator : AbstractValidator<CityRequest>
+{
+    public CityRequestValidator()
+    {
+        RuleFor(x => x.Name).Text();
+        RuleFor(x => x.CountryCode).Country();
+        RuleFor(x => x.ImageId).NotEqual(Guid.Empty);
     }
 }
 
@@ -77,7 +92,7 @@ public class AdminAgencyRequestValidator : AbstractValidator<AdminAgencyRequest>
         RuleFor(x => x.Name).Text();
         RuleFor(x => x.LegalName).Text();
         RuleFor(x => x.TaxId).Text(50);
-        RuleFor(x => x.Country).Text(100);
+        RuleFor(x => x.CountryCode).Country();
     }
 }
 
@@ -92,7 +107,7 @@ public class RegisterAgencyRequestValidator : AbstractValidator<RegisterAgencyRe
         RuleFor(x => x.NameAgency).Text();
         RuleFor(x => x.LegalName).Text();
         RuleFor(x => x.TaxId).Text(50);
-        RuleFor(x => x.Country).Text(100);
+        RuleFor(x => x.CountryCode).Country();
         RuleFor(x => x.DocumentIds).Must(ids => ids!.Count <= 20).When(x => x.DocumentIds is not null);
     }
 }
