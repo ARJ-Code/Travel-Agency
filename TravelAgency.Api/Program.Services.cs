@@ -90,6 +90,7 @@ public static class ProgramServices
         // Configure commands
         services.AddScoped<IAuthenticationService, AuthenticationService>();
         services.AddScoped<IAccountAdminService, AccountAdminService>();
+        services.AddScoped<IAgencyUserService, AgencyUserService>();
         services.AddScoped<ITouristService, TouristService>();
         services.AddScoped<IPaymentMethodService, PaymentMethodService>();
         services.AddScoped<IAgencyService, AgencyService>();

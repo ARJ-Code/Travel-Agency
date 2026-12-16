@@ -144,6 +144,17 @@ public class RegisterUserAgencyRequestValidator : AbstractValidator<RegisterUser
     }
 }
 
+public class UserAgencyRequestValidator : AbstractValidator<UserAgencyRequest>
+{
+    public UserAgencyRequestValidator()
+    {
+        RuleFor(x => x.Name).Text();
+        RuleFor(x => x.Email).Email();
+        RuleFor(x => x.Role).Must(role => role is Roles.EmployeeAgency or Roles.ManagerAgency)
+            .WithMessage(_ => Messages.ValidationAgencyRole(Roles.EmployeeAgency, Roles.ManagerAgency));
+    }
+}
+
 public class RegisterUserAppRequestValidator : AbstractValidator<RegisterUserAppRequest>
 {
     public RegisterUserAppRequestValidator()

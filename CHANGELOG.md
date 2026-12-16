@@ -8,6 +8,15 @@ follows [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- The admin of an agency manages its managers and employees:
+  `PATCH /UserAgency/{id}/activation` (`isActive`), `PUT /UserAgency/{id}`
+  (`name`, `email`, `role`: `EmployeeAgency` or `ManagerAgency`) and
+  `POST /UserAgency/{id}/password` (`password`), all 204. Only the users of
+  its own agency and never itself (403 for another agency, 400 to switch
+  itself, 409 for an email taken); a new email, role or password ends the
+  sessions of the user, and every change goes to the audit log of the
+  agency. `GET /UserAgency` already gives `isActive` and `createdAt` with
+  `$select`.
 - Online payments with Stripe (instead of PayPal, without Connect: the
   platform collects every online payment and settles the agencies later).
   Configuration `Stripe:SecretKey`, `Stripe:PublishableKey` and
