@@ -81,6 +81,14 @@ public class TravelAgencyContext : DbContext
 
     public DbSet<AgencyFeePayment> AgencyFeePayments { get; set; } = null!;
 
+    public DbSet<CommissionRate> CommissionRates { get; set; } = null!;
+
+    public DbSet<LedgerEntry> LedgerEntries { get; set; } = null!;
+
+    public DbSet<Settlement> Settlements { get; set; } = null!;
+
+    public DbSet<AgencyPayoutAccount> AgencyPayoutAccounts { get; set; } = null!;
+
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

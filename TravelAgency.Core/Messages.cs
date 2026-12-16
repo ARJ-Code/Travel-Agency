@@ -142,4 +142,10 @@ public static class Messages
     public static string ReserveAlreadyStarted => Get(nameof(ReserveAlreadyStarted));
     public static string RefundTooLarge(string a0) => string.Format(Get(nameof(RefundTooLarge)), a0);
     public static string ValidationCancellationPolicy => Get(nameof(ValidationCancellationPolicy));
+    public static string SettlementOverdue => Get(nameof(SettlementOverdue));
+    public static string SettlementNotFound => Get(nameof(SettlementNotFound));
+    public static string SettlementNotPayout => Get(nameof(SettlementNotPayout));
+    public static string SettlementNotCharge => Get(nameof(SettlementNotCharge));
+    public static string MissingPayoutAccount => Get(nameof(MissingPayoutAccount));
+    public static string ValidationCommissionRates => Get(nameof(ValidationCommissionRates));
 }

@@ -7,6 +7,7 @@ using TravelAgency.DataBase.Core;
 using TravelAgency.Domain;
 using TravelAgency.Logic.Core;
 using TravelAgency.Logic.Request;
+using TravelAgency.Logic.Settlements;
 
 namespace TravelAgency.Api.Controllers.Settings;
 
@@ -56,5 +57,29 @@ public class SettingsController : TravelAgencyController
     {
         var user = CurrentUser!;
         return OdataResponse(await _fees.Get(user), options);
+    }
+
+    // the commissions of the platform (percent) on online and counter sales (#16)
+    [HttpGet("commission-rates")]
+    [AllowAnonymous]
+    public async Task<IActionResult> GetCommissionRates([FromServices] ICommissionRateService rates)
+    {
+        return ToResponse(await rates.Get());
+    }
+
+    [HttpPut("commission-rates")]
+    [Authorize(Roles = Roles.AdminApp)]
+    public async Task<IActionResult> SetCommissionRates([FromBody] CommissionRatesRequest request,
+        [FromServices] ICommissionRateService rates)
+    {
+        return ToResponse(await rates.Set(request, CurrentUser!));
+    }
+
+    [HttpGet("commission-rates/history")]
+    [Authorize(Policy = Policies.App)]
+    public async Task<IActionResult> GetCommissionRateHistory(ODataQueryOptions<CommissionRate> options,
+        [FromServices] IQueryEntity<CommissionRate> history)
+    {
+        return OdataResponse(await history.Get(CurrentUser), options);
     }
 }
