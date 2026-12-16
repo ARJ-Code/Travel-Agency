@@ -17,6 +17,9 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
 {
     public const string AdminEmail = "admin@tests.com";
     public const string AdminPassword = "admin-password";
+    public const string WebhookSecret = "whsec_tests";
+
+    public FakePaymentGateway Payments => Services.GetRequiredService<FakePaymentGateway>();
 
     // the image of docker-compose.yml, so the tests need no other download
     private readonly PostgreSqlContainer _database = new PostgreSqlBuilder()
@@ -35,7 +38,14 @@ public sealed class ApiFactory : WebApplicationFactory<Program>, IAsyncLifetime
         // the tests register many users from the same address; RateLimitTests lowers it
         builder.UseSetting("RateLimiting:Auth:PermitLimit", "100000");
         // the documents of the agencies do not go to Cloudinary
-        builder.ConfigureTestServices(services => services.AddScoped<IDocumentStorage, FakeDocumentStorage>());
+        // payments do not go to Stripe; the webhooks are signed with this secret (Scenario.StripeEvent)
+        builder.UseSetting("Stripe:WebhookSecret", WebhookSecret);
+        builder.ConfigureTestServices(services =>
+        {
+            services.AddScoped<IDocumentStorage, FakeDocumentStorage>();
+            services.AddSingleton<FakePaymentGateway>();
+            services.AddSingleton<IPaymentGateway>(provider => provider.GetRequiredService<FakePaymentGateway>());
+        });
     }
 
     public async Task InitializeAsync()

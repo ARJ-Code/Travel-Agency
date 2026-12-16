@@ -576,9 +576,34 @@ namespace TravelAgency.DataBase.Migrations
                         .HasMaxLength(13)
                         .HasColumnType("character varying(13)");
 
+                    b.Property<DateTimeOffset?>("PaidAt")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<decimal>("Price")
                         .HasPrecision(18, 2)
                         .HasColumnType("numeric(18,2)");
+
+                    b.Property<string>("Provider")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasDefaultValue("Counter");
+
+                    b.Property<string>("ProviderPaymentId")
+                        .HasMaxLength(255)
+                        .HasColumnType("character varying(255)");
+
+                    b.Property<decimal>("RefundedAmount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(24)
+                        .HasColumnType("character varying(24)")
+                        .HasDefaultValue("Completed");
 
                     b.Property<Guid>("UserIdentityId")
                         .HasColumnType("uuid");
@@ -588,6 +613,9 @@ namespace TravelAgency.DataBase.Migrations
                     b.HasIndex("Id")
                         .IsUnique();
 
+                    b.HasIndex("ProviderPaymentId")
+                        .IsUnique();
+
                     b.HasIndex("UserIdentityId");
 
                     b.ToTable("Payments");
@@ -595,6 +623,25 @@ namespace TravelAgency.DataBase.Migrations
                     b.HasDiscriminator<string>("Discriminator").HasValue("Payment");
 
                     b.UseTphMappingStrategy();
+                });
+
+            modelBuilder.Entity("TravelAgency.Domain.Payments.ProcessedWebhookEvent", b =>
+                {
+                    b.Property<string>("Id")
+                        .HasMaxLength(255)
+                        .HasColumnType("character varying(255)");
+
+                    b.Property<DateTimeOffset>("ProcessedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Type")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("ProcessedWebhookEvents");
                 });
 
             modelBuilder.Entity("TravelAgency.Domain.Payments.Reserve", b =>

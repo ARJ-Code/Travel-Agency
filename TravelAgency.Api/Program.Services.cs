@@ -34,6 +34,8 @@ using TravelAgency.Logic.Core;
 using TravelAgency.Logic.Images;
 using TravelAgency.Logic.Offers;
 using TravelAgency.Logic.Packages;
+using TravelAgency.Logic.Payments;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using TravelAgency.Logic.Reactions;
 using TravelAgency.Logic.Reserves;
 using TravelAgency.Logic.Tourists;
@@ -111,6 +113,12 @@ public static class ProgramServices
         services.AddScoped<IReactionService, ReactionService>();
 
         services.AddScoped<IAuditLog, AuditLog>();
+
+        // online payments (Stripe): the gateway, the webhook and the handlers of each purpose
+        services.AddOptions<StripeOptions>().Bind(configuration.GetSection(StripeOptions.Section));
+        services.AddHttpClient<IPaymentGateway, StripeGateway>(client => client.Timeout = TimeSpan.FromSeconds(30));
+        services.AddScoped<IPaymentWebhookService, PaymentWebhookService>();
+        services.TryAddSingleton(TimeProvider.System);
 
         services.AddScoped<SecurityService>();
         services.AddMemoryCache();

@@ -165,4 +165,7 @@
   <data name="FieldCurrency" xml:space="preserve"><value>Moneda</value></data>
   <data name="FieldType" xml:space="preserve"><value>Tipo</value></data>
   <data name="FieldFile" xml:space="preserve"><value>Archivo</value></data>
+  <data name="PaymentsNotConfigured" xml:space="preserve"><value>Los pagos online no están configurados</value></data>
+  <data name="PaymentProviderUnavailable" xml:space="preserve"><value>No se pudo contactar con el proveedor de pagos, inténtalo más tarde</value></data>
+  <data name="InvalidWebhookSignature" xml:space="preserve"><value>La firma del evento no es válida</value></data>
 </root>

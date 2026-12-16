@@ -122,6 +122,8 @@ environment variables (`Section__Key`).
 | `Admin:User`, `Admin:Password` | Credentials of the app admin |
 | `Cloudinary:Cloud`, `Cloudinary:ApiKey`, `Cloudinary:ApiSecret` | Image storage, and the documents of the agencies (private raw files) |
 | `Cors:Origins` | Origins of the client (default `http://localhost:3000`) |
+| `Stripe:SecretKey`, `Stripe:PublishableKey` | Online payments with Stripe (`sk_test_...`/`pk_test_...` in development). Without them the API starts, but online payments answer 400 |
+| `Stripe:WebhookSecret` | Signing secret (`whsec_...`) of the webhook `POST /webhooks/stripe`. Locally: `stripe listen --forward-to localhost:5080/webhooks/stripe` prints it |
 
 ## API
 
