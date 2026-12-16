@@ -30,4 +30,7 @@ public class AgencyFeePayment : Entity
     public DateTimeOffset CreatedAt { get; set; } = DateTimeOffset.UtcNow;
 
     public DateTimeOffset? PaidAt { get; set; }
+
+    // save the method of this payment for the next charges of the agency
+    public bool SavePaymentMethod { get; set; }
 }

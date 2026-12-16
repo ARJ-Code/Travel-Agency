@@ -26,7 +26,7 @@ public interface ISettlementService
     // a user of the app records the transfer of a payout
     Task<ApiResponse<SettlementResponse>> MarkPaid(Guid id, SettlementPaidRequest request, UserBasic user);
 
-    Task<ApiResponse<SettlementChargeResponse>> CreateCharge(Guid id, UserBasic user);
+    Task<ApiResponse<SettlementChargeResponse>> CreateCharge(Guid id, UserBasic user, Agencies.AgencyPaymentRequest request);
 
     Task<ApiResponse<SettlementResponse>> ConfirmCharge(Guid id, UserBasic user);
 
@@ -46,11 +46,13 @@ public class SettlementService : ISettlementService
     private readonly PlatformOptions _platform;
     private readonly TimeProvider _time;
     private readonly ILogger<SettlementService> _logger;
+    private readonly Agencies.AgencyPaymentMethods _methods;
 
     public SettlementService(TravelAgencyContext context, ILedger ledger, IPaymentGateway gateway,
         AccountStatus accountStatus, IAuditLog audit, IOptions<PlatformOptions> platform, TimeProvider time,
-        ILogger<SettlementService> logger)
+        ILogger<SettlementService> logger, Agencies.AgencyPaymentMethods methods)
     {
+        _methods = methods;
         _context = context;
         _ledger = ledger;
         _gateway = gateway;
@@ -224,7 +226,9 @@ public class SettlementService : ISettlementService
         return await _context.Settlements.FirstOrDefaultAsync(s => s.Id == id && s.AgencyId == agencyId);
     }
 
-    public async Task<ApiResponse<SettlementChargeResponse>> CreateCharge(Guid id, UserBasic user)
+    // a new PaymentIntent of the charge (a previous one is cancelled): a saved method is charged at once
+    public async Task<ApiResponse<SettlementChargeResponse>> CreateCharge(Guid id, UserBasic user,
+        Agencies.AgencyPaymentRequest request)
     {
         var settlement = await OwnCharge(id, user);
         if (settlement is null) return new NotFound<SettlementChargeResponse>(Messages.SettlementNotFound);
@@ -242,20 +246,28 @@ public class SettlementService : ISettlementService
                     return new Conflict<SettlementChargeResponse>(Messages.SettlementNotCharge);
                 }
 
-                if (existing.Status != GatewayPaymentStatus.Canceled && existing.ClientSecret is not null)
-                    return new ApiResponse<SettlementChargeResponse>(
-                        new SettlementChargeResponse(existing.ClientSecret, -settlement.Amount, settlement.Currency));
+                if (existing.Status != GatewayPaymentStatus.Canceled) await _gateway.CancelPayment(settlement.ProviderPaymentId);
             }
 
+            var options = await _methods.Resolve(settlement.AgencyId, request);
+            if (!options.Ok) return options.ConvertApiResponse<SettlementChargeResponse>();
+            var (customer, method) = options.Value;
+
+            settlement.SavePaymentMethod = request.SavePaymentMethod && method is null;
             var created = await _gateway.CreatePayment(new CreatePaymentRequest(-settlement.Amount, settlement.Currency,
                 $"Settlement {settlement.Id}", new Dictionary<string, string>
                 {
                     ["purpose"] = PaymentPurposes.Settlement, ["reference"] = settlement.Id.ToString()
-                }));
+                }, customer, method, settlement.SavePaymentMethod));
+            if (created.Status == GatewayPaymentStatus.Failed)
+                return new BadRequest<SettlementChargeResponse>(Messages.PaymentFailed(created.FailureMessage ?? ""));
+
             settlement.ProviderPaymentId = created.Id;
             await _context.SaveChangesAsync();
+
+            var paid = created.Status == GatewayPaymentStatus.Succeeded && (await Settled(settlement.Id)).Ok;
             return new ApiResponse<SettlementChargeResponse>(
-                new SettlementChargeResponse(created.ClientSecret!, -settlement.Amount, settlement.Currency));
+                new SettlementChargeResponse(created.ClientSecret, -settlement.Amount, settlement.Currency, paid));
         }
         catch (PaymentGatewayException e)
         {
@@ -310,6 +322,8 @@ public class SettlementService : ISettlementService
             settlement.PaidAt = _time.GetUtcNow();
             await _context.SaveChangesAsync();
             _accountStatus.ForgetAgency(settlement.AgencyId);
+            if (settlement.SavePaymentMethod && payment.PaymentMethodId is not null)
+                await _methods.Save(settlement.AgencyId, payment.PaymentMethodId);
             _logger.LogInformation("Agency {AgencyId} paid settlement {SettlementId}: {Amount} {Currency}",
                 settlement.AgencyId, id, -settlement.Amount, settlement.Currency);
         }

@@ -66,6 +66,9 @@ public class Agency : Entity, IActivatable
     // its own cancellation policy (#15), or null for the one of the platform
     public List<CancellationTier>? CancellationPolicy { get; set; }
 
+    // the customer of the agency in Stripe, for its saved payment methods
+    public string? StripeCustomerId { get; set; }
+
     // when its admin asked to be settled before the end of the month (#16), until the app settles it
     public DateTimeOffset? SettlementRequestedAt { get; set; }
 

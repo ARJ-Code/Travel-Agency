@@ -62,4 +62,5 @@ public class SettlementResponse
 }
 
 // POST /Agency/me/settlements/{id}/payment: the client pays the charge with Stripe.js
-public record SettlementChargeResponse(string ClientSecret, decimal Amount, string Currency);
+// paid: a saved method was charged at once
+public record SettlementChargeResponse(string? ClientSecret, decimal Amount, string Currency, bool Paid);
