@@ -271,8 +271,6 @@ public class ReserveTouristRequestValidator
 {
     public ReserveTouristRequestValidator()
     {
-        RuleFor(x => x.CreditCard).NotEmpty().Matches("^[0-9]{12,19}$")
-            .WithMessage(_ => Messages.ValidationCreditCard);
         RuleFor(x => x.UserIdentities).NotEmpty().When(x => x.TravelerIds is not { Count: > 0 })
             .WithMessage(_ => Messages.ValidationReserveNeedsPerson);
     }

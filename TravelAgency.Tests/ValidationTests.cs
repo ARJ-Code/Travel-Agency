@@ -97,22 +97,6 @@ public class ValidationTests
     }
 
     [Fact]
-    public async Task A_credit_card_must_be_digits()
-    {
-        var offer = await _scenario.HotelOffer(await _scenario.Agency());
-        var tourist = await _scenario.Tourist();
-
-        var response = await _scenario.Client(tourist).PostAsJsonAsync("ReserveTourist", new ReserveTouristRequest
-        {
-            Id = offer, IsSingleOffer = true, CreditCard = "not-a-card", UserIdentity = Scenario.Identity(),
-            UserIdentities = [Scenario.Identity()]
-        });
-
-        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
-        Assert.True((await Scenario.Value(response)).GetProperty("errors").TryGetProperty("creditCard", out _));
-    }
-
-    [Fact]
     public async Task A_valid_request_reaches_the_service()
     {
         var response = await _scenario.Client().PostAsJsonAsync("auth/register/tourist", new RegisterTouristRequest

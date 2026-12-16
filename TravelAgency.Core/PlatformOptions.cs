@@ -12,5 +12,8 @@ public class PlatformOptions
     // dates are grouped by day, week or month. Dates are stored and sent in UTC.
     public string TimeZone { get; set; } = "UTC";
 
+    // how long an online reserve holds its places while the tourist pays
+    public int ReserveHoldMinutes { get; set; } = 15;
+
     public TimeZoneInfo TimeZoneInfo() => System.TimeZoneInfo.FindSystemTimeZoneById(TimeZone);
 }

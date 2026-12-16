@@ -1,17 +1,31 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
 using TravelAgency.Core;
 using TravelAgency.DataBase;
 using TravelAgency.Domain.Packages;
 using TravelAgency.Domain.Payments;
+using TravelAgency.Logic.Core;
+using TravelAgency.Logic.Payments;
 using TravelAgency.Logic.Request;
+using TravelAgency.Logic.Response;
 
 namespace TravelAgency.Logic.Reserves;
 
-public class ReserveTouristService : ReserveService<ReserveTourist, PaymentOnline>
+// Online reserves: created PendingPayment with a PaymentIntent of Stripe, holding their places until
+// ExpiresAt; confirmed when Stripe says they are paid (the client confirms, the webhook too).
+public class ReserveTouristService : ReserveService<ReserveTourist, PaymentOnline>, IReserveTouristService
 {
-    public ReserveTouristService(TravelAgencyContext context, ILogger<ReserveTouristService> logger) : base(context, logger)
+    private readonly IPaymentGateway _gateway;
+    private readonly PlatformOptions _platform;
+    private readonly TimeProvider _time;
+
+    public ReserveTouristService(TravelAgencyContext context, ILogger<ReserveTouristService> logger,
+        IPaymentGateway gateway, IOptions<PlatformOptions> platform, TimeProvider time) : base(context, logger)
     {
+        _gateway = gateway;
+        _platform = platform.Value;
+        _time = time;
     }
 
     internal override Task<bool> CheckPermissions(UserBasic user, Package _)
@@ -46,5 +60,180 @@ public class ReserveTouristService : ReserveService<ReserveTourist, PaymentOnlin
             .FirstAsync();
 
         return new ApiResponse<ReservePeople>(new ReservePeople(payer, (request.UserIdentities ?? []).Concat(travelers).ToList()));
+    }
+
+    internal override async Task<ApiResponse<ReserveResponse>> Created(ReserveTourist reserve, PaymentOnline payment,
+        ReserveRequest<ReserveTourist, PaymentOnline> request, UserBasic user)
+    {
+        reserve.Status = ReserveStatus.PendingPayment;
+        reserve.ExpiresAt = _time.GetUtcNow().AddMinutes(_platform.ReserveHoldMinutes);
+
+        var paymentRequest = await PaymentRequest(reserve, payment, request as ReserveTouristRequest, user);
+        if (!paymentRequest.Ok) return paymentRequest.ConvertApiResponse<ReserveResponse>();
+
+        GatewayPayment created;
+        try
+        {
+            created = await _gateway.CreatePayment(paymentRequest.Value!);
+        }
+        catch (PaymentGatewayException e)
+        {
+            return new BadRequest<ReserveResponse>(e.Message);
+        }
+
+        payment.ProviderPaymentId = created.Id;
+
+        // a saved method (#40) may be charged at once
+        if (created.Status == GatewayPaymentStatus.Succeeded) MarkPaid(reserve, payment);
+        else if (created.Status == GatewayPaymentStatus.Failed)
+            return new BadRequest<ReserveResponse>(Messages.PaymentFailed(created.FailureMessage ?? ""));
+
+        return new ApiResponse<ReserveResponse>(Response(reserve, payment, created.ClientSecret));
+    }
+
+    // the PaymentIntent of a reserve: its purpose and id go in the metadata for the webhook
+    internal virtual Task<ApiResponse<CreatePaymentRequest>> PaymentRequest(ReserveTourist reserve,
+        PaymentOnline payment, ReserveTouristRequest? request, UserBasic user) =>
+        Task.FromResult(new ApiResponse<CreatePaymentRequest>(new CreatePaymentRequest(
+            payment.Price, payment.Currency, $"Reserve {reserve.Id}", Metadata(reserve))));
+
+    protected static Dictionary<string, string> Metadata(Reserve reserve) => new()
+    {
+        ["purpose"] = PaymentPurposes.Reserve, ["reference"] = reserve.Id.ToString()
+    };
+
+    private void MarkPaid(ReserveTourist reserve, PaymentOnline payment)
+    {
+        reserve.Status = ReserveStatus.Confirmed;
+        reserve.ExpiresAt = null;
+        payment.Status = PaymentStatus.Completed;
+        payment.PaidAt = _time.GetUtcNow();
+    }
+
+    public async Task<ApiResponse<ReserveResponse>> Confirm(Guid id, UserBasic user)
+    {
+        var owner = await Context.ReserveTourists.AsNoTracking().AnyAsync(r => r.Id == id && r.UserId == user.Id);
+        if (!owner) return new NotFound<ReserveResponse>(Messages.ReserveNotFound);
+
+        var settled = await Settle(id);
+        if (!settled.Ok) return settled.ConvertApiResponse<ReserveResponse>();
+
+        var (reserve, payment, gatewayPayment) = settled.Value!;
+        return reserve.Status switch
+        {
+            ReserveStatus.Confirmed => new ApiResponse<ReserveResponse>(Response(reserve, payment)),
+            ReserveStatus.Expired => new BadRequest<ReserveResponse>(Messages.ReserveExpired),
+            ReserveStatus.PendingPayment when gatewayPayment?.Status == GatewayPaymentStatus.Failed =>
+                new BadRequest<ReserveResponse>(Messages.PaymentFailed(gatewayPayment.FailureMessage ?? "")),
+            ReserveStatus.PendingPayment => new BadRequest<ReserveResponse>(Messages.PaymentNotCompleted),
+            _ => new BadRequest<ReserveResponse>(Messages.ReserveNotPending)
+        };
+    }
+
+    // The webhook: a paid reserve is confirmed (the same as Confirm, without its owner)
+    public async Task Paid(Guid id) => await Settle(id);
+
+    public async Task<int> ExpireDue(DateTimeOffset now)
+    {
+        var due = await Context.ReserveTourists.AsNoTracking()
+            .Where(r => r.Status == ReserveStatus.PendingPayment && r.ExpiresAt < now)
+            .Select(r => r.Id)
+            .ToListAsync();
+
+        var expired = 0;
+        foreach (var id in due)
+        {
+            var settled = await Settle(id, now);
+            if (settled.Ok && settled.Value!.Reserve.Status == ReserveStatus.Expired) expired++;
+        }
+
+        return expired;
+    }
+
+    // Reads the payment of a pending reserve in Stripe and moves the reserve: paid → Confirmed; not paid
+    // and out of time → Expired (the PaymentIntent is cancelled and the places released). The reserve is
+    // locked, so the client, the webhook and the expiry job settle it once.
+    private async Task<ApiResponse<(ReserveTourist Reserve, PaymentOnline Payment, GatewayPayment? Gateway)>> Settle(
+        Guid id, DateTimeOffset? expireAt = null)
+    {
+        Context.ChangeTracker.Clear();
+        await using var transaction = await Context.Database.BeginTransactionAsync();
+        await Context.Database.ExecuteSqlInterpolatedAsync($"SELECT 1 FROM \"Reserves\" WHERE \"Id\" = {id} FOR UPDATE");
+
+        var reserve = await Context.ReserveTourists.Include(r => r.Payment).Include(r => r.Offers)
+            .FirstOrDefaultAsync(r => r.Id == id);
+        if (reserve is null) return new NotFound<(ReserveTourist, PaymentOnline, GatewayPayment?)>(Messages.ReserveNotFound);
+
+        var payment = reserve.Payment;
+        if (reserve.Status != ReserveStatus.PendingPayment || payment.ProviderPaymentId is null)
+            return new((reserve, payment, null));
+
+        GatewayPayment gatewayPayment;
+        try
+        {
+            gatewayPayment = await _gateway.GetPayment(payment.ProviderPaymentId);
+        }
+        catch (PaymentGatewayException e)
+        {
+            return new BadRequest<(ReserveTourist, PaymentOnline, GatewayPayment?)>(e.Message);
+        }
+
+        if (gatewayPayment.Status == GatewayPaymentStatus.Succeeded)
+        {
+            MarkPaid(reserve, payment);
+            Logger.LogInformation("Reserve {ReserveId} paid with Stripe payment {PaymentId}: confirmed", reserve.Id,
+                payment.ProviderPaymentId);
+        }
+        else if (expireAt is not null && gatewayPayment.Status != GatewayPaymentStatus.Processing)
+        {
+            try
+            {
+                await _gateway.CancelPayment(payment.ProviderPaymentId);
+            }
+            catch (PaymentGatewayException e)
+            {
+                // paid in the last second: the next run reads it as succeeded
+                Logger.LogWarning("Payment {PaymentId} of reserve {ReserveId} could not be cancelled: {Error}",
+                    payment.ProviderPaymentId, reserve.Id, e.Message);
+                return new((reserve, payment, gatewayPayment));
+            }
+
+            reserve.Status = ReserveStatus.Expired;
+            payment.Status = PaymentStatus.Cancelled;
+            await ReleasePlaces(reserve);
+            Logger.LogInformation("Reserve {ReserveId} expired without payment: {People} places released", reserve.Id,
+                reserve.Quantity);
+        }
+
+        await Context.SaveChangesAsync();
+        await transaction.CommitAsync();
+        return new((reserve, payment, gatewayPayment));
+    }
+
+    // gives the places of a reserve back to its offers (locked, like when they were taken)
+    internal async Task ReleasePlaces(Reserve reserve)
+    {
+        var ids = reserve.Offers.Select(o => o.Id).OrderBy(o => o).ToArray();
+        await Context.Database.ExecuteSqlInterpolatedAsync(
+            $"UPDATE \"Offers\" SET \"Reserved\" = GREATEST(\"Reserved\" - {reserve.Quantity}, 0) WHERE \"Id\" = ANY({ids})");
+    }
+}
+
+// The events of Stripe of the payments of reserves
+public class ReservePaymentHandler : IPaymentEventHandler
+{
+    private readonly ReserveTouristService _reserves;
+
+    public ReservePaymentHandler(ReserveTouristService reserves)
+    {
+        _reserves = reserves;
+    }
+
+    public string Purpose => PaymentPurposes.Reserve;
+
+    public async Task Handle(PaymentEvent paymentEvent)
+    {
+        if (paymentEvent.Type == "payment_intent.succeeded" && Guid.TryParse(paymentEvent.Reference, out var id))
+            await _reserves.Paid(id);
     }
 }

@@ -17,8 +17,12 @@ public class FakePaymentGateway : IPaymentGateway
     // the next payment created with this method fails at once (a declined card)
     public const string DeclinedMethod = "pm_declined";
 
+    // Stripe cannot be reached (a test sets it and puts it back)
+    public bool Unavailable { get; set; }
+
     public Task<GatewayPayment> CreatePayment(CreatePaymentRequest request)
     {
+        if (Unavailable) throw new PaymentGatewayException("Stripe is not available");
         var id = $"pi_fake_{Guid.NewGuid():N}";
         var status = request.PaymentMethodId switch
         {
@@ -84,6 +88,10 @@ public class FakePaymentGateway : IPaymentGateway
         };
 
     public GatewayPayment Payment(string id) => _payments[id];
+
+    // the payment created for something (the reference in its metadata: a reserve, an agency...)
+    public string IdFor(Guid reference) =>
+        CreatedRequests.Single(r => r.Value.Metadata.GetValueOrDefault("reference") == reference.ToString()).Key;
 
     public void AddPaymentMethod(GatewayPaymentMethod method) => _methods[method.Id] = method;
 }

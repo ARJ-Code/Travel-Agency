@@ -26,17 +26,17 @@ public abstract class ReserveService<T1, T2> : IReserveService<T1, T2> where T1 
         Logger = logger;
     }
 
-    public async Task<ApiResponse<IdResponse>> CreateReserve(ReserveRequest<T1, T2> request, UserBasic userBasic)
+    public async Task<ApiResponse<ReserveResponse>> CreateReserve(ReserveRequest<T1, T2> request, UserBasic userBasic)
     {
         var resolved = await People(request, userBasic);
-        if (!resolved.Ok) return resolved.ConvertApiResponse<IdResponse>();
+        if (!resolved.Ok) return resolved.ConvertApiResponse<ReserveResponse>();
         var (payer, people) = resolved.Value!;
 
         if (people.Count == 0)
-            return new BadRequest<IdResponse>(Messages.ReserveNeedsPerson);
+            return new BadRequest<ReserveResponse>(Messages.ReserveNeedsPerson);
 
         if (!CheckUniqueIdentity(people))
-            return new BadRequest<IdResponse>(Messages.RepeatedIdentities);
+            return new BadRequest<ReserveResponse>(Messages.RepeatedIdentities);
 
         // Everything below is one transaction: the payment, the identities and the reserve are saved
         // together or not at all.
@@ -53,22 +53,22 @@ public abstract class ReserveService<T1, T2> : IReserveService<T1, T2> where T1 
                         p.FlightOffers.Any(o => o.Id == request.Id))
                 : p => p.Id == request.Id);
         if (package is null)
-            return new NotFound<IdResponse>(Messages.PackageNotFound);
+            return new NotFound<ReserveResponse>(Messages.PackageNotFound);
 
         if (!await CheckPermissions(userBasic, package))
-            return new Forbidden<IdResponse>(Messages.NoPermission);
+            return new Forbidden<ReserveResponse>(Messages.NoPermission);
 
         // the package, its offers and their services must be active
         if (!await Context.Packages.Where(p => p.Id == package.Id).AnyAsync(Sellable.Package))
-            return new BadRequest<IdResponse>(package.IsSingleOffer
+            return new BadRequest<ReserveResponse>(package.IsSingleOffer
                 ? Messages.OfferNotAvailable
                 : Messages.PackageNotAvailable);
 
         if (package.IsExpired(DateTimeOffset.UtcNow))
-            return new BadRequest<IdResponse>(package.IsSingleOffer ? Messages.OfferExpired : Messages.PackageExpired);
+            return new BadRequest<ReserveResponse>(package.IsSingleOffer ? Messages.OfferExpired : Messages.PackageExpired);
 
         var travelDate = CheckTravelDate(request.TravelDate, package);
-        if (!travelDate.Ok) return travelDate.ConvertApiResponse<IdResponse>();
+        if (!travelDate.Ok) return travelDate.ConvertApiResponse<ReserveResponse>();
 
         var offers = Offers(package).ToList();
 
@@ -83,7 +83,7 @@ public abstract class ReserveService<T1, T2> : IReserveService<T1, T2> where T1 
         {
             Logger.LogInformation("Reserve of {People} people rejected: package {PackageId} has no availability",
                 people.Count, package.Id);
-            return new BadRequest<IdResponse>(Messages.NoAvailability);
+            return new BadRequest<ReserveResponse>(Messages.NoAvailability);
         }
 
         // every person pays the package
@@ -105,13 +105,30 @@ public abstract class ReserveService<T1, T2> : IReserveService<T1, T2> where T1 
         Context.Set<T1>().Add(reserve);
         await Context.SaveChangesAsync();
 
+        // the online ones create their payment in Stripe: if it fails, nothing is saved
+        var created = await Created(reserve, payment, request, userBasic);
+        if (!created.Ok) return created;
+        await Context.SaveChangesAsync();
+
         await transaction.CommitAsync();
 
-        Logger.LogInformation("Reserve {ReserveId} of package {PackageId}: {People} people, {Price} {Currency} paid by user {UserId}",
-            reserve.Id, package.Id, people.Count, price, package.Currency, userBasic.Id);
+        Logger.LogInformation(
+            "Reserve {ReserveId} of package {PackageId}: {People} people, {Price} {Currency} by user {UserId}, {Status}",
+            reserve.Id, package.Id, people.Count, price, package.Currency, userBasic.Id, reserve.Status);
 
-        return new ApiResponse<IdResponse>(new IdResponse { Id = reserve.Id });
+        return created;
     }
+
+    // after saving the reserve and its payment, in the same transaction: a counter sale is paid already
+    internal virtual Task<ApiResponse<ReserveResponse>> Created(T1 reserve, T2 payment,
+        ReserveRequest<T1, T2> request, UserBasic user) =>
+        Task.FromResult(new ApiResponse<ReserveResponse>(Response(reserve, payment)));
+
+    internal static ReserveResponse Response(Reserve reserve, Payment payment, string? clientSecret = null) => new()
+    {
+        Id = reserve.Id, Status = reserve.Status, Amount = payment.Price, Currency = payment.Currency,
+        ClientSecret = clientSecret, ExpiresAt = reserve.ExpiresAt, PaymentStatus = payment.Status
+    };
 
     // the tourist chooses the date of the trip of a package without dates, within its sale; the dates
     // of the other packages are the ones of their offers

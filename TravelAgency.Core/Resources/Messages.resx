@@ -84,7 +84,6 @@
   <data name="CannotBeExpanded" xml:space="preserve"><value>{0} cannot be expanded</value></data>
   <data name="UserFieldsNeedSelect" xml:space="preserve"><value>The fields of a user must be chosen with $select</value></data>
   <data name="PasswordCannotBeSelected" xml:space="preserve"><value>The password of a user cannot be selected</value></data>
-  <data name="ValidationCreditCard" xml:space="preserve"><value>'{PropertyName}' must have between 12 and 19 digits.</value></data>
   <data name="ValidationEndBeforeStart" xml:space="preserve"><value>'{PropertyName}' must not be before '{ComparisonProperty}'.</value></data>
   <data name="ValidationSaleUntilWithDates" xml:space="preserve"><value>An offer with dates has no '{PropertyName}'.</value></data>
   <data name="ValidationAgencyRole" xml:space="preserve"><value>'{{PropertyName}}' must be {0} or {1}.</value></data>
@@ -168,4 +167,9 @@
   <data name="PaymentsNotConfigured" xml:space="preserve"><value>Online payments are not configured</value></data>
   <data name="PaymentProviderUnavailable" xml:space="preserve"><value>The payment provider could not be reached, try again later</value></data>
   <data name="InvalidWebhookSignature" xml:space="preserve"><value>The signature of the event is not valid</value></data>
+  <data name="ReserveNotFound" xml:space="preserve"><value>Reserve not found</value></data>
+  <data name="ReserveNotPending" xml:space="preserve"><value>The reserve is not waiting for its payment</value></data>
+  <data name="ReserveExpired" xml:space="preserve"><value>The time to pay the reserve ran out: its places were released</value></data>
+  <data name="PaymentNotCompleted" xml:space="preserve"><value>The payment has not been completed yet</value></data>
+  <data name="PaymentFailed" xml:space="preserve"><value>The payment failed: {0}</value></data>
 </root>

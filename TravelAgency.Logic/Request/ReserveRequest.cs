@@ -22,14 +22,12 @@ public abstract class ReserveRequest<T1, T2> where T1 : Reserve where T2 : Payme
 
 public class ReserveTouristRequest : ReserveRequest<ReserveTourist, PaymentOnline>
 {
-    public string CreditCard { get; set; } = null!;
-
     // saved travelers (/Traveler) that also travel, besides UserIdentities
     public ICollection<Guid> TravelerIds { get; set; } = [];
 
     public override PaymentOnline Payment(Guid userIdentity, decimal price, string currency)
     {
-        return new PaymentOnline(userIdentity, price, currency, CreditCard);
+        return new PaymentOnline(userIdentity, price, currency);
     }
 
     public override ReserveTourist Reserve(Guid packageId, Guid paymentId, Guid userId, int quantity)

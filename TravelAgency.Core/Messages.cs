@@ -122,7 +122,6 @@ public static class Messages
     public static string CannotBeExpanded(string name) => string.Format(Get(nameof(CannotBeExpanded)), name);
     public static string UserFieldsNeedSelect => Get(nameof(UserFieldsNeedSelect));
     public static string PasswordCannotBeSelected => Get(nameof(PasswordCannotBeSelected));
-    public static string ValidationCreditCard => Get(nameof(ValidationCreditCard));
     public static string ValidationEndBeforeStart => Get(nameof(ValidationEndBeforeStart));
     public static string ValidationSaleUntilWithDates => Get(nameof(ValidationSaleUntilWithDates));
     public static string ValidationAgencyRole(string role, string other) => string.Format(Get(nameof(ValidationAgencyRole)), role, other);
@@ -130,4 +129,9 @@ public static class Messages
     public static string PaymentsNotConfigured => Get(nameof(PaymentsNotConfigured));
     public static string PaymentProviderUnavailable => Get(nameof(PaymentProviderUnavailable));
     public static string InvalidWebhookSignature => Get(nameof(InvalidWebhookSignature));
+    public static string ReserveNotFound => Get(nameof(ReserveNotFound));
+    public static string ReserveNotPending => Get(nameof(ReserveNotPending));
+    public static string ReserveExpired => Get(nameof(ReserveExpired));
+    public static string PaymentNotCompleted => Get(nameof(PaymentNotCompleted));
+    public static string PaymentFailed(string a0) => string.Format(Get(nameof(PaymentFailed)), a0);
 }

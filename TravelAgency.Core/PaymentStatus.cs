@@ -29,3 +29,14 @@ public static class PaymentPurposes
     public const string AgencyFee = "agencyFee";
     public const string Settlement = "settlement";
 }
+
+// The state of a reserve (Reserve.Status): an online reserve holds its places while the tourist pays
+// (PendingPayment) until it is paid (Confirmed) or its time runs out (Expired); a counter sale is
+// Confirmed at once. Cancelled ones gave their places back (#15).
+public static class ReserveStatus
+{
+    public const string PendingPayment = "PendingPayment";
+    public const string Confirmed = "Confirmed";
+    public const string Cancelled = "Cancelled";
+    public const string Expired = "Expired";
+}

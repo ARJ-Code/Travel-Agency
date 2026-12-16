@@ -40,6 +40,16 @@ public class Scenario
         return Client().PostAsync("webhooks/stripe", content);
     }
 
+    // the tourist pays a reserve just created (the response of POST /ReserveTourist) in Stripe.js and
+    // confirms it; the response of the confirmation
+    public async Task<HttpResponseMessage> PayReserve(Session tourist, HttpResponseMessage created)
+    {
+        created.EnsureSuccessStatusCode();
+        var id = (await Value(created)).GetProperty("id").GetGuid();
+        Payments.Succeed(Payments.IdFor(id));
+        return await Client(tourist).PostAsync($"ReserveTourist/{id}/confirm", null);
+    }
+
     // the payload of an event of a PaymentIntent of Stripe
     public static string PaymentIntentEvent(string type, string paymentId, string purpose, Guid reference,
         string? eventId = null) => JsonSerializer.Serialize(new
@@ -66,10 +76,11 @@ public class Scenario
         return client;
     }
 
-    // the body of a successful response: the value itself, without an envelope
+    // the body of a successful response: the value itself, without an envelope (it can be read again)
     public static async Task<JsonElement> Value(HttpResponseMessage response)
     {
-        return await response.Content.ReadFromJsonAsync<JsonElement>();
+        await response.Content.LoadIntoBufferAsync();
+        return JsonDocument.Parse(await response.Content.ReadAsStringAsync()).RootElement.Clone();
     }
 
     public static UserIdentityRequest Identity() => new()
@@ -264,7 +275,7 @@ public class Scenario
     {
         return Client(tourist).PostAsJsonAsync("ReserveTourist", new ReserveTouristRequest
         {
-            Id = packageId, IsSingleOffer = false, TravelDate = travelDate, CreditCard = "4242424242424242", UserIdentity = Identity(),
+            Id = packageId, IsSingleOffer = false, TravelDate = travelDate, UserIdentity = Identity(),
             UserIdentities = Enumerable.Range(0, people).Select(_ => Identity()).ToList()
         });
     }
@@ -274,7 +285,7 @@ public class Scenario
     {
         return Client(tourist).PostAsJsonAsync("ReserveTourist", new ReserveTouristRequest
         {
-            Id = offerId, IsSingleOffer = true, TravelDate = travelDate, CreditCard = "4242424242424242", UserIdentity = Identity(),
+            Id = offerId, IsSingleOffer = true, TravelDate = travelDate, UserIdentity = Identity(),
             UserIdentities = Enumerable.Range(0, people).Select(_ => Identity()).ToList()
         });
     }

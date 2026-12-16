@@ -1,3 +1,4 @@
+using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using TravelAgency.DataBase.Core;
 using TravelAgency.Domain.Payments;
@@ -11,5 +12,8 @@ public class ReserveConfiguration : EntityConfiguration<Reserve>
         builder.HasMany(r => r.UserIdentities).WithMany(x=>x.Reserves);
         builder.HasOne(r => r.Package).WithMany(p => p.Reserves).HasForeignKey(r => r.PackageId);
         builder.HasMany(r => r.Offers).WithMany(o => o.Reserves);
+        builder.Property(r => r.Status).HasMaxLength(24).HasDefaultValue(TravelAgency.Core.ReserveStatus.Confirmed);
+        // the expiry job looks for the pending ones
+        builder.HasIndex(r => new { r.Status, r.ExpiresAt });
     }
 }

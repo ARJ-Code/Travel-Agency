@@ -1,14 +1,16 @@
+using TravelAgency.Core;
+
 namespace TravelAgency.Domain.Payments;
 
+// A payment of a tourist with Stripe: pending until Stripe confirms it. The API never sees the card.
 public class PaymentOnline : Payment
 {
-    public PaymentOnline(Guid userIdentityId, decimal price, string currency, string creditCard) :
+    public PaymentOnline(Guid userIdentityId, decimal price, string currency) :
         base(userIdentityId, price, currency)
     {
-        CreditCard = creditCard;
+        Provider = PaymentProviders.Stripe;
+        Status = PaymentStatus.Pending;
     }
-
-    public string CreditCard { get; set; }
 
     public ICollection<ReserveTourist> ReserveTourists { get; set; } = null!;
 }
