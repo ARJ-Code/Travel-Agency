@@ -351,3 +351,11 @@ public class CommissionRatesRequestValidator : AbstractValidator<TravelAgency.Lo
             .LessThan(x => x.Online).WithMessage(_ => Messages.ValidationCommissionRates);
     }
 }
+
+public class TicketCheckRequestValidator : AbstractValidator<TravelAgency.Logic.Documents.TicketCheckRequest>
+{
+    public TicketCheckRequestValidator()
+    {
+        RuleFor(x => x.Token).NotEmpty().MaximumLength(200);
+    }
+}

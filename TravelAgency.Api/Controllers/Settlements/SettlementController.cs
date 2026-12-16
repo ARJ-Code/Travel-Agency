@@ -39,6 +39,14 @@ public class SettlementController : TravelAgencyController
         return OdataSingleResponse(await _query.Get(CurrentUser), options, s => s.Id == key);
     }
 
+    // the receipt (PDF) of a settlement: its agency and the app
+    [HttpGet("{id}/receipt")]
+    [Authorize]
+    public async Task<IActionResult> Receipt(Guid id, [FromServices] TravelAgency.Logic.Documents.IDocumentService documents)
+    {
+        return ToFile(await documents.SettlementReceipt(id, CurrentUser!));
+    }
+
     // the transfer the platform made to the payout account of the agency
     [HttpPost("{id}/paid")]
     [Authorize(Policy = Policies.App)]

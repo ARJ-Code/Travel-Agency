@@ -193,4 +193,36 @@
   <data name="FieldReference" xml:space="preserve"><value>Referencia</value></data>
   <data name="FieldOnline" xml:space="preserve"><value>Comisión online</value></data>
   <data name="FieldCounter" xml:space="preserve"><value>Comisión de mostrador</value></data>
+  <data name="PdfReceipt" xml:space="preserve"><value>Comprobante</value></data>
+  <data name="PdfTicket" xml:space="preserve"><value>Boleto</value></data>
+  <data name="PdfReserve" xml:space="preserve"><value>Reserva</value></data>
+  <data name="PdfPayment" xml:space="preserve"><value>Pago</value></data>
+  <data name="PdfAgency" xml:space="preserve"><value>Agencia</value></data>
+  <data name="PdfTravelers" xml:space="preserve"><value>Viajeros</value></data>
+  <data name="PdfOffers" xml:space="preserve"><value>Ofertas</value></data>
+  <data name="PdfNumber" xml:space="preserve"><value>Número</value></data>
+  <data name="PdfDate" xml:space="preserve"><value>Fecha</value></data>
+  <data name="PdfStatus" xml:space="preserve"><value>Estado</value></data>
+  <data name="PdfPackage" xml:space="preserve"><value>Paquete</value></data>
+  <data name="PdfStarts" xml:space="preserve"><value>Comienza</value></data>
+  <data name="PdfAmount" xml:space="preserve"><value>Importe</value></data>
+  <data name="PdfRefunded" xml:space="preserve"><value>Reembolsado</value></data>
+  <data name="PdfMethod" xml:space="preserve"><value>Método</value></data>
+  <data name="PdfPaidAt" xml:space="preserve"><value>Pagado el</value></data>
+  <data name="PdfFeeReceipt" xml:space="preserve"><value>Comprobante de la cuota de registro</value></data>
+  <data name="PdfSettlementReceipt" xml:space="preserve"><value>Comprobante de liquidación</value></data>
+  <data name="PdfSettlement" xml:space="preserve"><value>Liquidación</value></data>
+  <data name="PdfUntil" xml:space="preserve"><value>Movimientos hasta</value></data>
+  <data name="PdfReference" xml:space="preserve"><value>Referencia de la transferencia</value></data>
+  <data name="PdfAccount" xml:space="preserve"><value>Cuenta de cobro</value></data>
+  <data name="PdfShowTicket" xml:space="preserve"><value>Muestra este código en la agencia</value></data>
+  <data name="PdfOnline" xml:space="preserve"><value>Online (Stripe)</value></data>
+  <data name="PdfCounter" xml:space="preserve"><value>En mostrador</value></data>
+  <data name="ReserveNotConfirmed" xml:space="preserve"><value>La reserva no está confirmada</value></data>
+  <data name="TicketInvalid" xml:space="preserve"><value>El boleto no es válido</value></data>
+  <data name="TicketAlreadyUsed" xml:space="preserve"><value>El boleto ya fue usado</value></data>
+  <data name="TicketTripEnded" xml:space="preserve"><value>El viaje del boleto ya terminó</value></data>
+  <data name="TicketCancelled" xml:space="preserve"><value>La reserva del boleto no está confirmada</value></data>
+  <data name="FeeNotPaid" xml:space="preserve"><value>La cuota de registro no se ha pagado</value></data>
+  <data name="FieldToken" xml:space="preserve"><value>Token</value></data>
 </root>

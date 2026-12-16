@@ -8,6 +8,7 @@ using TravelAgency.DataBase.Core;
 using TravelAgency.Domain.Payments;
 using TravelAgency.Logic.Core;
 using TravelAgency.Logic.Request;
+using TravelAgency.Logic.Documents;
 using TravelAgency.Logic.Reserves;
 
 namespace TravelAgency.Api.Controllers.Reserves;
@@ -79,5 +80,29 @@ public class ReserveTouristController : TravelAgencyController
         [FromServices] ICancellationService cancellations)
     {
         return ToResponse(await cancellations.CancelTourist(id, request ?? new CancelReserveRequest(), CurrentUser!));
+    }
+
+    // the receipt (PDF) of a confirmed or cancelled reserve: its tourist and its agency
+    [HttpGet("{id}/receipt")]
+    [Authorize(Policy = Policies.ReserveTouristAgency)]
+    public async Task<IActionResult> Receipt(Guid id, [FromServices] IDocumentService documents)
+    {
+        return ToFile(await documents.ReserveReceipt(id, CurrentUser!));
+    }
+
+    // the ticket (PDF) with the QR code that the agency checks
+    [HttpGet("{id}/ticket")]
+    [Authorize(Policy = Policies.ReserveTouristAgency)]
+    public async Task<IActionResult> Ticket(Guid id, [FromServices] IDocumentService documents)
+    {
+        return ToFile(await documents.Ticket(id, CurrentUser!));
+    }
+
+    // the token of the QR, for a client that draws it
+    [HttpGet("{id}/ticket/token")]
+    [Authorize(Policy = Policies.ReserveTouristAgency)]
+    public async Task<IActionResult> TicketToken(Guid id, [FromServices] IDocumentService documents)
+    {
+        return ToResponse(await documents.TicketToken(id, CurrentUser!));
     }
 }

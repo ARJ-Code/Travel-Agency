@@ -40,6 +40,9 @@ public class Reserve : Entity
     // when the trip starts: the date chosen by the tourist, or the first date of its offers
     public DateTimeOffset? StartsAt { get; set; }
 
+    // when its ticket was checked at the agency (#18)
+    public DateTimeOffset? CheckedInAt { get; set; }
+
     public Guid UserId { get; set; }
 
     public Guid PaymentId { get; set; }

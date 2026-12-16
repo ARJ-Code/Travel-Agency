@@ -851,6 +851,9 @@ namespace TravelAgency.DataBase.Migrations
                     b.Property<Guid?>("CancelledById")
                         .HasColumnType("uuid");
 
+                    b.Property<DateTimeOffset?>("CheckedInAt")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<DateTimeOffset>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
 
