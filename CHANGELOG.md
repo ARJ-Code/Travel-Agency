@@ -17,6 +17,19 @@ follows [Semantic Versioning](https://semver.org/).
   payments up to date. Payments have `provider` (`Stripe`, `Counter`),
   `providerPaymentId`, `status`, `refundedAmount` and `paidAt`; the existing
   ones are `Counter` and `Completed`.
+- Checkout of a cart: `POST /Checkout` with `items` (`id`, `isSingleOffer`,
+  `travelDate`, `people`: positions in `people`), `people` (each a saved
+  `travelerId` or a new `identity`, given once for the whole trip),
+  `userIdentity` (the payer, the tourist without it), `paymentMethodId` and
+  `savePaymentMethod`. Every item is reserved `PendingPayment` in one
+  transaction (all fit or none is made; offers of several agencies allowed,
+  one currency) and paid with one payment; answers `{ reserveIds, status,
+  amount, currency, clientSecret, expiresAt, paymentStatus }`. Any of its
+  reserves confirms (`POST /ReserveTourist/{id}/confirm`) or resumes (`GET
+  /ReserveTourist/{id}/payment`) the whole payment, and they expire together.
+  Reserves have their own `price` (the existing ones get the one of their
+  payment): commissions and refunds are per reserve, and cancelling a paid
+  item refunds only its part; cancelling a pending one cancels its checkout.
 - Saved payment methods: `POST /ReserveTourist` takes `savePaymentMethod`
   (the method is saved in Stripe when the reserve is paid) and
   `paymentMethodId` (a saved method, charged at once). `GET

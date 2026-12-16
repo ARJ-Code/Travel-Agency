@@ -44,9 +44,10 @@ public class LedgerService : ILedger, IReserveCancellationListener
         if (agencyId is null) return;
 
         var rate = await Rate(online ? CommissionKinds.Online : CommissionKinds.Counter);
-        var commission = Money.Round(payment.Price * rate / 100);
+        var price = reserve.Price > 0 ? reserve.Price : payment.Price;
+        var commission = Money.Round(price * rate / 100);
         var entry = new LedgerEntry(agencyId.Value, online ? LedgerEntryTypes.OnlineSale : LedgerEntryTypes.CounterSale,
-            payment.Price, rate, commission, online ? payment.Price - commission : -commission, payment.Currency)
+            price, rate, commission, online ? price - commission : -commission, payment.Currency)
         {
             ReserveId = reserve.Id
         };

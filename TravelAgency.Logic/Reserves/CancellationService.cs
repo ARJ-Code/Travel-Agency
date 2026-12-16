@@ -58,7 +58,7 @@ public class CancellationService : ICancellationService
         return new ApiResponse<CancellationPreviewResponse>(new CancellationPreviewResponse
         {
             CanCancel = reason is null, Reason = reason, RefundPercent = percent,
-            RefundAmount = reserve.Status == ReserveStatus.Confirmed ? PolicyRefund(reserve.Payment, percent) : 0,
+            RefundAmount = reserve.Status == ReserveStatus.Confirmed ? PolicyRefund(reserve, percent) : 0,
             Currency = reserve.Payment.Currency, StartsAt = reserve.StartsAt, Policy = reserve.CancellationPolicy
         });
     }
@@ -77,8 +77,11 @@ public class CancellationService : ICancellationService
         var byAgency = user.Role is Roles.AdminAgency or Roles.ManagerAgency;
         if (!byAgency && user.Role != Roles.Tourist) return new Forbidden<CancellationResponse>(Messages.NoPermission);
 
+        // the payment is locked: its reserves (a checkout) are confirmed, expired and refunded one at a time
+        var paymentId = await _context.Reserves.Where(r => r.Id == id).Select(r => (Guid?)r.PaymentId).FirstOrDefaultAsync();
+        if (paymentId is null) return new NotFound<CancellationResponse>(Messages.ReserveNotFound);
         await using var transaction = await _context.Database.BeginTransactionAsync();
-        await _context.Database.ExecuteSqlInterpolatedAsync($"SELECT 1 FROM \"Reserves\" WHERE \"Id\" = {id} FOR UPDATE");
+        await _context.Database.ExecuteSqlInterpolatedAsync($"SELECT 1 FROM \"Payments\" WHERE \"Id\" = {paymentId} FOR UPDATE");
 
         var reserve = await _context.Set<T>().Include(r => r.Offers).FirstOrDefaultAsync(r => r.Id == id);
         if (reserve is null || !await CanSee(reserve, user)) return new NotFound<CancellationResponse>(Messages.ReserveNotFound);
@@ -108,13 +111,27 @@ public class CancellationService : ICancellationService
             }
 
             payment.Status = PaymentStatus.Cancelled;
+
+            // the other reserves of its checkout were paid with the same payment: they are cancelled too
+            var siblings = await _context.Set<T>().Include(r => r.Offers)
+                .Where(r => r.PaymentId == reserve.PaymentId && r.Id != reserve.Id && r.Status == ReserveStatus.PendingPayment)
+                .ToListAsync();
+            foreach (var sibling in siblings)
+            {
+                sibling.Status = ReserveStatus.Cancelled;
+                sibling.ExpiresAt = null;
+                sibling.CancelledAt = now;
+                sibling.CancelledById = user.Id;
+                sibling.RefundAmount = 0;
+                await ReserveService.ReleasePlaces(_context, sibling);
+            }
         }
         else
         {
-            var refundable = payment.Price - payment.RefundedAmount;
+            var refundable = Math.Min(Price(reserve, payment), payment.Price - payment.RefundedAmount);
             refund = byAgency
                 ? request.Amount ?? refundable
-                : PolicyRefund(payment, Percent(reserve, now));
+                : Math.Min(PolicyRefund(reserve, Percent(reserve, now)), refundable);
             if (refund > refundable) return new BadRequest<CancellationResponse>(Messages.RefundTooLarge(refundable.ToString("0.00")));
 
             if (refund > 0 && payment.Provider == PaymentProviders.Stripe && payment.ProviderPaymentId is not null)
@@ -167,8 +184,12 @@ public class CancellationService : ICancellationService
     private static decimal Percent(Reserve reserve, DateTimeOffset now) =>
         reserve.StartsAt is null ? 100 : CancellationPolicy.RefundPercent(reserve.CancellationPolicy, reserve.StartsAt.Value, now);
 
-    private static decimal PolicyRefund(Payment payment, decimal percent) =>
-        Math.Min(Money.Round(payment.Price * percent / 100), payment.Price - payment.RefundedAmount);
+    private static decimal PolicyRefund(Reserve reserve, decimal percent) =>
+        Money.Round(Price(reserve, reserve is ReserveTourist t ? t.Payment : null) * percent / 100);
+
+    // what the reserve cost (before checkouts, the price of its payment)
+    private static decimal Price(Reserve reserve, Payment? payment) =>
+        reserve.Price > 0 ? reserve.Price : payment?.Price ?? 0;
 
     // its tourist, or the managers and employees of its agency
     private async Task<bool> CanSee(Reserve reserve, UserBasic user)

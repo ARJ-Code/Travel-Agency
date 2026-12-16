@@ -109,6 +109,7 @@ public abstract class ReserveService<T1, T2> : IReserveService<T1, T2> where T1 
         await Context.SaveChangesAsync();
 
         var reserve = request.Reserve(package.Id, payment.Id, userBasic.Id, people.Count);
+        reserve.Price = price;
         reserve.TravelDate = request.TravelDate?.ToUniversalTime();
         reserve.StartsAt = reserve.TravelDate ?? package.StartDate();
         // the policy of its agency now, kept with the reserve (#15)
@@ -151,7 +152,7 @@ public abstract class ReserveService<T1, T2> : IReserveService<T1, T2> where T1 
 
     // the tourist chooses the date of the trip of a package without dates, within its sale; the dates
     // of the other packages are the ones of their offers
-    private static ApiResponse CheckTravelDate(DateTimeOffset? travelDate, Package package)
+    internal static ApiResponse CheckTravelDate(DateTimeOffset? travelDate, Package package)
     {
         if (package.HasDates())
             return travelDate is null
@@ -191,7 +192,7 @@ public abstract class ReserveService<T1, T2> : IReserveService<T1, T2> where T1 
         return true;
     }
 
-    private static IEnumerable<Offer> Offers(Package package) =>
+    internal static IEnumerable<Offer> Offers(Package package) =>
         package.HotelOffers.Cast<Offer>().Concat(package.FlightOffers).Concat(package.ExcursionOffers);
 
     internal abstract Task<bool> CheckPermissions(UserBasic user, Package package);

@@ -15,6 +15,7 @@ public class ReserveConfiguration : EntityConfiguration<Reserve>
         builder.Property(r => r.Status).HasMaxLength(24).HasDefaultValue(TravelAgency.Core.ReserveStatus.Confirmed);
         builder.Property(r => r.CancellationPolicy).HasJsonConversion().HasDefaultValueSql("'[]'::jsonb");
         builder.Property(r => r.RefundAmount).HasPrecision(18, 2);
+        builder.Property(r => r.Price).HasPrecision(18, 2);
         // the expiry job looks for the pending ones
         builder.HasIndex(r => new { r.Status, r.ExpiresAt });
     }

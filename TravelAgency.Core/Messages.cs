@@ -179,4 +179,9 @@ public static class Messages
     public static string TicketTripEnded => Get(nameof(TicketTripEnded));
     public static string TicketCancelled => Get(nameof(TicketCancelled));
     public static string FeeNotPaid => Get(nameof(FeeNotPaid));
+    public static string NotAvailableItem(string a0) => string.Format(Get(nameof(NotAvailableItem)), a0);
+    public static string NoAvailabilityFor(string a0) => string.Format(Get(nameof(NoAvailabilityFor)), a0);
+    public static string CheckoutMixedCurrencies => Get(nameof(CheckoutMixedCurrencies));
+    public static string ValidationCheckoutPeople => Get(nameof(ValidationCheckoutPeople));
+    public static string ValidationCheckoutPerson => Get(nameof(ValidationCheckoutPerson));
 }

@@ -3,6 +3,8 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using TravelAgency.Core;
 using TravelAgency.DataBase;
+using TravelAgency.DataBase.Queries;
+using TravelAgency.Domain.Offers;
 using TravelAgency.Domain.Packages;
 using TravelAgency.Domain.Payments;
 using TravelAgency.Logic.Core;
@@ -97,7 +99,7 @@ public class ReserveTouristService : ReserveService<ReserveTourist, PaymentOnlin
     // the PaymentIntent of a reserve: its purpose and id go in the metadata for the webhook; with a saved
     // method, or to save it, it belongs to the customer of the tourist in Stripe
     private async Task<ApiResponse<CreatePaymentRequest>> PaymentRequest(ReserveTourist reserve,
-        PaymentOnline payment, ReserveTouristRequest? request, UserBasic user)
+        PaymentOnline payment, IOnlinePaymentOptions? request, UserBasic user)
     {
         string? customer = null;
         string? method = null;
@@ -173,6 +175,157 @@ public class ReserveTouristService : ReserveService<ReserveTourist, PaymentOnlin
         };
     }
 
+    // The cart of a tourist: every item is reserved PendingPayment in one transaction (all fit or none is
+    // made), with one payment for all of them; the confirmation, the expiry and the webhook of any of its
+    // reserves move them all
+    public async Task<ApiResponse<CheckoutResponse>> Checkout(CheckoutRequest request, UserBasic user)
+    {
+        if (user.Role != Roles.Tourist) return new Forbidden<CheckoutResponse>(Messages.NoPermission);
+
+        // the people of the trip: saved travelers (a copy of their data) or new ones
+        var travelerIds = request.People.Where(p => p.TravelerId is not null).Select(p => p.TravelerId!.Value).ToList();
+        var travelers = await Context.Travelers.AsNoTracking()
+            .Where(t => t.TouristId == user.Id && travelerIds.Contains(t.Id)).ToDictionaryAsync(t => t.Id);
+        var people = new List<UserIdentityRequest>();
+        foreach (var person in request.People)
+        {
+            if (person.TravelerId is { } travelerId)
+            {
+                if (!travelers.TryGetValue(travelerId, out var t))
+                    return new NotFound<CheckoutResponse>(Messages.TravelerNotFound);
+                people.Add(new UserIdentityRequest
+                {
+                    Name = t.Name, IdentityDocument = t.IdentityDocument, Nationality = t.Nationality
+                });
+            }
+            else people.Add(person.Identity!);
+        }
+
+        if (people.Select(x => new { x.Name, x.Nationality, x.IdentityDocument }).Distinct().Count() != people.Count)
+            return new BadRequest<CheckoutResponse>(Messages.RepeatedIdentities);
+
+        var payer = request.UserIdentity ?? await Context.Tourists.AsNoTracking().Where(t => t.Id == user.Id)
+            .Select(t => new UserIdentityRequest
+            {
+                Name = t.UserIdentity.Name, IdentityDocument = t.UserIdentity.IdentityDocument,
+                Nationality = t.UserIdentity.Nationality
+            })
+            .FirstAsync();
+
+        await using var transaction = await Context.Database.BeginTransactionAsync();
+        var now = _time.GetUtcNow();
+
+        var items = new List<(CheckoutItem Item, Package Package, List<Offer> Offers)>();
+        foreach (var item in request.Items)
+        {
+            var package = await Context.Packages
+                .Include(x => x.FlightOffers).Include(x => x.HotelOffers).Include(x => x.ExcursionOffers)
+                .FirstOrDefaultAsync(item.IsSingleOffer
+                    ? p => p.IsSingleOffer &&
+                           (p.HotelOffers.Any(o => o.Id == item.Id) || p.ExcursionOffers.Any(o => o.Id == item.Id) ||
+                            p.FlightOffers.Any(o => o.Id == item.Id))
+                    : p => p.Id == item.Id);
+            if (package is null) return new NotFound<CheckoutResponse>(Messages.PackageNotFound);
+
+            if (!await Context.Packages.Where(p => p.Id == package.Id).AnyAsync(Sellable.Package))
+                return new BadRequest<CheckoutResponse>(Messages.NotAvailableItem(package.Name));
+            if (package.IsExpired(now))
+                return new BadRequest<CheckoutResponse>(package.IsSingleOffer ? Messages.OfferExpired : Messages.PackageExpired);
+
+            var travelDate = ReserveService<ReserveTourist, PaymentOnline>.CheckTravelDate(item.TravelDate, package);
+            if (!travelDate.Ok) return travelDate.ConvertApiResponse<CheckoutResponse>();
+
+            items.Add((item, package, ReserveService<ReserveTourist, PaymentOnline>.Offers(package).ToList()));
+        }
+
+        if (items.Select(i => i.Package.Currency).Distinct().Count() > 1)
+            return new BadRequest<CheckoutResponse>(Messages.CheckoutMixedCurrencies);
+
+        // every offer of the cart locked at once, in the order of the ids, and its places taken for all the
+        // items that have it
+        var needed = items.SelectMany(i => i.Offers.Select(o => (o.Id, i.Item.People.Count)))
+            .GroupBy(x => x.Id).ToDictionary(g => g.Key, g => g.Sum(x => x.Count));
+        var offerIds = needed.Keys.ToArray();
+        await Context.Database.ExecuteSqlInterpolatedAsync(
+            $"SELECT 1 FROM \"Offers\" WHERE \"Id\" = ANY({offerIds}) ORDER BY \"Id\" FOR UPDATE");
+        var reserved = await Context.Offers.AsNoTracking().Where(o => offerIds.Contains(o.Id))
+            .ToDictionaryAsync(o => o.Id, o => o.Reserved);
+        foreach (var (_, package, offers) in items)
+            if (offers.Any(o => reserved[o.Id] + needed[o.Id] > o.Availability))
+            {
+                Logger.LogInformation("Checkout of user {UserId} rejected: package {PackageId} has no availability",
+                    user.Id, package.Id);
+                return new BadRequest<CheckoutResponse>(Messages.NoAvailabilityFor(package.Name));
+            }
+
+        foreach (var offer in items.SelectMany(i => i.Offers).DistinctBy(o => o.Id))
+            offer.Reserved = reserved[offer.Id] + needed[offer.Id];
+
+        var prices = items.Select(i => i.Package.CalculatePrice() * i.Item.People.Count).ToList();
+        var payerIdentity = await Helpers.ManageUserIdentity(new[] { payer }, Context);
+        var payment = new PaymentOnline(payerIdentity[0].Id, prices.Sum(), items[0].Package.Currency);
+        Context.PaymentsOnline.Add(payment);
+        await Context.SaveChangesAsync();
+
+        var expiresAt = now.AddMinutes(_platform.ReserveHoldMinutes);
+        var reserves = new List<ReserveTourist>();
+        for (var i = 0; i < items.Count; i++)
+        {
+            var (item, package, offers) = items[i];
+            var reserve = new ReserveTourist(package.Id, user.Id, payment.Id, item.People.Count)
+            {
+                Price = prices[i], Status = ReserveStatus.PendingPayment, ExpiresAt = expiresAt,
+                TravelDate = item.TravelDate?.ToUniversalTime()
+            };
+            reserve.StartsAt = reserve.TravelDate ?? package.StartDate();
+            var agencyId = offers[0].AgencyId;
+            reserve.CancellationPolicy = await Context.Agencies.Where(a => a.Id == agencyId)
+                .Select(a => a.CancellationPolicy).FirstOrDefaultAsync() ?? _platform.DefaultCancellationPolicy();
+            foreach (var offer in offers) reserve.Offers.Add(offer);
+            reserve.UserIdentities = await Helpers.ManageUserIdentity(item.People.Select(p => people[p]), Context);
+            Context.ReserveTourists.Add(reserve);
+            reserves.Add(reserve);
+        }
+
+        await Context.SaveChangesAsync();
+
+        var paymentRequest = await PaymentRequest(reserves[0], payment, request, user);
+        if (!paymentRequest.Ok) return paymentRequest.ConvertApiResponse<CheckoutResponse>();
+
+        GatewayPayment created;
+        try
+        {
+            created = await _gateway.CreatePayment(paymentRequest.Value! with
+            {
+                Description = $"Checkout of {reserves.Count} reserves"
+            });
+        }
+        catch (PaymentGatewayException e)
+        {
+            return new BadRequest<CheckoutResponse>(e.Message);
+        }
+
+        payment.ProviderPaymentId = created.Id;
+        if (created.Status == GatewayPaymentStatus.Succeeded)
+            foreach (var reserve in reserves) await MarkPaid(reserve, payment);
+        else if (created.Status == GatewayPaymentStatus.Failed)
+            return new BadRequest<CheckoutResponse>(Messages.PaymentFailed(created.FailureMessage ?? ""));
+
+        await Context.SaveChangesAsync();
+        await transaction.CommitAsync();
+
+        Logger.LogInformation("Checkout of user {UserId}: {Count} reserves, {Price} {Currency}, payment {PaymentId}",
+            user.Id, reserves.Count, payment.Price, payment.Currency, payment.Id);
+
+        return new ApiResponse<CheckoutResponse>(new CheckoutResponse
+        {
+            ReserveIds = reserves.Select(r => r.Id).ToList(), Status = reserves[0].Status, Amount = payment.Price,
+            Currency = payment.Currency, ClientSecret = created.ClientSecret,
+            ExpiresAt = reserves[0].Status == ReserveStatus.PendingPayment ? expiresAt : null,
+            PaymentStatus = payment.Status
+        });
+    }
+
     public async Task<ApiResponse<ReserveResponse>> Payment(Guid id, UserBasic user)
     {
         var reserve = await Context.ReserveTourists.AsNoTracking().Include(r => r.Payment)
@@ -219,12 +372,19 @@ public class ReserveTouristService : ReserveService<ReserveTourist, PaymentOnlin
         Guid id, DateTimeOffset? expireAt = null)
     {
         Context.ChangeTracker.Clear();
-        await using var transaction = await Context.Database.BeginTransactionAsync();
-        await Context.Database.ExecuteSqlInterpolatedAsync($"SELECT 1 FROM \"Reserves\" WHERE \"Id\" = {id} FOR UPDATE");
+        var paymentId = await Context.ReserveTourists.Where(r => r.Id == id).Select(r => (Guid?)r.PaymentId)
+            .FirstOrDefaultAsync();
+        if (paymentId is null) return new NotFound<(ReserveTourist, PaymentOnline, GatewayPayment?)>(Messages.ReserveNotFound);
 
-        var reserve = await Context.ReserveTourists.Include(r => r.Payment).Include(r => r.Offers)
-            .FirstOrDefaultAsync(r => r.Id == id);
-        if (reserve is null) return new NotFound<(ReserveTourist, PaymentOnline, GatewayPayment?)>(Messages.ReserveNotFound);
+        // the reserves of one payment (a checkout) move together: the payment is locked
+        await using var transaction = await Context.Database.BeginTransactionAsync();
+        await Context.Database.ExecuteSqlInterpolatedAsync(
+            $"SELECT 1 FROM \"Payments\" WHERE \"Id\" = {paymentId} FOR UPDATE");
+
+        var reserves = await Context.ReserveTourists.Include(r => r.Payment).Include(r => r.Offers)
+            .Where(r => r.PaymentId == paymentId).ToListAsync();
+        var reserve = reserves.First(r => r.Id == id);
+        var pending = reserves.Where(r => r.Status == ReserveStatus.PendingPayment).ToList();
 
         var payment = reserve.Payment;
         if (reserve.Status != ReserveStatus.PendingPayment || payment.ProviderPaymentId is null)
@@ -242,7 +402,7 @@ public class ReserveTouristService : ReserveService<ReserveTourist, PaymentOnlin
 
         if (gatewayPayment.Status == GatewayPaymentStatus.Succeeded)
         {
-            await MarkPaid(reserve, payment);
+            foreach (var paid in pending) await MarkPaid(paid, payment);
             if (payment.SavePaymentMethod && gatewayPayment.PaymentMethodId is not null)
                 await SaveMethod(reserve.UserId, gatewayPayment.PaymentMethodId);
             Logger.LogInformation("Reserve {ReserveId} paid with Stripe payment {PaymentId}: confirmed", reserve.Id,
@@ -262,11 +422,14 @@ public class ReserveTouristService : ReserveService<ReserveTourist, PaymentOnlin
                 return new((reserve, payment, gatewayPayment));
             }
 
-            reserve.Status = ReserveStatus.Expired;
             payment.Status = PaymentStatus.Cancelled;
-            await ReserveService.ReleasePlaces(Context, reserve);
-            Logger.LogInformation("Reserve {ReserveId} expired without payment: {People} places released", reserve.Id,
-                reserve.Quantity);
+            foreach (var expired in pending)
+            {
+                expired.Status = ReserveStatus.Expired;
+                await ReserveService.ReleasePlaces(Context, expired);
+                Logger.LogInformation("Reserve {ReserveId} expired without payment: {People} places released",
+                    expired.Id, expired.Quantity);
+            }
         }
 
         await Context.SaveChangesAsync();

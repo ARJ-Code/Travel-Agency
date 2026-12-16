@@ -225,4 +225,11 @@
   <data name="TicketCancelled" xml:space="preserve"><value>La reserva del boleto no está confirmada</value></data>
   <data name="FeeNotPaid" xml:space="preserve"><value>La cuota de registro no se ha pagado</value></data>
   <data name="FieldToken" xml:space="preserve"><value>Token</value></data>
+  <data name="NotAvailableItem" xml:space="preserve"><value>{0} no está disponible</value></data>
+  <data name="NoAvailabilityFor" xml:space="preserve"><value>{0} no tiene lugares para tantas personas</value></data>
+  <data name="CheckoutMixedCurrencies" xml:space="preserve"><value>Los elementos del carrito tienen monedas distintas</value></data>
+  <data name="ValidationCheckoutPeople" xml:space="preserve"><value>Cada elemento necesita personas del viaje, sin repetirlas</value></data>
+  <data name="ValidationCheckoutPerson" xml:space="preserve"><value>Cada persona es un viajero guardado o uno nuevo</value></data>
+  <data name="FieldItems" xml:space="preserve"><value>Elementos</value></data>
+  <data name="FieldPeople" xml:space="preserve"><value>Personas</value></data>
 </root>
