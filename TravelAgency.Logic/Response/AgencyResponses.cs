@@ -56,7 +56,8 @@ public class AgencyProfileResponse
 }
 
 // POST /Agency/me/fee/payment: the client pays it with Stripe.js and confirms it
-public record AgencyFeePaymentResponse(string ClientSecret, decimal Amount, string Currency);
+// paid: a saved method was charged at once (no client secret to confirm)
+public record AgencyFeePaymentResponse(string? ClientSecret, decimal Amount, string Currency, bool Paid);
 
 // GET /Agency/{id}: what anyone sees of an approved, active agency
 public record PublicAgencyResponse(Guid Id, string Name, string? Description, string? LogoUrl, string Address,

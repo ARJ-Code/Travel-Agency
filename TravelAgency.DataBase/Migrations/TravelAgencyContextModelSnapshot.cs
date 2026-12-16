@@ -239,6 +239,10 @@ namespace TravelAgency.DataBase.Migrations
                         .HasMaxLength(20)
                         .HasColumnType("character varying(20)");
 
+                    b.Property<string>("StripeCustomerId")
+                        .HasMaxLength(255)
+                        .HasColumnType("character varying(255)");
+
                     b.Property<string>("TaxId")
                         .IsRequired()
                         .HasMaxLength(50)
@@ -360,6 +364,9 @@ namespace TravelAgency.DataBase.Migrations
                         .IsRequired()
                         .HasMaxLength(255)
                         .HasColumnType("character varying(255)");
+
+                    b.Property<bool>("SavePaymentMethod")
+                        .HasColumnType("boolean");
 
                     b.Property<string>("Status")
                         .IsRequired()
@@ -1194,6 +1201,9 @@ namespace TravelAgency.DataBase.Migrations
                         .HasMaxLength(255)
                         .HasColumnType("character varying(255)");
 
+                    b.Property<bool>("SavePaymentMethod")
+                        .HasColumnType("boolean");
+
                     b.Property<string>("Status")
                         .IsRequired()
                         .HasMaxLength(16)
@@ -1254,6 +1264,9 @@ namespace TravelAgency.DataBase.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
+                    b.Property<Guid?>("AgencyId")
+                        .HasColumnType("uuid");
+
                     b.Property<DateTimeOffset>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
 
@@ -1270,7 +1283,7 @@ namespace TravelAgency.DataBase.Migrations
                         .HasMaxLength(255)
                         .HasColumnType("character varying(255)");
 
-                    b.Property<Guid>("TouristId")
+                    b.Property<Guid?>("TouristId")
                         .HasColumnType("uuid");
 
                     b.Property<string>("Type")
@@ -1281,6 +1294,9 @@ namespace TravelAgency.DataBase.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("Id")
+                        .IsUnique();
+
+                    b.HasIndex("AgencyId", "ProviderMethodId")
                         .IsUnique();
 
                     b.HasIndex("TouristId", "ProviderMethodId")
@@ -1844,11 +1860,15 @@ namespace TravelAgency.DataBase.Migrations
 
             modelBuilder.Entity("TravelAgency.Domain.Users.SavedPaymentMethod", b =>
                 {
+                    b.HasOne("TravelAgency.Domain.Agency", null)
+                        .WithMany()
+                        .HasForeignKey("AgencyId")
+                        .OnDelete(DeleteBehavior.Cascade);
+
                     b.HasOne("TravelAgency.Domain.Users.Tourist", null)
                         .WithMany()
                         .HasForeignKey("TouristId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.Cascade);
                 });
 
             modelBuilder.Entity("TravelAgency.Domain.Users.Traveler", b =>

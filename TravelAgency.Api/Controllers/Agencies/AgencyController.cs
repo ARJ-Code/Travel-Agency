@@ -91,9 +91,35 @@ public class AgencyController : TravelAgencyController
     [HttpPost("me/settlements/{id}/payment")]
     [Authorize(Roles = Roles.AdminAgency)]
     [AllowUnapprovedAgency]
-    public async Task<IActionResult> SettlementPayment(Guid id, [FromServices] ISettlementService settlements)
+    public async Task<IActionResult> SettlementPayment(Guid id, [FromBody] AgencyPaymentRequest? request,
+        [FromServices] ISettlementService settlements)
     {
-        return ToResponse(await settlements.CreateCharge(id, CurrentUser!));
+        return ToResponse(await settlements.CreateCharge(id, CurrentUser!, request ?? new AgencyPaymentRequest()));
+    }
+
+    // the payment methods the agency saved for its fee and its settlements (its admin)
+    [HttpGet("me/payment-methods")]
+    [Authorize(Roles = Roles.AdminAgency)]
+    [AllowUnapprovedAgency]
+    public async Task<IActionResult> PaymentMethods([FromServices] AgencyPaymentMethods methods)
+    {
+        return ToResponse(await methods.List(CurrentUser!));
+    }
+
+    [HttpDelete("me/payment-methods/{id}")]
+    [Authorize(Roles = Roles.AdminAgency)]
+    [AllowUnapprovedAgency]
+    public async Task<IActionResult> DeletePaymentMethod(Guid id, [FromServices] AgencyPaymentMethods methods)
+    {
+        return ToResponse(await methods.Delete(id, CurrentUser!));
+    }
+
+    [HttpPost("me/payment-methods/{id}/default")]
+    [Authorize(Roles = Roles.AdminAgency)]
+    [AllowUnapprovedAgency]
+    public async Task<IActionResult> SetDefaultPaymentMethod(Guid id, [FromServices] AgencyPaymentMethods methods)
+    {
+        return ToResponse(await methods.SetDefault(id, CurrentUser!));
     }
 
     [HttpPost("me/settlements/{id}/confirm")]
@@ -133,9 +159,9 @@ public class AgencyController : TravelAgencyController
     [HttpPost("me/fee/payment")]
     [Authorize(Roles = Roles.AdminAgency)]
     [AllowUnapprovedAgency]
-    public async Task<IActionResult> FeePayment()
+    public async Task<IActionResult> FeePayment([FromBody] AgencyPaymentRequest? request)
     {
-        return ToResponse(await _feePayments.CreatePayment(CurrentUser!));
+        return ToResponse(await _feePayments.CreatePayment(CurrentUser!, request ?? new AgencyPaymentRequest()));
     }
 
     [HttpPost("me/fee/confirm")]

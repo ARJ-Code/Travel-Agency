@@ -107,14 +107,57 @@ public class AgencyFeePaymentTests
     }
 
     [Fact]
-    public async Task Asking_again_reuses_the_pending_payment()
+    public async Task Asking_again_cancels_the_previous_payment()
     {
         var agency = await ApprovedAgency(30m);
 
         var first = await Scenario.Value(await _scenario.Client(agency).PostAsync("Agency/me/fee/payment", null));
+        var firstId = _scenario.Payments.IdFor(await _scenario.FeePaymentId(agency.AgencyId!.Value));
         var second = await Scenario.Value(await _scenario.Client(agency).PostAsync("Agency/me/fee/payment", null));
 
-        Assert.Equal(first.GetProperty("clientSecret").GetString(), second.GetProperty("clientSecret").GetString());
+        Assert.NotEqual(first.GetProperty("clientSecret").GetString(), second.GetProperty("clientSecret").GetString());
+        Assert.Equal(Logic.Core.GatewayPaymentStatus.Canceled, _scenario.Payments.Payment(firstId).Status);
+    }
+
+    [Fact]
+    public async Task An_agency_saves_the_card_of_its_fee_and_pays_a_settlement_with_it()
+    {
+        var agency = await ApprovedAgency(35m);
+        var created = await _scenario.Client(agency).PostAsJsonAsync("Agency/me/fee/payment",
+            new Logic.Agencies.AgencyPaymentRequest { SavePaymentMethod = true });
+        Assert.False((await Scenario.Value(created)).GetProperty("paid").GetBoolean());
+        var feePaymentId = _scenario.Payments.IdFor(await _scenario.FeePaymentId(agency.AgencyId!.Value));
+        Assert.True(_scenario.Payments.CreatedRequests[feePaymentId].SavePaymentMethod);
+        var card = $"pm_{Guid.NewGuid():N}";
+        _scenario.Payments.AddPaymentMethod(new Logic.Core.GatewayPaymentMethod(card, "card", "Visa ···· 1881", null));
+        _scenario.Payments.Succeed(feePaymentId, card);
+        (await _scenario.Client(agency).PostAsync("Agency/me/fee/confirm", null)).EnsureSuccessStatusCode();
+
+        var methods = await Scenario.Value(await _scenario.Client(agency).GetAsync("Agency/me/payment-methods"));
+        Assert.Equal("Visa ···· 1881", methods[0].GetProperty("label").GetString());
+        var methodId = methods[0].GetProperty("id").GetGuid();
+
+        // a counter sale makes it owe a settlement, paid with the saved card at once
+        var offer = await _scenario.HotelOffer(agency);
+        (await _scenario.Client(agency).PostAsJsonAsync("ReserveTicket", new ReserveTicketRequest
+        {
+            Id = offer, IsSingleOffer = true, UserIdentity = Scenario.Identity(), UserIdentities = [Scenario.Identity()]
+        })).EnsureSuccessStatusCode();
+        var settlement = (await Scenario.Value(await _scenario.Client(await _scenario.AppEmployee())
+            .PostAsync($"AdminAgency/{agency.AgencyId}/settlements", null)))[0];
+        var other = await _scenario.Agency();
+
+        var foreign = await _scenario.Client(other).PostAsJsonAsync($"Agency/me/settlements/{settlement.GetProperty("id").GetGuid()}/payment",
+            new Logic.Agencies.AgencyPaymentRequest { PaymentMethodId = methodId });
+        var charge = await _scenario.Client(agency).PostAsJsonAsync($"Agency/me/settlements/{settlement.GetProperty("id").GetGuid()}/payment",
+            new Logic.Agencies.AgencyPaymentRequest { PaymentMethodId = methodId });
+
+        Assert.Equal(HttpStatusCode.NotFound, foreign.StatusCode);
+        Assert.True((await Scenario.Value(charge)).GetProperty("paid").GetBoolean());
+        var status = await Scenario.Value(await _scenario.Client(agency).GetAsync($"Settlement/{settlement.GetProperty("id").GetGuid()}"));
+        Assert.Equal(SettlementStatus.Paid, status.GetProperty("status").GetString());
+        Assert.Equal(HttpStatusCode.Forbidden, (await _scenario.Client(await _scenario.AgencyUser(agency, Roles.ManagerAgency))
+            .GetAsync("Agency/me/payment-methods")).StatusCode);
     }
 
     [Fact]

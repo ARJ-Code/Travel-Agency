@@ -37,6 +37,13 @@ follows [Semantic Versioning](https://semver.org/).
   `Visa ···· 4242`, `isDefault`), `DELETE /Tourist/me/payment-methods/{id}`
   also detaches it in Stripe and `POST /Tourist/me/payment-methods/{id}/default`
   marks the default one. Only their owner sees and uses them.
+- Agencies save payment methods too: `POST /Agency/me/fee/payment` and `POST
+  /Agency/me/settlements/{id}/payment` take an optional `{ paymentMethodId,
+  savePaymentMethod }` and answer `{ clientSecret, amount, currency, paid }`
+  (`paid`: a saved method was charged at once); each call cancels the previous
+  pending payment. `GET /Agency/me/payment-methods`, `DELETE
+  /Agency/me/payment-methods/{id}` and `POST
+  /Agency/me/payment-methods/{id}/default`, for the admin of the agency.
 - Registration fee paid with Stripe: an approved agency with a fee only reads
   (403 "The registration fee of the agency is pending") until its
   `AdminAgency` pays it: `POST /Agency/me/fee/payment` answers `{

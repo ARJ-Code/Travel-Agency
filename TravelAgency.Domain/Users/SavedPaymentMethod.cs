@@ -6,7 +6,7 @@ namespace TravelAgency.Domain.Users;
 // Stripe gives it (Visa ···· 4242), never the number of a card
 public class SavedPaymentMethod : Entity
 {
-    public SavedPaymentMethod(Guid touristId, string providerMethodId, string type, string label)
+    public SavedPaymentMethod(Guid? touristId, string providerMethodId, string type, string label)
     {
         TouristId = touristId;
         ProviderMethodId = providerMethodId;
@@ -14,7 +14,10 @@ public class SavedPaymentMethod : Entity
         Label = label;
     }
 
-    public Guid TouristId { get; set; }
+    // its owner: a tourist, or an agency (for its fee and its settlements, #8 and #16)
+    public Guid? TouristId { get; set; }
+
+    public Guid? AgencyId { get; set; }
 
     // pm_... in Stripe, attached to the customer of the tourist
     public string ProviderMethodId { get; set; }

@@ -108,8 +108,10 @@ public class Settlement : Entity
 
     public Guid? PaidById { get; set; }
 
-    // a charge: the PaymentIntent of Stripe
+    // a charge: the PaymentIntent of Stripe, and whether to save its method for the next charges
     public string? ProviderPaymentId { get; set; }
+
+    public bool SavePaymentMethod { get; set; }
 
     // the payout account of the agency when it was settled (verified accounts only)
     public string? PayoutHolder { get; set; }

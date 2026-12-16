@@ -382,3 +382,11 @@ public class CheckoutRequestValidator : AbstractValidator<CheckoutRequest>
         RuleFor(x => x.UserIdentity).SetValidator(new UserIdentityRequestValidator()!).When(x => x.UserIdentity is not null);
     }
 }
+
+public class AgencyPaymentRequestValidator : AbstractValidator<TravelAgency.Logic.Agencies.AgencyPaymentRequest>
+{
+    public AgencyPaymentRequestValidator()
+    {
+        RuleFor(x => x.PaymentMethodId).NotEqual(Guid.Empty).When(x => x.PaymentMethodId is not null);
+    }
+}
