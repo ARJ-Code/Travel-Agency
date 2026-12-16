@@ -8,6 +8,7 @@ using TravelAgency.DataBase.Core;
 using TravelAgency.Domain.Payments;
 using TravelAgency.Logic.Core;
 using TravelAgency.Logic.Request;
+using TravelAgency.Logic.Reserves;
 
 namespace TravelAgency.Api.Controllers.Reserves;
 
@@ -60,5 +61,23 @@ public class ReserveTouristController : TravelAgencyController
     public async Task<IActionResult> Confirm(Guid id)
     {
         return ToResponse(await _reserveTouristService.Confirm(id, CurrentUser!));
+    }
+
+    // what cancelling now gives back, by the policy of the reserve
+    [HttpGet("{id}/cancellation")]
+    [Authorize(Policy = Policies.ReserveTouristAgency)]
+    public async Task<IActionResult> Cancellation(Guid id, [FromServices] ICancellationService cancellations)
+    {
+        return ToResponse(await cancellations.Preview(id, CurrentUser!));
+    }
+
+    // by its tourist (the refund of the policy) or by the admin or a manager of its agency (any amount, all
+    // by default): the places go back to the offers and the payment is refunded
+    [HttpPost("{id}/cancel")]
+    [Authorize(Policy = Policies.ReserveTouristAgency)]
+    public async Task<IActionResult> Cancel(Guid id, [FromBody] CancelReserveRequest? request,
+        [FromServices] ICancellationService cancellations)
+    {
+        return ToResponse(await cancellations.CancelTourist(id, request ?? new CancelReserveRequest(), CurrentUser!));
     }
 }

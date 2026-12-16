@@ -27,6 +27,19 @@ public class Reserve : Entity
     // until when a reserve pending payment holds its places (UTC)
     public DateTimeOffset? ExpiresAt { get; set; }
 
+    // the cancellation policy of the agency when it was reserved: a later change does not change it (#15)
+    public List<CancellationTier> CancellationPolicy { get; set; } = [];
+
+    // the cancellation: when, by whom and how much was given back
+    public DateTimeOffset? CancelledAt { get; set; }
+
+    public Guid? CancelledById { get; set; }
+
+    public decimal? RefundAmount { get; set; }
+
+    // when the trip starts: the date chosen by the tourist, or the first date of its offers
+    public DateTimeOffset? StartsAt { get; set; }
+
     public Guid UserId { get; set; }
 
     public Guid PaymentId { get; set; }

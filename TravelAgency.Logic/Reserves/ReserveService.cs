@@ -14,16 +14,30 @@ namespace TravelAgency.Logic.Reserves;
 
 public record ReservePeople(UserIdentityRequest Payer, List<UserIdentityRequest> Travelers);
 
+public static class ReserveService
+{
+    // gives the places of a reserve back to its offers
+    public static async Task ReleasePlaces(TravelAgencyContext context, Reserve reserve)
+    {
+        var ids = reserve.Offers.Select(o => o.Id).OrderBy(o => o).ToArray();
+        await context.Database.ExecuteSqlInterpolatedAsync(
+            $"UPDATE \"Offers\" SET \"Reserved\" = GREATEST(\"Reserved\" - {reserve.Quantity}, 0) WHERE \"Id\" = ANY({ids})");
+    }
+}
+
 public abstract class ReserveService<T1, T2> : IReserveService<T1, T2> where T1 : Reserve where T2 : Payment
 {
     protected readonly TravelAgencyContext Context;
 
     protected readonly ILogger Logger;
 
-    public ReserveService(TravelAgencyContext context, ILogger logger)
+    protected readonly PlatformOptions Platform;
+
+    public ReserveService(TravelAgencyContext context, ILogger logger, PlatformOptions platform)
     {
         Context = context;
         Logger = logger;
+        Platform = platform;
     }
 
     public async Task<ApiResponse<ReserveResponse>> CreateReserve(ReserveRequest<T1, T2> request, UserBasic userBasic)
@@ -96,6 +110,11 @@ public abstract class ReserveService<T1, T2> : IReserveService<T1, T2> where T1 
 
         var reserve = request.Reserve(package.Id, payment.Id, userBasic.Id, people.Count);
         reserve.TravelDate = request.TravelDate?.ToUniversalTime();
+        reserve.StartsAt = reserve.TravelDate ?? package.StartDate();
+        // the policy of its agency now, kept with the reserve (#15)
+        var agencyId = offers[0].AgencyId;
+        reserve.CancellationPolicy = await Context.Agencies.Where(a => a.Id == agencyId)
+            .Select(a => a.CancellationPolicy).FirstOrDefaultAsync() ?? Platform.DefaultCancellationPolicy();
         foreach (var offer in offers)
             reserve.Offers.Add(offer);
 

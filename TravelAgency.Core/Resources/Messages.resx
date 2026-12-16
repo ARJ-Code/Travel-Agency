@@ -176,4 +176,9 @@
   <data name="AgencyFeePending" xml:space="preserve"><value>The registration fee of the agency is pending: pay it to start working</value></data>
   <data name="AgencyFeeNotPending" xml:space="preserve"><value>The agency has no registration fee to pay</value></data>
   <data name="AgencyFeePaymentNotFound" xml:space="preserve"><value>There is no payment of the registration fee to confirm</value></data>
+  <data name="ReserveAlreadyCancelled" xml:space="preserve"><value>The reserve is already cancelled</value></data>
+  <data name="ReserveAlreadyStarted" xml:space="preserve"><value>The trip of the reserve already started: it cannot be cancelled</value></data>
+  <data name="RefundTooLarge" xml:space="preserve"><value>The refund cannot be more than {0}</value></data>
+  <data name="ValidationCancellationPolicy" xml:space="preserve"><value>Each step needs different days (0 to 365) and a percent from 0 to 100</value></data>
+  <data name="FieldTiers" xml:space="preserve"><value>Steps</value></data>
 </root>

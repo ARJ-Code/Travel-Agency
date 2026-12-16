@@ -165,6 +165,28 @@ public class AgencyService : IAgencyService
 
     // The admin and the managers of the agency edit its contact data and public profile; what the app
     // reviewed (names, tax id, country, documents) and the states are not in the request.
+    public async Task<ApiResponse<AgencyProfileResponse>> SetCancellationPolicy(CancellationPolicyRequest request,
+        UserBasic user)
+    {
+        if (user.Role is not (Roles.AdminAgency or Roles.ManagerAgency))
+            return new Forbidden<AgencyProfileResponse>(Messages.NoPermission);
+
+        var agency = await OwnAgency(user);
+        if (agency is null) return new Forbidden<AgencyProfileResponse>(Messages.NoPermission);
+
+        var before = new { agency.CancellationPolicy };
+        agency.CancellationPolicy = request.Tiers.Count == 0
+            ? null
+            : request.Tiers.OrderByDescending(t => t.DaysBefore).ToList();
+        _audit.Record(user, AuditActions.Edited(nameof(Agency)), nameof(Agency), agency.Id, agency.Id, before,
+            new { agency.CancellationPolicy });
+        await _context.SaveChangesAsync();
+        await _context.Entry(agency).Reference(a => a.Logo).LoadAsync();
+
+        _logger.LogInformation("Agency {AgencyId} changed its cancellation policy", agency.Id);
+        return new ApiResponse<AgencyProfileResponse>(Profile(agency));
+    }
+
     public async Task<ApiResponse<AgencyProfileResponse>> UpdateOwn(AgencyContactRequest request, UserBasic user)
     {
         if (user.Role is not (Roles.AdminAgency or Roles.ManagerAgency))
@@ -196,7 +218,7 @@ public class AgencyService : IAgencyService
         var agency = await _context.Agencies.AsNoTracking()
             .Where(a => a.Id == id && a.IsActive && a.Status == AgencyStatus.Approved)
             .Select(a => new PublicAgencyResponse(a.Id, a.Name, a.Description, a.Logo != null ? a.Logo.Url : null,
-                a.Address, a.Country, a.Phone, a.ContactEmail, a.Website))
+                a.Address, a.Country, a.Phone, a.ContactEmail, a.Website, a.CancellationPolicy))
             .FirstOrDefaultAsync();
 
         return agency is null
@@ -325,6 +347,7 @@ public class AgencyService : IAgencyService
         Address = a.Address, Phone = a.Phone, ContactEmail = a.ContactEmail, Website = a.Website,
         Description = a.Description, FaxNumber = a.FaxNumber, LogoId = a.LogoId, LogoUrl = a.Logo?.Url,
         Status = a.Status, RejectionReason = a.RejectionReason, IsActive = a.IsActive, RegistrationFee = a.RegistrationFee, Currency = a.Currency,
-        FeePending = a.FeePending(), FeePaidAt = a.FeePaidAt, CreatedAt = a.CreatedAt
+        FeePending = a.FeePending(), FeePaidAt = a.FeePaidAt, CancellationPolicy = a.CancellationPolicy,
+        CreatedAt = a.CreatedAt
     };
 }

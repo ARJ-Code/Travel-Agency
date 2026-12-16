@@ -23,6 +23,9 @@ public interface IAgencyService
 
     Task<ApiResponse<PublicAgencyResponse>> GetPublic(Guid id);
 
+    // the cancellation policy of the agency of the user (#15): no steps for the one of the platform
+    Task<ApiResponse<AgencyProfileResponse>> SetCancellationPolicy(CancellationPolicyRequest request, UserBasic user);
+
     Task<ApiResponse> Approve(Guid id, UserBasic user);
 
     Task<ApiResponse> Reject(Guid id, AgencyRejectRequest request, UserBasic user);

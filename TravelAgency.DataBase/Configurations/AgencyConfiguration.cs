@@ -22,6 +22,7 @@ public class AgencyConfiguration : EntityConfiguration<Agency>
         builder.Property(a => a.RegistrationFee).HasPrecision(18, 2);
         builder.Property(a => a.Currency).HasMaxLength(3);
         builder.HasIndex(a => a.Status);
+        builder.Property(a => a.CancellationPolicy).HasJsonConversion();
         builder.HasOne(a => a.Logo).WithMany().HasForeignKey(a => a.LogoId).OnDelete(DeleteBehavior.SetNull);
     }
 }

@@ -302,3 +302,22 @@ public class ActivationRequestValidator : AbstractValidator<ActivationRequest>
         RuleFor(x => x.IsActive).NotNull();
     }
 }
+
+public class CancelReserveRequestValidator : AbstractValidator<CancelReserveRequest>
+{
+    public CancelReserveRequestValidator()
+    {
+        RuleFor(x => x.Amount).GreaterThanOrEqualTo(0).PrecisionScale(18, 2, true).When(x => x.Amount is not null);
+    }
+}
+
+public class CancellationPolicyRequestValidator : AbstractValidator<CancellationPolicyRequest>
+{
+    public CancellationPolicyRequestValidator()
+    {
+        RuleFor(x => x.Tiers).NotNull().Must(tiers => tiers.Count <= 10 &&
+                tiers.All(t => t.DaysBefore is >= 0 and <= 365 && t.RefundPercent is >= 0 and <= 100) &&
+                tiers.Select(t => t.DaysBefore).Distinct().Count() == tiers.Count)
+            .WithMessage(_ => Messages.ValidationCancellationPolicy);
+    }
+}

@@ -21,7 +21,7 @@ public class ReserveTouristService : ReserveService<ReserveTourist, PaymentOnlin
     private readonly TimeProvider _time;
 
     public ReserveTouristService(TravelAgencyContext context, ILogger<ReserveTouristService> logger,
-        IPaymentGateway gateway, IOptions<PlatformOptions> platform, TimeProvider time) : base(context, logger)
+        IPaymentGateway gateway, IOptions<PlatformOptions> platform, TimeProvider time) : base(context, logger, platform.Value)
     {
         _gateway = gateway;
         _platform = platform.Value;
@@ -240,7 +240,7 @@ public class ReserveTouristService : ReserveService<ReserveTourist, PaymentOnlin
 
             reserve.Status = ReserveStatus.Expired;
             payment.Status = PaymentStatus.Cancelled;
-            await ReleasePlaces(reserve);
+            await ReserveService.ReleasePlaces(Context, reserve);
             Logger.LogInformation("Reserve {ReserveId} expired without payment: {People} places released", reserve.Id,
                 reserve.Quantity);
         }
@@ -276,13 +276,6 @@ public class ReserveTouristService : ReserveService<ReserveTourist, PaymentOnlin
         Logger.LogInformation("Tourist {TouristId} saved payment method {MethodId}", touristId, saved.Id);
     }
 
-    // gives the places of a reserve back to its offers (locked, like when they were taken)
-    internal async Task ReleasePlaces(Reserve reserve)
-    {
-        var ids = reserve.Offers.Select(o => o.Id).OrderBy(o => o).ToArray();
-        await Context.Database.ExecuteSqlInterpolatedAsync(
-            $"UPDATE \"Offers\" SET \"Reserved\" = GREATEST(\"Reserved\" - {reserve.Quantity}, 0) WHERE \"Id\" = ANY({ids})");
-    }
 }
 
 // The events of Stripe of the payments of reserves

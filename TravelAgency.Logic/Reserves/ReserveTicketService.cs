@@ -8,7 +8,8 @@ namespace TravelAgency.Logic.Reserves;
 
 public class ReserveTicketService : ReserveService<ReserveTicket, PaymentTicket>
 {
-    public ReserveTicketService(TravelAgencyContext context, ILogger<ReserveTicketService> logger) : base(context, logger)
+    public ReserveTicketService(TravelAgencyContext context, ILogger<ReserveTicketService> logger,
+        Microsoft.Extensions.Options.IOptions<PlatformOptions> platform) : base(context, logger, platform.Value)
     {
     }
 
