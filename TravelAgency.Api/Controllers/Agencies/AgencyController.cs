@@ -5,6 +5,7 @@ using TravelAgency.Api.Infrastructure;
 using TravelAgency.Core;
 using TravelAgency.Logic.Core;
 using TravelAgency.Logic.Request;
+using TravelAgency.Logic.Agencies;
 
 namespace TravelAgency.Api.Controllers.Agencies;
 
@@ -15,10 +16,12 @@ namespace TravelAgency.Api.Controllers.Agencies;
 public class AgencyController : TravelAgencyController
 {
     private readonly IAgencyService _agencyService;
+    private readonly IAgencyFeePaymentService _feePayments;
 
-    public AgencyController(IAgencyService agencyService)
+    public AgencyController(IAgencyService agencyService, IAgencyFeePaymentService feePayments)
     {
         _agencyService = agencyService;
+        _feePayments = feePayments;
     }
 
     [HttpGet("me")]
@@ -56,6 +59,24 @@ public class AgencyController : TravelAgencyController
     {
         var user = CurrentUser!;
         return ToResponse(await _agencyService.Resubmit(user));
+    }
+
+    // an approved agency pays its registration fee with Stripe.js and confirms it; then it works at once
+    [HttpPost("me/fee/payment")]
+    [Authorize(Roles = Roles.AdminAgency)]
+    [AllowUnapprovedAgency]
+    public async Task<IActionResult> FeePayment()
+    {
+        return ToResponse(await _feePayments.CreatePayment(CurrentUser!));
+    }
+
+    [HttpPost("me/fee/confirm")]
+    [Authorize(Roles = Roles.AdminAgency)]
+    [AllowUnapprovedAgency]
+    public async Task<IActionResult> ConfirmFee()
+    {
+        var user = CurrentUser!;
+        return ToResponse(await _feePayments.Confirm(user, () => _agencyService.GetOwn(user)));
     }
 
     [HttpGet("{id:guid}")]

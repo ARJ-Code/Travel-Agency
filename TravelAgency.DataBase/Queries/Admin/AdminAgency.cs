@@ -40,6 +40,9 @@ public class AdminAgency : Entity
 
     public decimal? RegistrationFee { get; set; }
 
+    // when it paid the fee (#8): approved with a fee and without it, it only reads
+    public DateTimeOffset? FeePaidAt { get; set; }
+
     public string? Currency { get; set; }
 
     public int DocumentCount { get; set; }

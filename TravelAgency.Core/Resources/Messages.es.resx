@@ -173,4 +173,7 @@
   <data name="PaymentNotCompleted" xml:space="preserve"><value>El pago todavía no se ha completado</value></data>
   <data name="PaymentFailed" xml:space="preserve"><value>El pago falló: {0}</value></data>
   <data name="PaymentMethodNotFound" xml:space="preserve"><value>Método de pago no encontrado</value></data>
+  <data name="AgencyFeePending" xml:space="preserve"><value>La cuota de registro de la agencia está pendiente: págala para empezar a trabajar</value></data>
+  <data name="AgencyFeeNotPending" xml:space="preserve"><value>La agencia no tiene cuota de registro por pagar</value></data>
+  <data name="AgencyFeePaymentNotFound" xml:space="preserve"><value>No hay un pago de la cuota de registro por confirmar</value></data>
 </root>

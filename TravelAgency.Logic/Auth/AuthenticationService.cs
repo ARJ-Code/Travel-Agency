@@ -215,7 +215,11 @@ public class AuthenticationService : IAuthenticationService
         {
             var user = await _context.UserAgencies.Include(x => x.Agency).SingleOrDefaultAsync(x => x.Id == id);
             return new ApiResponse<LoginResponse>(new LoginResponseAgency(id, name, token, role, user!.AgencyId,
-                user!.Agency.Name, user!.Agency.FaxNumber, user.Agency.Status, user.Agency.RejectionReason));
+                user!.Agency.Name, user!.Agency.FaxNumber, user.Agency.Status, user.Agency.RejectionReason)
+            {
+                FeePending = user.Agency.FeePending(), RegistrationFee = user.Agency.RegistrationFee,
+                Currency = user.Agency.Currency
+            });
         }
 
         return new ApiResponse<LoginResponse>(new LoginResponse(id, name, token, role));

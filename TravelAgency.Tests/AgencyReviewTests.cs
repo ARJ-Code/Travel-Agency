@@ -141,6 +141,8 @@ public class AgencyReviewTests
         var approve = await _scenario.Client(employee).PostAsync($"AdminAgency/{agency.AgencyId}/approve", null);
 
         Assert.Equal(HttpStatusCode.NoContent, approve.StatusCode);
+        // with its registration fee paid (#8)
+        await _scenario.PayFee(agency);
         Assert.Equal(HttpStatusCode.Created, (await CreateOffer(agency)).StatusCode);
         var value = await Scenario.Value(await _scenario.Client(employee).GetAsync($"AdminAgency/{agency.AgencyId}"));
         Assert.Equal(AgencyStatus.Approved, value.GetProperty("status").GetString());
@@ -276,7 +278,8 @@ public class AgencyReviewTests
         var request = Scenario.AgencyRequest([await _scenario.Document()]);
         var id = await _scenario.PendingAgency(request);
         await _scenario.Client(await _scenario.AppAdmin()).PostAsync($"AdminAgency/{id}/approve", null);
-        var own = await _scenario.Login(request.Email, request.Password);
+        var own = await _scenario.Login(request.Email, request.Password) with { AgencyId = id };
+        await _scenario.PayFee(own);
         var other = await _scenario.Agency();
         var filter = $"AgencyDocument?$filter=agencyId eq {id}";
 

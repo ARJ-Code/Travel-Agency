@@ -24,6 +24,16 @@ follows [Semantic Versioning](https://semver.org/).
   `Visa ···· 4242`, `isDefault`), `DELETE /Tourist/me/payment-methods/{id}`
   also detaches it in Stripe and `POST /Tourist/me/payment-methods/{id}/default`
   marks the default one. Only their owner sees and uses them.
+- Registration fee paid with Stripe: an approved agency with a fee only reads
+  (403 "The registration fee of the agency is pending") until its
+  `AdminAgency` pays it: `POST /Agency/me/fee/payment` answers `{
+  clientSecret, amount, currency }` (the fee stored at registration), and
+  after paying with Stripe.js `POST /Agency/me/fee/confirm` activates it at
+  once and answers the profile (the webhook does it too if the confirmation
+  is lost). `feePending` and `feePaidAt` in `GET /Agency/me`, `feePaidAt` in
+  `/AdminAgency`, and `feePending`, `registrationFee` and `currency` in the
+  login of agency users. An agency without a fee works once approved;
+  agencies approved before keep working.
 
 - `Platform:Currency` (`USD` by default): the currency of the platform. Offers,
   packages and payments store it in `currency`, next to every amount.

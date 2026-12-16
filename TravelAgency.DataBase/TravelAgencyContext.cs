@@ -79,6 +79,8 @@ public class TravelAgencyContext : DbContext
 
     public DbSet<SavedPaymentMethod> SavedPaymentMethods { get; set; } = null!;
 
+    public DbSet<AgencyFeePayment> AgencyFeePayments { get; set; } = null!;
+
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

@@ -224,6 +224,8 @@ public class AgencyService : IAgencyService
         agency.RejectionReason = reason;
         agency.ReviewedById = user.Id;
         agency.ReviewedAt = DateTimeOffset.UtcNow;
+        // without a fee to pay, an approved agency works at once (#8)
+        if (status == AgencyStatus.Approved && !(agency.RegistrationFee > 0)) agency.FeePaidAt = agency.ReviewedAt;
 
         _audit.Record(user, status == AgencyStatus.Approved ? AuditActions.AgencyApproved : AuditActions.AgencyRejected,
             nameof(Agency), id, id, new { Status = AgencyStatus.Pending },
@@ -323,6 +325,6 @@ public class AgencyService : IAgencyService
         Address = a.Address, Phone = a.Phone, ContactEmail = a.ContactEmail, Website = a.Website,
         Description = a.Description, FaxNumber = a.FaxNumber, LogoId = a.LogoId, LogoUrl = a.Logo?.Url,
         Status = a.Status, RejectionReason = a.RejectionReason, IsActive = a.IsActive, RegistrationFee = a.RegistrationFee, Currency = a.Currency,
-        CreatedAt = a.CreatedAt
+        FeePending = a.FeePending(), FeePaidAt = a.FeePaidAt, CreatedAt = a.CreatedAt
     };
 }

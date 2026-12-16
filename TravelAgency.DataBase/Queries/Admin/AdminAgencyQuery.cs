@@ -28,7 +28,7 @@ public class AdminAgencyQuery : IQueryEntity<AdminAgency>
                 Description = a.Description, FaxNumber = a.FaxNumber, LogoId = a.LogoId,
                 LogoUrl = a.Logo != null ? a.Logo.Url : null, Status = a.Status, ReviewedById = a.ReviewedById,
                 ReviewedAt = a.ReviewedAt, RejectionReason = a.RejectionReason,
-                RegistrationFee = a.RegistrationFee, Currency = a.Currency, DocumentCount = a.Documents.Count,
+                RegistrationFee = a.RegistrationFee, Currency = a.Currency, FeePaidAt = a.FeePaidAt, DocumentCount = a.Documents.Count,
                 IsActive = a.IsActive, CreatedAt = a.CreatedAt, UserCount = a.Users.Count,
                 OfferCount = _context.Offers.Count(o => o.AgencyId == a.Id)
             })));

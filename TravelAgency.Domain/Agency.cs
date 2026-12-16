@@ -60,6 +60,11 @@ public class Agency : Entity, IActivatable
 
     public string? Currency { get; set; }
 
+    // when it paid its registration fee (#8); an approved agency with a fee works only after paying it
+    public DateTimeOffset? FeePaidAt { get; set; }
+
+    public bool FeePending() => Status == AgencyStatus.Approved && RegistrationFee > 0 && FeePaidAt is null;
+
     public ICollection<UserAgency> Users { get; set; } = null!;
 
     // the documents of the review: private (only the agency and the app read them)
