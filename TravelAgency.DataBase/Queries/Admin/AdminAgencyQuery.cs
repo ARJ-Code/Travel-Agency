@@ -30,7 +30,11 @@ public class AdminAgencyQuery : IQueryEntity<AdminAgency>
                 ReviewedAt = a.ReviewedAt, RejectionReason = a.RejectionReason,
                 RegistrationFee = a.RegistrationFee, Currency = a.Currency, FeePaidAt = a.FeePaidAt, DocumentCount = a.Documents.Count,
                 IsActive = a.IsActive, CreatedAt = a.CreatedAt, UserCount = a.Users.Count,
-                OfferCount = _context.Offers.Count(o => o.AgencyId == a.Id)
+                OfferCount = _context.Offers.Count(o => o.AgencyId == a.Id),
+                PayoutAccount = _context.AgencyPayoutAccounts.Where(p => p.AgencyId == a.Id)
+                    .Select(p => p.Verified ? PayoutAccountStatus.Verified : PayoutAccountStatus.Unverified)
+                    .FirstOrDefault() ?? PayoutAccountStatus.None,
+                SettlementRequestedAt = a.SettlementRequestedAt
             })));
     }
 }

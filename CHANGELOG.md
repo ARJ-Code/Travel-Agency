@@ -74,6 +74,9 @@ follows [Semantic Versioning](https://semver.org/).
   the legal name of the agency or by the `AdminApp` (`POST
   /AdminAgency/{id}/payout-account/verify`); the app reads it in `GET
   /AdminAgency/{id}/payout-account` and each payout keeps a copy.
+  `/AdminAgency` has `payoutAccount` (`None`, `Unverified`, `Verified`) and
+  `settlementRequestedAt`, to filter the accounts to verify and the agencies
+  that asked to be settled.
 - Receipts and tickets (PDF, in the language of the request): `GET
   /ReserveTourist/{id}/receipt` and `GET /ReserveTicket/{id}/receipt` (its
   tourist and its agency; confirmed or cancelled reserves, with the refund),

@@ -18,6 +18,14 @@ public static class LedgerEntryTypes
     public const string Refund = "Refund";
 }
 
+// Whether an agency has a payout account and it is verified (AdminAgency.PayoutAccount)
+public static class PayoutAccountStatus
+{
+    public const string None = "None";
+    public const string Unverified = "Unverified";
+    public const string Verified = "Verified";
+}
+
 // The state of a settlement (Settlement.Status)
 public static class SettlementStatus
 {

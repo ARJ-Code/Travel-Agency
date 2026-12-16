@@ -54,4 +54,10 @@ public class AdminAgency : Entity
     public int UserCount { get; set; }
 
     public int OfferCount { get; set; }
+
+    // PayoutAccountStatus: where the platform pays it (#16) ($filter=payoutAccount eq 'Unverified')
+    public string PayoutAccount { get; set; } = null!;
+
+    // when it asked to be settled, until the app settles it ($filter=settlementRequestedAt ne null)
+    public DateTimeOffset? SettlementRequestedAt { get; set; }
 }
