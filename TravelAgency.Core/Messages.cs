@@ -134,4 +134,5 @@ public static class Messages
     public static string ReserveExpired => Get(nameof(ReserveExpired));
     public static string PaymentNotCompleted => Get(nameof(PaymentNotCompleted));
     public static string PaymentFailed(string a0) => string.Format(Get(nameof(PaymentFailed)), a0);
+    public static string PaymentMethodNotFound => Get(nameof(PaymentMethodNotFound));
 }

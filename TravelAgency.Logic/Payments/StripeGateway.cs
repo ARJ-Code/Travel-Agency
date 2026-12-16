@@ -35,7 +35,14 @@ public class StripeGateway : IPaymentGateway
         foreach (var (key, value) in request.Metadata)
             form.Add(new($"metadata[{key}]", value));
         if (request.CustomerId is not null) form.Add(new("customer", request.CustomerId));
-        if (request.PaymentMethodId is not null) form.Add(new("payment_method", request.PaymentMethodId));
+        if (request.PaymentMethodId is not null)
+        {
+            // a saved method is charged now, without a redirect (3D Secure is completed by Stripe.js with the
+            // client secret)
+            form.Add(new("payment_method", request.PaymentMethodId));
+            form.Add(new("confirm", "true"));
+            form.Add(new("automatic_payment_methods[allow_redirects]", "never"));
+        }
         if (request.SavePaymentMethod) form.Add(new("setup_future_usage", "on_session"));
 
         return ToPayment(await Send(HttpMethod.Post, "v1/payment_intents", form));

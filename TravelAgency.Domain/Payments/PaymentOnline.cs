@@ -12,5 +12,8 @@ public class PaymentOnline : Payment
         Status = PaymentStatus.Pending;
     }
 
+    // the tourist asked to save the method of this payment for the next reserves
+    public bool SavePaymentMethod { get; set; }
+
     public ICollection<ReserveTourist> ReserveTourists { get; set; } = null!;
 }
