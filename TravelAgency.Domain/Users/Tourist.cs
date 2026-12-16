@@ -16,6 +16,9 @@ public class Tourist : User
 
     public UserIdentity UserIdentity { get; set; } = null!;
 
+    // the customer of the tourist in Stripe, for their saved payment methods (#40)
+    public string? StripeCustomerId { get; set; }
+
     public ICollection<ReserveTourist> Reserves { get; set; } = null!;
 
     public ICollection<Reaction> Reactions { get; set; } = null!;

@@ -958,6 +958,47 @@ namespace TravelAgency.DataBase.Migrations
                     b.ToTable("UserIdentities");
                 });
 
+            modelBuilder.Entity("TravelAgency.Domain.Users.SavedPaymentMethod", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<bool>("IsDefault")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("Label")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<string>("ProviderMethodId")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("character varying(255)");
+
+                    b.Property<Guid>("TouristId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Type")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Id")
+                        .IsUnique();
+
+                    b.HasIndex("TouristId", "ProviderMethodId")
+                        .IsUnique();
+
+                    b.ToTable("SavedPaymentMethods");
+                });
+
             modelBuilder.Entity("TravelAgency.Domain.Users.Traveler", b =>
                 {
                     b.Property<Guid>("Id")
@@ -1087,6 +1128,9 @@ namespace TravelAgency.DataBase.Migrations
                 {
                     b.HasBaseType("TravelAgency.Domain.Payments.Payment");
 
+                    b.Property<bool>("SavePaymentMethod")
+                        .HasColumnType("boolean");
+
                     b.HasDiscriminator().HasValue("PaymentOnline");
                 });
 
@@ -1122,6 +1166,10 @@ namespace TravelAgency.DataBase.Migrations
             modelBuilder.Entity("TravelAgency.Domain.Users.Tourist", b =>
                 {
                     b.HasBaseType("TravelAgency.Domain.Users.User");
+
+                    b.Property<string>("StripeCustomerId")
+                        .HasMaxLength(255)
+                        .HasColumnType("character varying(255)");
 
                     b.Property<Guid>("UserIdentityId")
                         .HasColumnType("uuid");
@@ -1457,6 +1505,15 @@ namespace TravelAgency.DataBase.Migrations
                     b.Navigation("City");
 
                     b.Navigation("Image");
+                });
+
+            modelBuilder.Entity("TravelAgency.Domain.Users.SavedPaymentMethod", b =>
+                {
+                    b.HasOne("TravelAgency.Domain.Users.Tourist", null)
+                        .WithMany()
+                        .HasForeignKey("TouristId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("TravelAgency.Domain.Users.Traveler", b =>

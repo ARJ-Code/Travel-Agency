@@ -87,6 +87,7 @@ public static class ProgramServices
         services.AddScoped<IAuthenticationService, AuthenticationService>();
         services.AddScoped<IAccountAdminService, AccountAdminService>();
         services.AddScoped<ITouristService, TouristService>();
+        services.AddScoped<IPaymentMethodService, PaymentMethodService>();
         services.AddScoped<IAgencyService, AgencyService>();
         services.AddScoped<ISettingsService, SettingsService>();
         services.AddScoped<IDocumentStorage, CloudinaryDocumentStorage>();

@@ -25,6 +25,12 @@ public class ReserveTouristRequest : ReserveRequest<ReserveTourist, PaymentOnlin
     // saved travelers (/Traveler) that also travel, besides UserIdentities
     public ICollection<Guid> TravelerIds { get; set; } = [];
 
+    // pay with a saved payment method (/Tourist/me/payment-methods): it is charged at once
+    public Guid? PaymentMethodId { get; set; }
+
+    // save the method of this payment for the next reserves
+    public bool SavePaymentMethod { get; set; }
+
     public override PaymentOnline Payment(Guid userIdentity, decimal price, string currency)
     {
         return new PaymentOnline(userIdentity, price, currency);

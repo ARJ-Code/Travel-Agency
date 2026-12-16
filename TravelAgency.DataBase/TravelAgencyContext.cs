@@ -77,6 +77,8 @@ public class TravelAgencyContext : DbContext
 
     public DbSet<ProcessedWebhookEvent> ProcessedWebhookEvents { get; set; } = null!;
 
+    public DbSet<SavedPaymentMethod> SavedPaymentMethods { get; set; } = null!;
+
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

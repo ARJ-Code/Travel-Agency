@@ -91,11 +91,49 @@ public class ReserveTouristService : ReserveService<ReserveTourist, PaymentOnlin
         return new ApiResponse<ReserveResponse>(Response(reserve, payment, created.ClientSecret));
     }
 
-    // the PaymentIntent of a reserve: its purpose and id go in the metadata for the webhook
-    internal virtual Task<ApiResponse<CreatePaymentRequest>> PaymentRequest(ReserveTourist reserve,
-        PaymentOnline payment, ReserveTouristRequest? request, UserBasic user) =>
-        Task.FromResult(new ApiResponse<CreatePaymentRequest>(new CreatePaymentRequest(
-            payment.Price, payment.Currency, $"Reserve {reserve.Id}", Metadata(reserve))));
+    // the PaymentIntent of a reserve: its purpose and id go in the metadata for the webhook; with a saved
+    // method, or to save it, it belongs to the customer of the tourist in Stripe
+    private async Task<ApiResponse<CreatePaymentRequest>> PaymentRequest(ReserveTourist reserve,
+        PaymentOnline payment, ReserveTouristRequest? request, UserBasic user)
+    {
+        string? customer = null;
+        string? method = null;
+        if (request?.PaymentMethodId is { } methodId)
+        {
+            method = await Context.SavedPaymentMethods.AsNoTracking()
+                .Where(m => m.Id == methodId && m.TouristId == user.Id)
+                .Select(m => m.ProviderMethodId)
+                .FirstOrDefaultAsync();
+            if (method is null) return new NotFound<CreatePaymentRequest>(Messages.PaymentMethodNotFound);
+        }
+
+        if (method is not null || request?.SavePaymentMethod == true)
+        {
+            try
+            {
+                customer = await Customer(user);
+            }
+            catch (PaymentGatewayException e)
+            {
+                return new BadRequest<CreatePaymentRequest>(e.Message);
+            }
+        }
+
+        payment.SavePaymentMethod = request?.SavePaymentMethod == true && method is null;
+
+        return new ApiResponse<CreatePaymentRequest>(new CreatePaymentRequest(payment.Price, payment.Currency,
+            $"Reserve {reserve.Id}", Metadata(reserve), customer, method, payment.SavePaymentMethod));
+    }
+
+    // the customer of the tourist in Stripe, created the first time
+    private async Task<string> Customer(UserBasic user)
+    {
+        var tourist = await Context.Tourists.FirstAsync(t => t.Id == user.Id);
+        if (tourist.StripeCustomerId is not null) return tourist.StripeCustomerId;
+
+        tourist.StripeCustomerId = await _gateway.CreateCustomer(tourist.Name, tourist.Email);
+        return tourist.StripeCustomerId;
+    }
 
     protected static Dictionary<string, string> Metadata(Reserve reserve) => new()
     {
@@ -181,6 +219,8 @@ public class ReserveTouristService : ReserveService<ReserveTourist, PaymentOnlin
         if (gatewayPayment.Status == GatewayPaymentStatus.Succeeded)
         {
             MarkPaid(reserve, payment);
+            if (payment.SavePaymentMethod && gatewayPayment.PaymentMethodId is not null)
+                await SaveMethod(reserve.UserId, gatewayPayment.PaymentMethodId);
             Logger.LogInformation("Reserve {ReserveId} paid with Stripe payment {PaymentId}: confirmed", reserve.Id,
                 payment.ProviderPaymentId);
         }
@@ -208,6 +248,32 @@ public class ReserveTouristService : ReserveService<ReserveTourist, PaymentOnlin
         await Context.SaveChangesAsync();
         await transaction.CommitAsync();
         return new((reserve, payment, gatewayPayment));
+    }
+
+    // the method of a payment, saved for the next reserves of the tourist (the first one is the default)
+    private async Task SaveMethod(Guid touristId, string providerMethodId)
+    {
+        if (await Context.SavedPaymentMethods.AnyAsync(m => m.TouristId == touristId && m.ProviderMethodId == providerMethodId))
+            return;
+
+        GatewayPaymentMethod method;
+        try
+        {
+            method = await _gateway.GetPaymentMethod(providerMethodId);
+        }
+        catch (PaymentGatewayException e)
+        {
+            // the reserve is paid anyway: only the method is not saved
+            Logger.LogWarning("Payment method of tourist {TouristId} not saved: {Error}", touristId, e.Message);
+            return;
+        }
+
+        var saved = new Domain.Users.SavedPaymentMethod(touristId, method.Id, method.Type, method.Label)
+        {
+            IsDefault = !await Context.SavedPaymentMethods.AnyAsync(m => m.TouristId == touristId)
+        };
+        Context.SavedPaymentMethods.Add(saved);
+        Logger.LogInformation("Tourist {TouristId} saved payment method {MethodId}", touristId, saved.Id);
     }
 
     // gives the places of a reserve back to its offers (locked, like when they were taken)

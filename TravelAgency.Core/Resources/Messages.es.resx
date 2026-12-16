@@ -172,4 +172,5 @@
   <data name="ReserveExpired" xml:space="preserve"><value>Se acabó el tiempo para pagar la reserva: sus lugares se liberaron</value></data>
   <data name="PaymentNotCompleted" xml:space="preserve"><value>El pago todavía no se ha completado</value></data>
   <data name="PaymentFailed" xml:space="preserve"><value>El pago falló: {0}</value></data>
+  <data name="PaymentMethodNotFound" xml:space="preserve"><value>Método de pago no encontrado</value></data>
 </root>

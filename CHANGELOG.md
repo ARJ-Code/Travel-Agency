@@ -17,6 +17,13 @@ follows [Semantic Versioning](https://semver.org/).
   payments up to date. Payments have `provider` (`Stripe`, `Counter`),
   `providerPaymentId`, `status`, `refundedAmount` and `paidAt`; the existing
   ones are `Counter` and `Completed`.
+- Saved payment methods: `POST /ReserveTourist` takes `savePaymentMethod`
+  (the method is saved in Stripe when the reserve is paid) and
+  `paymentMethodId` (a saved method, charged at once). `GET
+  /Tourist/me/payment-methods` lists them (`id`, `type`, `label` such as
+  `Visa ···· 4242`, `isDefault`), `DELETE /Tourist/me/payment-methods/{id}`
+  also detaches it in Stripe and `POST /Tourist/me/payment-methods/{id}/default`
+  marks the default one. Only their owner sees and uses them.
 
 - `Platform:Currency` (`USD` by default): the currency of the platform. Offers,
   packages and payments store it in `currency`, next to every amount.
