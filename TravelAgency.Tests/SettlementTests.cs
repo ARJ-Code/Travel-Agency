@@ -248,6 +248,30 @@ public class SettlementTests
     }
 
     [Fact]
+    public async Task The_app_sees_and_filters_the_payout_accounts_and_the_requests_of_the_agencies()
+    {
+        var agency = await _scenario.Agency();
+        var employee = await _scenario.AppEmployee();
+        string State(System.Text.Json.JsonElement a) => a.GetProperty("payoutAccount").GetString()!;
+        async Task<System.Text.Json.JsonElement> Read() =>
+            await Scenario.Value(await _scenario.Client(employee).GetAsync($"AdminAgency/{agency.AgencyId}"));
+
+        Assert.Equal(PayoutAccountStatus.None, State(await Read()));
+        await SetAccount(agency, holder: "Otra Persona");
+        await _scenario.Client(agency).PostAsync("Agency/me/settlements/request", null);
+
+        var value = await Read();
+        Assert.Equal(PayoutAccountStatus.Unverified, State(value));
+        Assert.NotEqual(System.Text.Json.JsonValueKind.Null, value.GetProperty("settlementRequestedAt").ValueKind);
+        var filtered = await Scenario.Value(await _scenario.Client(employee).GetAsync(
+            $"AdminAgency?$filter=payoutAccount eq 'Unverified' and settlementRequestedAt ne null and id eq {agency.AgencyId}"));
+        Assert.Equal(1, filtered.GetArrayLength());
+
+        await _scenario.Client(await _scenario.AppAdmin()).PostAsync($"AdminAgency/{agency.AgencyId}/payout-account/verify", null);
+        Assert.Equal(PayoutAccountStatus.Verified, State(await Read()));
+    }
+
+    [Fact]
     public async Task Only_the_agency_and_the_app_see_its_money()
     {
         var agency = await _scenario.Agency();
