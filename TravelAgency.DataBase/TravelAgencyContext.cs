@@ -37,6 +37,8 @@ public class TravelAgencyContext : DbContext
 
     public DbSet<City> Cities { get; set; } = null!;
 
+    public DbSet<Country> Countries { get; set; } = null!;
+
     public DbSet<Offer> Offers { get; set; } = null!;
 
     public DbSet<HotelOffer> HotelOffers { get; set; } = null!;

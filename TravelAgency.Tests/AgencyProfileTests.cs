@@ -27,7 +27,7 @@ public class AgencyProfileTests
     private AdminAgencyRequest Full(string? name = null) => new()
     {
         Name = name ?? Scenario.Unique("agency"), LegalName = "New Legal S.L.", TaxId = "B-12345678",
-        Country = "Spain", Address = "Gran Via 1", Phone = "+34 600 000 000", ContactEmail = "new@tests.com"
+        CountryCode = "ES", Address = "Gran Via 1", Phone = "+34 600 000 000", ContactEmail = "new@tests.com"
     };
 
     [Fact]
@@ -92,13 +92,13 @@ public class AgencyProfileTests
         // the fields of the admin request are not in the agency's: they are ignored
         var response = await client.PutAsJsonAsync("Agency/me", new AdminAgencyRequest
         {
-            Name = Scenario.Unique("renamed"), LegalName = "Other", TaxId = "Other", Country = "Other",
+            Name = Scenario.Unique("renamed"), LegalName = "Other", TaxId = "Other", CountryCode = "PA",
             Address = "Address", Phone = "+53 5 555 5555", ContactEmail = "contact@tests.com"
         });
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         var after = await Scenario.Value(response);
-        foreach (var field in new[] { "name", "legalName", "taxId", "country", "status" })
+        foreach (var field in new[] { "name", "legalName", "taxId", "countryCode", "status" })
             Assert.Equal(before.GetProperty(field).GetString(), after.GetProperty(field).GetString());
     }
 
@@ -129,7 +129,7 @@ public class AgencyProfileTests
         var value = await Scenario.Value(response);
         Assert.Equal(request.Name, value.GetProperty("name").GetString());
         Assert.Equal("B-12345678", value.GetProperty("taxId").GetString());
-        Assert.Equal("Spain", value.GetProperty("country").GetString());
+        Assert.Equal("ES", value.GetProperty("countryCode").GetString());
         var audit = await Scenario.Value(await _scenario.Client(await _scenario.AppAdmin())
             .GetAsync($"AdminAudit?$filter=targetId eq {agency.AgencyId} and action eq 'AgencyEdited'"));
         Assert.Contains("B-12345678", audit[0].GetProperty("data").GetString());

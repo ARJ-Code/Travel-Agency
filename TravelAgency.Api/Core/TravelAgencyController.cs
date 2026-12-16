@@ -50,21 +50,26 @@ public abstract class TravelAgencyController : ControllerBase
         return Problem(detail: message, statusCode: (int)status);
     }
 
+    // pageSize: the page without $top and the largest $top (a small catalog can be read in one page)
     protected IActionResult OdataResponse<T>(ApiResponse<IQueryable<T>> response, ODataQueryOptions<T> options,
-        Expression<Func<T, bool>>? filter = null)
+        Expression<Func<T, bool>>? filter = null, int? pageSize = null)
     {
-        return OdataResponse(response, options, filter, false);
+        return OdataResponse(response, options, filter, false, pageSize);
     }
 
     protected IActionResult OdataSingleResponse<T>(ApiResponse<IQueryable<T>> response, ODataQueryOptions<T> options,
         Expression<Func<T, bool>>? filter = null)
     {
-        return OdataResponse(response, options, filter, true);
+        return OdataResponse(response, options, filter, true, null);
     }
 
     // A page has DefaultPageSize elements without $top, and $top can ask for up to MaxPageSize.
     public const int DefaultPageSize = 50;
     public const int MaxPageSize = 100;
+
+    // the page of a small catalog read whole (the countries): the most $top OData accepts at all, while
+    // every other list keeps MaxPageSize
+    public const int MaxCatalogPageSize = 300;
 
     // $expand can nest up to this many levels (the client uses 3: package -> hotelOffers -> hotel -> image)
     public const int MaxExpansionDepth = 4;
@@ -77,7 +82,7 @@ public abstract class TravelAgencyController : ControllerBase
     public const string TotalCountHeader = "X-Total-Count";
 
     private IActionResult OdataResponse<T>(ApiResponse<IQueryable<T>> response, ODataQueryOptions<T> options,
-        Expression<Func<T, bool>>? filter, bool single)
+        Expression<Func<T, bool>>? filter, bool single, int? pageSize)
     {
         if (!response.Ok) return ToProblem(response.Status, response.Message);
 
@@ -88,7 +93,7 @@ public abstract class TravelAgencyController : ControllerBase
         {
             options.Validate(new ODataValidationSettings
             {
-                MaxTop = MaxPageSize, MaxExpansionDepth = MaxExpansionDepth, MaxNodeCount = MaxNodeCount
+                MaxTop = pageSize ?? MaxPageSize, MaxExpansionDepth = MaxExpansionDepth, MaxNodeCount = MaxNodeCount
             });
 
             var hidden = HiddenData(options.SelectExpand?.SelectExpandClause, options.Context.Model,
@@ -96,7 +101,7 @@ public abstract class TravelAgencyController : ControllerBase
             if (hidden is not null) return ToProblem(HttpStatusCode.BadRequest, hidden);
 
             // without $top, the first page; the order is made stable (by key) whenever a page is taken
-            var settings = new ODataQuerySettings { PageSize = options.Top is null && !single ? DefaultPageSize : null };
+            var settings = new ODataQuerySettings { PageSize = options.Top is null && !single ? pageSize ?? DefaultPageSize : null };
             query = (IQueryable<object>)options.ApplyTo(source, settings);
 
             if (!single && options.Count?.Value == true)

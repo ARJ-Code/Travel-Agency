@@ -86,7 +86,7 @@ public class Scenario
 
     public static UserIdentityRequest Identity() => new()
     {
-        Name = Unique("person"), IdentityDocument = Unique("document"), Nationality = "Cuba"
+        Name = Unique("person"), IdentityDocument = Unique("document"), NationalityCode = "CU"
     };
 
     public async Task<Session> Tourist()
@@ -109,7 +109,7 @@ public class Scenario
         return new RegisterAgencyRequest
         {
             Email = email, Password = "password", Name = "Admin", NameAgency = Unique("agency"),
-            LegalName = "Agency S.A.", TaxId = Unique("tax")[..30], Country = "Cuba", Address = "Address",
+            LegalName = "Agency S.A.", TaxId = Unique("tax")[..30], CountryCode = "CU", Address = "Address",
             Phone = "+53 7 123 4567", ContactEmail = email, Website = "https://agency.tests.com",
             Description = "Description", DocumentIds = documentIds
         };
@@ -220,7 +220,7 @@ public class Scenario
         {
             var image = new Image(Unique("image"), $"https://images.tests.com/{Guid.NewGuid():N}");
             context.Add(image);
-            var city = new City(Unique("city"), "Cuba", image.Id);
+            var city = new City(Unique("city"), "CU", image.Id);
             context.Add(city);
             await context.SaveChangesAsync();
 

@@ -20,7 +20,10 @@ public class Agency : Entity, IActivatable
 
     public string TaxId { get; set; } = "";
 
-    public string Country { get; set; } = "";
+    // ISO 3166-1 alpha-2; null only for the agencies registered before it was asked
+    public string? CountryCode { get; set; }
+
+    public Country? Country { get; set; }
 
     // the contact data and the public profile, which the agency keeps up to date
     public string Address { get; set; }

@@ -64,6 +64,7 @@ public static class ProgramServices
         services.AddScoped<IQueryEntity<Facility>, CatalogQuery<Facility>>();
         services.AddScoped<IQueryEntity<TouristPlace>, CatalogQuery<TouristPlace>>();
         services.AddScoped<IQueryEntity<City>, CatalogQuery<City>>();
+        services.AddScoped<IQueryEntity<Country>, PublicQuery<Country>>();
 
         services.AddScoped<IQueryEntity<ExcursionOffer>, ExcursionOfferQuery>();
         services.AddScoped<IQueryEntity<HotelOffer>, HotelOfferQuery>();
@@ -240,7 +241,7 @@ public static class ProgramServices
     public static void ConfigureOdata(this IServiceCollection services)
     {
         services.AddControllers().AddOData(opt =>
-            opt.Select().Count().Filter().Expand().OrderBy().SetMaxTop(TravelAgencyController.MaxPageSize));
+            opt.Select().Count().Filter().Expand().OrderBy().SetMaxTop(TravelAgencyController.MaxCatalogPageSize));
     }
 
     public static void ConfigurePolicies(this IServiceCollection service)

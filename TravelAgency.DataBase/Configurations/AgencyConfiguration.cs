@@ -12,7 +12,8 @@ public class AgencyConfiguration : EntityConfiguration<Agency>
         builder.HasIndex(a => a.Name).IsUnique();
         builder.Property(a => a.LegalName).HasMaxLength(200);
         builder.Property(a => a.TaxId).HasMaxLength(50);
-        builder.Property(a => a.Country).HasMaxLength(100);
+        builder.HasOne(x => x.Country).WithMany().HasForeignKey(x => x.CountryCode).HasPrincipalKey(c => c.Code)
+            .OnDelete(DeleteBehavior.Restrict);
         builder.Property(a => a.Phone).HasMaxLength(30);
         builder.Property(a => a.ContactEmail).HasMaxLength(254);
         builder.Property(a => a.Website).HasMaxLength(300);

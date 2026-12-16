@@ -8,12 +8,15 @@ public class City : Entity, IActivatable
 {
     public string Name { get; set; }
 
-    public string Country { get; set; }
+    // ISO 3166-1 alpha-2
+    public string CountryCode { get; set; }
 
-    public City(string name, string country, Guid imageId)
+    public Country Country { get; set; } = null!;
+
+    public City(string name, string countryCode, Guid imageId)
     {
         this.Name = name;
-        this.Country = country;
+        this.CountryCode = countryCode;
         this.ImageId = imageId;
     }
 

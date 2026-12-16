@@ -21,7 +21,7 @@ public class ValidationTests
         var response = await _scenario.Client().PostAsJsonAsync("auth/register/tourist", new RegisterTouristRequest
         {
             Email = "not-an-email", Password = "123", Name = "",
-            UserIdentity = new UserIdentityRequest { Name = "Person", IdentityDocument = "", Nationality = "Cuba" }
+            UserIdentity = new UserIdentityRequest { Name = "Person", IdentityDocument = "", NationalityCode = "CU" }
         });
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
@@ -81,11 +81,11 @@ public class ValidationTests
         var response = await _scenario.Client(tourist).PutAsJsonAsync("Tourist/me", new TouristProfileRequest
         {
             Name = "Tourist", Email = "not-an-email",
-            UserIdentity = new UserIdentityRequest { Name = "Person", IdentityDocument = "", Nationality = "Cuba" }
+            UserIdentity = new UserIdentityRequest { Name = "Person", IdentityDocument = "", NationalityCode = "CU" }
         });
         var traveler = await _scenario.Client(tourist).PostAsJsonAsync("Traveler", new UserIdentityRequest
         {
-            Name = "", IdentityDocument = "document", Nationality = "Cuba"
+            Name = "", IdentityDocument = "document", NationalityCode = "CU"
         });
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);

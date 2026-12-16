@@ -250,7 +250,7 @@ public class UserEditingTests
         {
             Name = "Tourist", Email = email, UserIdentity = new UserIdentityRequest
             {
-                Name = "Another name", IdentityDocument = person.IdentityDocument, Nationality = person.Nationality
+                Name = "Another name", IdentityDocument = person.IdentityDocument, NationalityCode = person.NationalityCode
             }
         });
         var same = await Edit(await _scenario.AppAdmin(), tourist.Id,

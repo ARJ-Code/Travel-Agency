@@ -21,7 +21,7 @@ public class CityService : ICityService
         if (!Helpers.CheckPermissions(userBasic))
             return new Forbidden<IdResponse>(Messages.NoPermission);
 
-        if (await _context.Cities.AnyAsync(c => c.Name == cityRequest.Name && c.Country == cityRequest.Country))
+        if (await _context.Cities.AnyAsync(c => c.Name == cityRequest.Name && c.CountryCode == cityRequest.CountryCode))
             return new Conflict<IdResponse>(Messages.CityExists);
 
         var city = cityRequest.City();
@@ -40,7 +40,7 @@ public class CityService : ICityService
         if (city is null) return new NotFound(Messages.CityNotFound);
 
         if (await _context.Cities.AnyAsync(c =>
-                c.Id != id && c.Name == cityRequest.Name && c.Country == cityRequest.Country))
+                c.Id != id && c.Name == cityRequest.Name && c.CountryCode == cityRequest.CountryCode))
             return new Conflict(Messages.CityExists);
 
         var inUse = await CheckDependency(id);

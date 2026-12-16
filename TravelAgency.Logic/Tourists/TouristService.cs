@@ -77,7 +77,7 @@ public class TouristService : ITouristService
 
         if (await Saved(request, user, null)) return new Conflict<IdResponse>(Messages.TravelerExists);
 
-        var traveler = new Traveler(user.Id, request.Name, request.IdentityDocument, request.Nationality);
+        var traveler = new Traveler(user.Id, request.Name, request.IdentityDocument, request.NationalityCode);
         _context.Travelers.Add(traveler);
         await _context.SaveChangesAsync();
 
@@ -95,7 +95,7 @@ public class TouristService : ITouristService
 
         traveler.Name = request.Name;
         traveler.IdentityDocument = request.IdentityDocument;
-        traveler.Nationality = request.Nationality;
+        traveler.NationalityCode = request.NationalityCode;
         await _context.SaveChangesAsync();
 
         return new ApiResponse();
@@ -121,12 +121,12 @@ public class TouristService : ITouristService
     private Task<bool> Saved(UserIdentityRequest request, UserBasic user, Guid? except) =>
         _context.Travelers.AnyAsync(t => t.TouristId == user.Id && t.Id != except &&
                                          t.IdentityDocument == request.IdentityDocument &&
-                                         t.Nationality == request.Nationality);
+                                         t.NationalityCode == request.NationalityCode);
 
     private static TouristProfileResponse Profile(Tourist tourist) => new()
     {
         Id = tourist.Id, Name = tourist.Name, Email = tourist.Email,
         UserIdentity = new IdentityResponse(tourist.UserIdentity.Id, tourist.UserIdentity.Name,
-            tourist.UserIdentity.IdentityDocument, tourist.UserIdentity.Nationality)
+            tourist.UserIdentity.IdentityDocument, tourist.UserIdentity.NationalityCode)
     };
 }

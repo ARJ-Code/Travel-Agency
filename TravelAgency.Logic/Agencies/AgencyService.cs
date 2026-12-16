@@ -62,7 +62,7 @@ public class AgencyService : IAgencyService
         var fee = await CurrentFee();
         var agency = new Agency(request.NameAgency, request.Address)
         {
-            LegalName = request.LegalName, TaxId = request.TaxId, Country = request.Country,
+            LegalName = request.LegalName, TaxId = request.TaxId, CountryCode = request.CountryCode,
             RegistrationFee = fee?.Amount, Currency = fee?.Currency
         };
         SetContact(agency, request);
@@ -218,7 +218,7 @@ public class AgencyService : IAgencyService
         var agency = await _context.Agencies.AsNoTracking()
             .Where(a => a.Id == id && a.IsActive && a.Status == AgencyStatus.Approved)
             .Select(a => new PublicAgencyResponse(a.Id, a.Name, a.Description, a.Logo != null ? a.Logo.Url : null,
-                a.Address, a.Country, a.Phone, a.ContactEmail, a.Website, a.CancellationPolicy))
+                a.Address, a.CountryCode, a.Phone, a.ContactEmail, a.Website, a.CancellationPolicy))
             .FirstOrDefaultAsync();
 
         return agency is null
@@ -278,7 +278,7 @@ public class AgencyService : IAgencyService
         agency.Name = request.Name;
         agency.LegalName = request.LegalName;
         agency.TaxId = request.TaxId;
-        agency.Country = request.Country;
+        agency.CountryCode = request.CountryCode;
         SetContact(agency, request);
         var after = Data(agency);
 
@@ -300,7 +300,7 @@ public class AgencyService : IAgencyService
 
     private static object Data(Agency a) => new
     {
-        a.Name, a.LegalName, a.TaxId, a.Country, a.Address, a.Phone, a.ContactEmail, a.Website, a.Description,
+        a.Name, a.LegalName, a.TaxId, a.CountryCode, a.Address, a.Phone, a.ContactEmail, a.Website, a.Description,
         a.FaxNumber, a.LogoId
     };
 
@@ -343,7 +343,7 @@ public class AgencyService : IAgencyService
 
     private static AgencyProfileResponse Profile(Agency a) => new()
     {
-        Id = a.Id, Name = a.Name, LegalName = a.LegalName, TaxId = a.TaxId, Country = a.Country,
+        Id = a.Id, Name = a.Name, LegalName = a.LegalName, TaxId = a.TaxId, CountryCode = a.CountryCode,
         Address = a.Address, Phone = a.Phone, ContactEmail = a.ContactEmail, Website = a.Website,
         Description = a.Description, FaxNumber = a.FaxNumber, LogoId = a.LogoId, LogoUrl = a.Logo?.Url,
         Status = a.Status, RejectionReason = a.RejectionReason, IsActive = a.IsActive, RegistrationFee = a.RegistrationFee, Currency = a.Currency,

@@ -21,7 +21,7 @@ public static class Helpers
         {
             var userIdentityDb =
                 await context.UserIdentities.FirstOrDefaultAsync(u =>
-                    u.IdentityDocument == userIdentity.IdentityDocument && u.Nationality == userIdentity.Nationality);
+                    u.IdentityDocument == userIdentity.IdentityDocument && u.NationalityCode == userIdentity.NationalityCode);
 
             if (userIdentityDb is null)
             {
@@ -44,7 +44,7 @@ public static class Helpers
         TravelAgencyContext context)
     {
         var identity = await context.UserIdentities.FirstOrDefaultAsync(u =>
-            u.IdentityDocument == request.IdentityDocument && u.Nationality == request.Nationality);
+            u.IdentityDocument == request.IdentityDocument && u.NationalityCode == request.NationalityCode);
 
         if (identity is null)
         {

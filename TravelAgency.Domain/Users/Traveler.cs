@@ -7,12 +7,12 @@ namespace TravelAgency.Domain.Users;
 // Without a navigation from Tourist, so no query of another user can expand them.
 public class Traveler : Entity
 {
-    public Traveler(Guid touristId, string name, string identityDocument, string nationality)
+    public Traveler(Guid touristId, string name, string identityDocument, string nationalityCode)
     {
         TouristId = touristId;
         Name = name;
         IdentityDocument = identityDocument;
-        Nationality = nationality;
+        NationalityCode = nationalityCode;
     }
 
     public Guid TouristId { get; set; }
@@ -21,7 +21,10 @@ public class Traveler : Entity
 
     public string IdentityDocument { get; set; }
 
-    public string Nationality { get; set; }
+    // the country (ISO 3166-1 alpha-2) that issued the document
+    public string NationalityCode { get; set; }
+
+    public Country Nationality { get; set; } = null!;
 
     // when it was saved (UTC)
     public DateTimeOffset CreatedAt { get; set; } = DateTimeOffset.UtcNow;
