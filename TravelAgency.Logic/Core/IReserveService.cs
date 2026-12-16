@@ -14,6 +14,9 @@ public interface IReserveService<T1, T2> where T1 : Reserve where T2 : Payment
 // tourist does not pay in time
 public interface IReserveTouristService : IReserveService<ReserveTourist, PaymentOnline>
 {
+    // the cart of the tourist, reserved at once and paid with one payment
+    Task<ApiResponse<CheckoutResponse>> Checkout(CheckoutRequest request, UserBasic user);
+
     // the payment of a reserve still pending, to pay it again in Stripe.js (the client closed it)
     Task<ApiResponse<ReserveResponse>> Payment(Guid id, UserBasic user);
 

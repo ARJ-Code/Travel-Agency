@@ -20,7 +20,7 @@ public abstract class ReserveRequest<T1, T2> where T1 : Reserve where T2 : Payme
     public abstract T1 Reserve(Guid packageId, Guid paymentId, Guid userId, int quantity);
 }
 
-public class ReserveTouristRequest : ReserveRequest<ReserveTourist, PaymentOnline>
+public class ReserveTouristRequest : ReserveRequest<ReserveTourist, PaymentOnline>, IOnlinePaymentOptions
 {
     // saved travelers (/Traveler) that also travel, besides UserIdentities
     public ICollection<Guid> TravelerIds { get; set; } = [];
@@ -53,4 +53,47 @@ public class ReserveTicketRequest : ReserveRequest<ReserveTicket, PaymentTicket>
     {
         return new ReserveTicket(packageId, userId, paymentId, quantity);
     }
+}
+// how a tourist pays online: with a saved method, or saving the new one
+public interface IOnlinePaymentOptions
+{
+    Guid? PaymentMethodId { get; }
+    bool SavePaymentMethod { get; }
+}
+
+// a person of a checkout: a saved traveler (/Traveler) or a new one
+public class CheckoutPerson
+{
+    public Guid? TravelerId { get; set; }
+
+    public UserIdentityRequest? Identity { get; set; }
+}
+
+// an offer or a package of the cart and who travels in it (positions in CheckoutRequest.People)
+public class CheckoutItem
+{
+    public Guid Id { get; set; }
+
+    public bool IsSingleOffer { get; set; }
+
+    // only for an offer or package without dates
+    public DateTimeOffset? TravelDate { get; set; }
+
+    public List<int> People { get; set; } = [];
+}
+
+// POST /Checkout: the cart of a tourist, reserved at once and paid with one payment
+public class CheckoutRequest : IOnlinePaymentOptions
+{
+    public List<CheckoutItem> Items { get; set; } = [];
+
+    // the people of the trip, once; each item says which of them travel in it
+    public List<CheckoutPerson> People { get; set; } = [];
+
+    // who pays (the tourist without it)
+    public UserIdentityRequest? UserIdentity { get; set; }
+
+    public Guid? PaymentMethodId { get; set; }
+
+    public bool SavePaymentMethod { get; set; }
 }

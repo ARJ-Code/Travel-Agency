@@ -15,6 +15,9 @@ public class Reserve : Entity
 
     public int Quantity { get; set; }
 
+    // what this reserve costs (a payment of a checkout pays several reserves)
+    public decimal Price { get; set; }
+
     // the date of the trip chosen by the tourist, for a package without dates (null otherwise)
     public DateTimeOffset? TravelDate { get; set; }
 

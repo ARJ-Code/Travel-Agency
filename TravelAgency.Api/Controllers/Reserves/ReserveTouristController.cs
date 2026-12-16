@@ -55,6 +55,14 @@ public class ReserveTouristController : TravelAgencyController
         return ToCreated(await _reserveTouristService.CreateReserve(reserveTourist, user!));
     }
 
+    // the cart: several offers and packages, the people of the trip once, one payment
+    [HttpPost("/Checkout")]
+    [Authorize(Roles = Roles.Tourist)]
+    public async Task<IActionResult> Checkout([FromBody] CheckoutRequest request)
+    {
+        return ToCreated(await _reserveTouristService.Checkout(request, CurrentUser!));
+    }
+
     // the client secret of a reserve still pending payment, to pay it again with Stripe.js
     [HttpGet("{id}/payment")]
     [Authorize(Roles = Roles.Tourist)]

@@ -359,3 +359,26 @@ public class TicketCheckRequestValidator : AbstractValidator<TravelAgency.Logic.
         RuleFor(x => x.Token).NotEmpty().MaximumLength(200);
     }
 }
+
+public class CheckoutRequestValidator : AbstractValidator<CheckoutRequest>
+{
+    public CheckoutRequestValidator()
+    {
+        RuleFor(x => x.Items).NotEmpty().Must(items => items.Count <= 20);
+        RuleFor(x => x.People).NotEmpty().Must(people => people.Count <= 50);
+        RuleForEach(x => x.People).Must(p => (p.TravelerId is null) != (p.Identity is null))
+            .WithMessage(_ => Messages.ValidationCheckoutPerson);
+        RuleForEach(x => x.People).ChildRules(person =>
+            person.RuleFor(p => p.Identity!).SetValidator(new UserIdentityRequestValidator()).When(p => p.Identity is not null));
+        RuleForEach(x => x.Items).ChildRules(item =>
+        {
+            item.RuleFor(i => i.Id).NotEmpty();
+            item.RuleFor(i => i.TravelDate).GreaterThan(_ => DateTimeOffset.UtcNow).When(i => i.TravelDate is not null);
+        });
+        RuleForEach(x => x.Items)
+            .Must((request, item) => item.People.Count > 0 && item.People.Distinct().Count() == item.People.Count &&
+                                     item.People.All(p => p >= 0 && p < request.People.Count))
+            .WithMessage(_ => Messages.ValidationCheckoutPeople);
+        RuleFor(x => x.UserIdentity).SetValidator(new UserIdentityRequestValidator()!).When(x => x.UserIdentity is not null);
+    }
+}

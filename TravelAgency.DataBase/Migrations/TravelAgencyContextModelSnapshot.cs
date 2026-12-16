@@ -871,6 +871,10 @@ namespace TravelAgency.DataBase.Migrations
                     b.Property<Guid>("PaymentId")
                         .HasColumnType("uuid");
 
+                    b.Property<decimal>("Price")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)");
+
                     b.Property<int>("Quantity")
                         .HasColumnType("integer");
 
