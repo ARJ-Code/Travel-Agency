@@ -27,7 +27,7 @@ public class AccountStatus
 
     private record UserState(bool IsActive, Guid? AgencyId, int SessionVersion);
 
-    private record AgencyState(bool IsActive, string Status, string? RejectionReason, bool FeePending);
+    private record AgencyState(bool IsActive, string Status, string? RejectionReason, bool FeePending, bool Overdue);
 
     // why the user cannot work (the message of the error), or null if they can; with the session version
     // of a token, also whether that session was ended (a new email, role or password)
@@ -59,7 +59,8 @@ public class AccountStatus
         return agency?.Status switch
         {
             null => null,
-            AgencyStatus.Approved => agency.FeePending ? Messages.AgencyFeePending : null,
+            AgencyStatus.Approved when agency.FeePending => Messages.AgencyFeePending,
+            AgencyStatus.Approved => agency.Overdue ? Messages.SettlementOverdue : null,
             AgencyStatus.Rejected => Messages.AgencyRejected(agency.RejectionReason ?? ""),
             _ => Messages.AgencyPendingApproval
         };
@@ -81,7 +82,9 @@ public class AccountStatus
             entry.AbsoluteExpirationRelativeToNow = Duration;
             return _context.Agencies.AsNoTracking().Where(a => a.Id == agencyId)
                 .Select(a => new AgencyState(a.IsActive, a.Status, a.RejectionReason,
-                    a.Status == AgencyStatus.Approved && a.RegistrationFee > 0 && a.FeePaidAt == null))
+                    a.Status == AgencyStatus.Approved && a.RegistrationFee > 0 && a.FeePaidAt == null,
+                    _context.Settlements.Any(s => s.AgencyId == a.Id && s.Status == SettlementStatus.ChargePending &&
+                                                  s.DueAt < DateTimeOffset.UtcNow)))
                 .FirstOrDefaultAsync();
         });
 

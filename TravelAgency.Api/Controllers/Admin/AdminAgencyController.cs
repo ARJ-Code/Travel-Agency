@@ -8,6 +8,7 @@ using TravelAgency.DataBase.Core;
 using TravelAgency.DataBase.Queries.Admin;
 using TravelAgency.Logic.Core;
 using TravelAgency.Logic.Request;
+using TravelAgency.Logic.Settlements;
 
 namespace TravelAgency.Api.Controllers.Admin;
 
@@ -75,5 +76,27 @@ public class AdminAgencyController : TravelAgencyController
     {
         var user = CurrentUser!;
         return ToResponse(await _agencyService.Reject(id, request, user));
+    }
+
+    // settles the agency now (its request, or whenever the app decides)
+    [HttpPost("{id}/settlements")]
+    public async Task<IActionResult> Settle(Guid id, [FromServices] ISettlementService settlements)
+    {
+        return ToResponse(await settlements.SettleAgency(id, CurrentUser!));
+    }
+
+    // the payout account of the agency, to make its transfers
+    [HttpGet("{id}/payout-account")]
+    public async Task<IActionResult> PayoutAccount(Guid id, [FromServices] IPayoutAccountService accounts)
+    {
+        return ToResponse(await accounts.Get(id));
+    }
+
+    // the admin of the app accepts an account whose holder is not the legal name of the agency
+    [HttpPost("{id}/payout-account/verify")]
+    [Authorize(Roles = Roles.AdminApp)]
+    public async Task<IActionResult> VerifyPayoutAccount(Guid id, [FromServices] IPayoutAccountService accounts)
+    {
+        return ToResponse(await accounts.Verify(id, CurrentUser!));
     }
 }

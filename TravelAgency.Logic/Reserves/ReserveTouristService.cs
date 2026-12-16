@@ -19,11 +19,14 @@ public class ReserveTouristService : ReserveService<ReserveTourist, PaymentOnlin
     private readonly IPaymentGateway _gateway;
     private readonly PlatformOptions _platform;
     private readonly TimeProvider _time;
+    private readonly Settlements.ILedger _ledger;
 
     public ReserveTouristService(TravelAgencyContext context, ILogger<ReserveTouristService> logger,
-        IPaymentGateway gateway, IOptions<PlatformOptions> platform, TimeProvider time) : base(context, logger, platform.Value)
+        IPaymentGateway gateway, IOptions<PlatformOptions> platform, TimeProvider time, Settlements.ILedger ledger)
+        : base(context, logger, platform.Value)
     {
         _gateway = gateway;
+        _ledger = ledger;
         _platform = platform.Value;
         _time = time;
     }
@@ -84,7 +87,7 @@ public class ReserveTouristService : ReserveService<ReserveTourist, PaymentOnlin
         payment.ProviderPaymentId = created.Id;
 
         // a saved method (#40) may be charged at once
-        if (created.Status == GatewayPaymentStatus.Succeeded) MarkPaid(reserve, payment);
+        if (created.Status == GatewayPaymentStatus.Succeeded) await MarkPaid(reserve, payment);
         else if (created.Status == GatewayPaymentStatus.Failed)
             return new BadRequest<ReserveResponse>(Messages.PaymentFailed(created.FailureMessage ?? ""));
 
@@ -140,12 +143,14 @@ public class ReserveTouristService : ReserveService<ReserveTourist, PaymentOnlin
         ["purpose"] = PaymentPurposes.Reserve, ["reference"] = reserve.Id.ToString()
     };
 
-    private void MarkPaid(ReserveTourist reserve, PaymentOnline payment)
+    // confirmed: the sale goes to the balance of the agency (#16)
+    private async Task MarkPaid(ReserveTourist reserve, PaymentOnline payment)
     {
         reserve.Status = ReserveStatus.Confirmed;
         reserve.ExpiresAt = null;
         payment.Status = PaymentStatus.Completed;
         payment.PaidAt = _time.GetUtcNow();
+        await _ledger.Sale(reserve, payment, online: true);
     }
 
     public async Task<ApiResponse<ReserveResponse>> Confirm(Guid id, UserBasic user)
@@ -218,7 +223,7 @@ public class ReserveTouristService : ReserveService<ReserveTourist, PaymentOnlin
 
         if (gatewayPayment.Status == GatewayPaymentStatus.Succeeded)
         {
-            MarkPaid(reserve, payment);
+            await MarkPaid(reserve, payment);
             if (payment.SavePaymentMethod && gatewayPayment.PaymentMethodId is not null)
                 await SaveMethod(reserve.UserId, gatewayPayment.PaymentMethodId);
             Logger.LogInformation("Reserve {ReserveId} paid with Stripe payment {PaymentId}: confirmed", reserve.Id,

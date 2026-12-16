@@ -181,4 +181,16 @@
   <data name="RefundTooLarge" xml:space="preserve"><value>The refund cannot be more than {0}</value></data>
   <data name="ValidationCancellationPolicy" xml:space="preserve"><value>Each step needs different days (0 to 365) and a percent from 0 to 100</value></data>
   <data name="FieldTiers" xml:space="preserve"><value>Steps</value></data>
+  <data name="SettlementOverdue" xml:space="preserve"><value>The agency has a settlement it did not pay in time: pay it to keep working</value></data>
+  <data name="SettlementNotFound" xml:space="preserve"><value>Settlement not found</value></data>
+  <data name="SettlementNotPayout" xml:space="preserve"><value>The settlement is not a payout pending</value></data>
+  <data name="SettlementNotCharge" xml:space="preserve"><value>The settlement is not a charge pending</value></data>
+  <data name="MissingPayoutAccount" xml:space="preserve"><value>The agency has no verified payout account</value></data>
+  <data name="ValidationCommissionRates" xml:space="preserve"><value>The counter commission must be lower than the online one</value></data>
+  <data name="FieldHolder" xml:space="preserve"><value>Holder</value></data>
+  <data name="FieldBank" xml:space="preserve"><value>Bank</value></data>
+  <data name="FieldAccountNumber" xml:space="preserve"><value>Account number</value></data>
+  <data name="FieldReference" xml:space="preserve"><value>Reference</value></data>
+  <data name="FieldOnline" xml:space="preserve"><value>Online commission</value></data>
+  <data name="FieldCounter" xml:space="preserve"><value>Counter commission</value></data>
 </root>

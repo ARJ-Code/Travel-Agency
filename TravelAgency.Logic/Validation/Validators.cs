@@ -321,3 +321,33 @@ public class CancellationPolicyRequestValidator : AbstractValidator<Cancellation
             .WithMessage(_ => Messages.ValidationCancellationPolicy);
     }
 }
+
+public class SettlementPaidRequestValidator : AbstractValidator<TravelAgency.Logic.Settlements.SettlementPaidRequest>
+{
+    public SettlementPaidRequestValidator()
+    {
+        RuleFor(x => x.Reference).NotEmpty().MaximumLength(200);
+    }
+}
+
+public class PayoutAccountRequestValidator : AbstractValidator<TravelAgency.Logic.Settlements.PayoutAccountRequest>
+{
+    public PayoutAccountRequestValidator()
+    {
+        RuleFor(x => x.Holder).NotEmpty().MaximumLength(200);
+        RuleFor(x => x.Bank).NotEmpty().MaximumLength(200);
+        RuleFor(x => x.AccountNumber).NotEmpty().Matches("^[A-Za-z0-9 ]{6,64}$");
+        RuleFor(x => x.Currency).NotEmpty().Matches("^[A-Z]{3}$").WithMessage(_ => Messages.ValidationCurrency);
+        RuleFor(x => x.Password).NotEmpty();
+    }
+}
+
+public class CommissionRatesRequestValidator : AbstractValidator<TravelAgency.Logic.Settlements.CommissionRatesRequest>
+{
+    public CommissionRatesRequestValidator()
+    {
+        RuleFor(x => x.Online).InclusiveBetween(0, 100).PrecisionScale(5, 2, true);
+        RuleFor(x => x.Counter).InclusiveBetween(0, 100).PrecisionScale(5, 2, true)
+            .LessThan(x => x.Online).WithMessage(_ => Messages.ValidationCommissionRates);
+    }
+}

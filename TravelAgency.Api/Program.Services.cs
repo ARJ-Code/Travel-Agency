@@ -40,6 +40,7 @@ using TravelAgency.Logic.Reactions;
 using TravelAgency.Logic.Reserves;
 using TravelAgency.Logic.Tourists;
 using TravelAgency.Logic.Services;
+using TravelAgency.Logic.Settlements;
 
 namespace TravelAgency.Api;
 
@@ -82,6 +83,9 @@ public static class ProgramServices
 
         services.AddScoped<IQueryEntity<AgencyDocument>, AgencyDocumentQuery>();
         services.AddScoped<IQueryEntity<AgencyFee>, AgencyFeeQuery>();
+        services.AddScoped<IQueryEntity<Settlement>, SettlementQuery>();
+        services.AddScoped<IQueryEntity<LedgerEntry>, LedgerEntryQuery>();
+        services.AddScoped<IQueryEntity<CommissionRate>, CommissionRateQuery>();
 
         // Configure commands
         services.AddScoped<IAuthenticationService, AuthenticationService>();
@@ -116,6 +120,14 @@ public static class ProgramServices
         services.AddScoped<IPaymentEventHandler, AgencyFeePaymentHandler>();
         services.AddHostedService<ReserveExpiryJob>();
         services.AddScoped<ICancellationService, CancellationService>();
+        services.AddScoped<LedgerService>();
+        services.AddScoped<ILedger>(p => p.GetRequiredService<LedgerService>());
+        services.AddScoped<IReserveCancellationListener>(p => p.GetRequiredService<LedgerService>());
+        services.AddScoped<ISettlementService, SettlementService>();
+        services.AddScoped<IPaymentEventHandler, SettlementPaymentHandler>();
+        services.AddScoped<IPayoutAccountService, PayoutAccountService>();
+        services.AddScoped<ICommissionRateService, CommissionRateService>();
+        services.AddHostedService<SettlementJob>();
 
         services.AddScoped<IImageService, ImageService>();
         services.AddScoped<IReactionService, ReactionService>();

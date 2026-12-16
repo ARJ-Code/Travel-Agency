@@ -19,4 +19,11 @@ public static class AuditActions
 
     // a new registration fee for agencies
     public const string AgencyFeeChanged = "AgencyFeeChanged";
+
+    // commissions, settlements and payout accounts (#16)
+    public const string CommissionRatesChanged = "CommissionRatesChanged";
+    public const string AgencySettled = "AgencySettled";
+    public const string SettlementPaid = "SettlementPaid";
+    public const string PayoutAccountChanged = "PayoutAccountChanged";
+    public const string PayoutAccountVerified = "PayoutAccountVerified";
 }

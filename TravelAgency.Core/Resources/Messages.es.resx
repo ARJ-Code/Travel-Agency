@@ -181,4 +181,16 @@
   <data name="RefundTooLarge" xml:space="preserve"><value>El reembolso no puede ser mayor que {0}</value></data>
   <data name="ValidationCancellationPolicy" xml:space="preserve"><value>Cada paso necesita días distintos (0 a 365) y un porcentaje de 0 a 100</value></data>
   <data name="FieldTiers" xml:space="preserve"><value>Pasos</value></data>
+  <data name="SettlementOverdue" xml:space="preserve"><value>La agencia tiene una liquidación que no pagó a tiempo: págala para seguir trabajando</value></data>
+  <data name="SettlementNotFound" xml:space="preserve"><value>Liquidación no encontrada</value></data>
+  <data name="SettlementNotPayout" xml:space="preserve"><value>La liquidación no es un pago pendiente a la agencia</value></data>
+  <data name="SettlementNotCharge" xml:space="preserve"><value>La liquidación no es un cobro pendiente</value></data>
+  <data name="MissingPayoutAccount" xml:space="preserve"><value>La agencia no tiene una cuenta de cobro verificada</value></data>
+  <data name="ValidationCommissionRates" xml:space="preserve"><value>La comisión de mostrador debe ser menor que la online</value></data>
+  <data name="FieldHolder" xml:space="preserve"><value>Titular</value></data>
+  <data name="FieldBank" xml:space="preserve"><value>Banco</value></data>
+  <data name="FieldAccountNumber" xml:space="preserve"><value>Número de cuenta</value></data>
+  <data name="FieldReference" xml:space="preserve"><value>Referencia</value></data>
+  <data name="FieldOnline" xml:space="preserve"><value>Comisión online</value></data>
+  <data name="FieldCounter" xml:space="preserve"><value>Comisión de mostrador</value></data>
 </root>

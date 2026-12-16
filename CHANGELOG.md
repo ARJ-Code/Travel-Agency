@@ -48,6 +48,32 @@ follows [Semantic Versioning](https://semver.org/).
   return to the offers at once; a second cancellation answers 409; a trip
   that started cannot be cancelled. Reserves gain `cancelledAt`,
   `cancelledById` and `refundAmount`.
+- Commissions and settlements with agencies (Stripe without Connect: the
+  platform collects every online payment). Every confirmed online sale owes
+  the agency its price minus the online commission, every counter sale owes
+  the platform the counter commission (lower), and refunds give back the
+  commission of the part refunded: OData `/Ledger` (the movements, each with
+  its `commissionRate`, `commission` and `net`) and `GET /Agency/me/balance`
+  (what is not settled, the settlements to pay or to be paid, `overdue`, the
+  payout account and the commissions). `GET`/`PUT /Settings/commission-rates`
+  (`online`, `counter`; only `AdminApp` changes them, the counter one lower)
+  and `/Settings/commission-rates/history`; until set,
+  `Platform:OnlineCommissionRate` (10) and `Platform:CounterCommissionRate`
+  (3). Settlements (OData `/Settlement`): monthly (the movements of the months
+  that ended, in `Platform:TimeZone`), or when the agency asks (`POST
+  /Agency/me/settlements/request`) and the app settles it (`POST
+  /AdminAgency/{id}/settlements`). A positive one is `PayoutPending` until the
+  app records the transfer to the verified payout account (`POST
+  /Settlement/{id}/paid` with its `reference`); a negative one is
+  `ChargePending` and the agency pays it with Stripe (`POST
+  /Agency/me/settlements/{id}/payment` and `/confirm`, or the webhook): after
+  `Platform:SettlementDueDays` (15) the agency only reads until it pays.
+  Payout account: `GET`/`PUT /Agency/me/payout-account` (`holder`, `bank`,
+  `accountNumber`, `currency`; the admin of the agency changes it with their
+  `password`, audited with only its last digits), verified when the holder is
+  the legal name of the agency or by the `AdminApp` (`POST
+  /AdminAgency/{id}/payout-account/verify`); the app reads it in `GET
+  /AdminAgency/{id}/payout-account` and each payout keeps a copy.
 
 - `Platform:Currency` (`USD` by default): the currency of the platform. Offers,
   packages and payments store it in `currency`, next to every amount.

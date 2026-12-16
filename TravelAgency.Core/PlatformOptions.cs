@@ -18,6 +18,14 @@ public class PlatformOptions
     // the cancellation policy of the agencies without their own (#15); empty: CancellationPolicy.Default
     public List<CancellationTier> CancellationPolicy { get; set; } = [];
 
+    // the commissions (percent) until the admin of the app sets them (#16)
+    public decimal OnlineCommissionRate { get; set; } = 10;
+
+    public decimal CounterCommissionRate { get; set; } = 3;
+
+    // the days an agency has to pay a settlement it owes before it cannot sell
+    public int SettlementDueDays { get; set; } = 15;
+
     public List<CancellationTier> DefaultCancellationPolicy() =>
         CancellationPolicy.Count > 0 ? CancellationPolicy : Core.CancellationPolicy.Default();
 

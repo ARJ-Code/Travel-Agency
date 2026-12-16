@@ -6,6 +6,7 @@ using TravelAgency.Core;
 using TravelAgency.Logic.Core;
 using TravelAgency.Logic.Request;
 using TravelAgency.Logic.Agencies;
+using TravelAgency.Logic.Settlements;
 
 namespace TravelAgency.Api.Controllers.Agencies;
 
@@ -59,6 +60,57 @@ public class AgencyController : TravelAgencyController
     {
         var user = CurrentUser!;
         return ToResponse(await _agencyService.Resubmit(user));
+    }
+
+    // the balance of the agency with the platform (#16): what is not settled, the settlements to pay or to
+    // be paid, the payout account and the commissions
+    [HttpGet("me/balance")]
+    [Authorize(Policy = Policies.AgencyManager)]
+    public async Task<IActionResult> Balance([FromServices] ISettlementService settlements)
+    {
+        return ToResponse(await settlements.Balance(CurrentUser!));
+    }
+
+    // to be settled before the end of the month: a user of the app settles it
+    [HttpPost("me/settlements/request")]
+    [Authorize(Roles = Roles.AdminAgency)]
+    public async Task<IActionResult> RequestSettlement([FromServices] ISettlementService settlements)
+    {
+        return ToResponse(await settlements.Request(CurrentUser!));
+    }
+
+    // a settlement the agency owes, paid with Stripe.js and confirmed (also when it is overdue)
+    [HttpPost("me/settlements/{id}/payment")]
+    [Authorize(Roles = Roles.AdminAgency)]
+    [AllowUnapprovedAgency]
+    public async Task<IActionResult> SettlementPayment(Guid id, [FromServices] ISettlementService settlements)
+    {
+        return ToResponse(await settlements.CreateCharge(id, CurrentUser!));
+    }
+
+    [HttpPost("me/settlements/{id}/confirm")]
+    [Authorize(Roles = Roles.AdminAgency)]
+    [AllowUnapprovedAgency]
+    public async Task<IActionResult> ConfirmSettlement(Guid id, [FromServices] ISettlementService settlements)
+    {
+        return ToResponse(await settlements.ConfirmCharge(id, CurrentUser!));
+    }
+
+    // where the platform pays the agency: read by its admin and managers, changed by its admin (password)
+    [HttpGet("me/payout-account")]
+    [Authorize(Policy = Policies.AgencyManager)]
+    public async Task<IActionResult> PayoutAccount([FromServices] IPayoutAccountService accounts)
+    {
+        return ToResponse(await accounts.GetOwn(CurrentUser!));
+    }
+
+    [HttpPut("me/payout-account")]
+    [Authorize(Roles = Roles.AdminAgency)]
+    [AllowUnapprovedAgency]
+    public async Task<IActionResult> SetPayoutAccount([FromBody] PayoutAccountRequest request,
+        [FromServices] IPayoutAccountService accounts)
+    {
+        return ToResponse(await accounts.SetOwn(request, CurrentUser!));
     }
 
     // the cancellation policy of the new reserves of the agency (no steps: the one of the platform)
