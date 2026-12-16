@@ -55,6 +55,14 @@ public class ReserveTouristController : TravelAgencyController
         return ToCreated(await _reserveTouristService.CreateReserve(reserveTourist, user!));
     }
 
+    // the client secret of a reserve still pending payment, to pay it again with Stripe.js
+    [HttpGet("{id}/payment")]
+    [Authorize(Roles = Roles.Tourist)]
+    public async Task<IActionResult> Payment(Guid id)
+    {
+        return ToResponse(await _reserveTouristService.Payment(id, CurrentUser!));
+    }
+
     // after paying with Stripe.js: the reserve is confirmed if Stripe says it is paid (calling it again
     // answers the same)
     [HttpPost("{id}/confirm")]

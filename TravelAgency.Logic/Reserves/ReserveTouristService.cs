@@ -173,6 +173,25 @@ public class ReserveTouristService : ReserveService<ReserveTourist, PaymentOnlin
         };
     }
 
+    public async Task<ApiResponse<ReserveResponse>> Payment(Guid id, UserBasic user)
+    {
+        var reserve = await Context.ReserveTourists.AsNoTracking().Include(r => r.Payment)
+            .FirstOrDefaultAsync(r => r.Id == id && r.UserId == user.Id);
+        if (reserve is null) return new NotFound<ReserveResponse>(Messages.ReserveNotFound);
+        if (reserve.Status != ReserveStatus.PendingPayment || reserve.Payment.ProviderPaymentId is null)
+            return new Conflict<ReserveResponse>(Messages.ReserveNotPending);
+
+        try
+        {
+            var payment = await _gateway.GetPayment(reserve.Payment.ProviderPaymentId);
+            return new ApiResponse<ReserveResponse>(Response(reserve, reserve.Payment, payment.ClientSecret));
+        }
+        catch (PaymentGatewayException e)
+        {
+            return new BadRequest<ReserveResponse>(e.Message);
+        }
+    }
+
     // The webhook: a paid reserve is confirmed (the same as Confirm, without its owner)
     public async Task Paid(Guid id) => await Settle(id);
 
