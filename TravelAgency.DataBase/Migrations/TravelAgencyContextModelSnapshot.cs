@@ -191,6 +191,9 @@ namespace TravelAgency.DataBase.Migrations
                     b.Property<long?>("FaxNumber")
                         .HasColumnType("bigint");
 
+                    b.Property<DateTimeOffset?>("FeePaidAt")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<bool>("IsActive")
                         .HasColumnType("boolean");
 
@@ -320,6 +323,54 @@ namespace TravelAgency.DataBase.Migrations
                         .IsUnique();
 
                     b.ToTable("AgencyFees");
+                });
+
+            modelBuilder.Entity("TravelAgency.Domain.AgencyFeePayment", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("AgencyId")
+                        .HasColumnType("uuid");
+
+                    b.Property<decimal>("Amount")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Currency")
+                        .IsRequired()
+                        .HasMaxLength(3)
+                        .HasColumnType("character(3)")
+                        .IsFixedLength();
+
+                    b.Property<DateTimeOffset?>("PaidAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("ProviderPaymentId")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("character varying(255)");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(24)
+                        .HasColumnType("character varying(24)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AgencyId");
+
+                    b.HasIndex("Id")
+                        .IsUnique();
+
+                    b.HasIndex("ProviderPaymentId")
+                        .IsUnique();
+
+                    b.ToTable("AgencyFeePayments");
                 });
 
             modelBuilder.Entity("TravelAgency.Domain.Audit.AuditEntry", b =>
@@ -1343,6 +1394,17 @@ namespace TravelAgency.DataBase.Migrations
                         .WithMany("Documents")
                         .HasForeignKey("AgencyId")
                         .OnDelete(DeleteBehavior.Cascade);
+
+                    b.Navigation("Agency");
+                });
+
+            modelBuilder.Entity("TravelAgency.Domain.AgencyFeePayment", b =>
+                {
+                    b.HasOne("TravelAgency.Domain.Agency", "Agency")
+                        .WithMany()
+                        .HasForeignKey("AgencyId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
 
                     b.Navigation("Agency");
                 });

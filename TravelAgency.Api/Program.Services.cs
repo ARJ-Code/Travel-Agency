@@ -112,6 +112,8 @@ public static class ProgramServices
         services.AddScoped<IReserveTouristService>(p => p.GetRequiredService<ReserveTouristService>());
         services.AddScoped<IReserveService<ReserveTourist, PaymentOnline>>(p => p.GetRequiredService<ReserveTouristService>());
         services.AddScoped<IPaymentEventHandler, ReservePaymentHandler>();
+        services.AddScoped<IAgencyFeePaymentService, AgencyFeePaymentService>();
+        services.AddScoped<IPaymentEventHandler, AgencyFeePaymentHandler>();
         services.AddHostedService<ReserveExpiryJob>();
 
         services.AddScoped<IImageService, ImageService>();

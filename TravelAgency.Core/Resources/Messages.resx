@@ -173,4 +173,7 @@
   <data name="PaymentNotCompleted" xml:space="preserve"><value>The payment has not been completed yet</value></data>
   <data name="PaymentFailed" xml:space="preserve"><value>The payment failed: {0}</value></data>
   <data name="PaymentMethodNotFound" xml:space="preserve"><value>Payment method not found</value></data>
+  <data name="AgencyFeePending" xml:space="preserve"><value>The registration fee of the agency is pending: pay it to start working</value></data>
+  <data name="AgencyFeeNotPending" xml:space="preserve"><value>The agency has no registration fee to pay</value></data>
+  <data name="AgencyFeePaymentNotFound" xml:space="preserve"><value>There is no payment of the registration fee to confirm</value></data>
 </root>

@@ -27,7 +27,7 @@ public class AccountStatus
 
     private record UserState(bool IsActive, Guid? AgencyId, int SessionVersion);
 
-    private record AgencyState(bool IsActive, string Status, string? RejectionReason);
+    private record AgencyState(bool IsActive, string Status, string? RejectionReason, bool FeePending);
 
     // why the user cannot work (the message of the error), or null if they can; with the session version
     // of a token, also whether that session was ended (a new email, role or password)
@@ -58,7 +58,8 @@ public class AccountStatus
         var agency = await Agency(user.AgencyId.Value);
         return agency?.Status switch
         {
-            null or AgencyStatus.Approved => null,
+            null => null,
+            AgencyStatus.Approved => agency.FeePending ? Messages.AgencyFeePending : null,
             AgencyStatus.Rejected => Messages.AgencyRejected(agency.RejectionReason ?? ""),
             _ => Messages.AgencyPendingApproval
         };
@@ -79,7 +80,9 @@ public class AccountStatus
         {
             entry.AbsoluteExpirationRelativeToNow = Duration;
             return _context.Agencies.AsNoTracking().Where(a => a.Id == agencyId)
-                .Select(a => new AgencyState(a.IsActive, a.Status, a.RejectionReason)).FirstOrDefaultAsync();
+                .Select(a => new AgencyState(a.IsActive, a.Status, a.RejectionReason,
+                    a.Status == AgencyStatus.Approved && a.RegistrationFee > 0 && a.FeePaidAt == null))
+                .FirstOrDefaultAsync();
         });
 
     public void ForgetUser(Guid userId) => _cache.Remove(UserKey(userId));

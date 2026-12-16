@@ -1,3 +1,4 @@
+using Microsoft.EntityFrameworkCore;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text.Json;
@@ -135,9 +136,25 @@ public class Scenario
         var agencyId = await PendingAgency(request);
         (await Client(await AppAdmin()).PostAsync($"AdminAgency/{agencyId}/approve", null)).EnsureSuccessStatusCode();
 
-        var session = await Login(request.Email, request.Password);
-        return session with { AgencyId = agencyId };
+        var session = await Login(request.Email, request.Password) with { AgencyId = agencyId };
+        await PayFee(session);
+        return session;
     }
+
+    // an approved agency pays its registration fee in Stripe.js, if it has one (#8)
+    public async Task PayFee(Session agencyAdmin)
+    {
+        var payment = await Client(agencyAdmin).PostAsync("Agency/me/fee/payment", null);
+        if (payment.StatusCode == System.Net.HttpStatusCode.Conflict) return;
+        payment.EnsureSuccessStatusCode();
+
+        Payments.Succeed(Payments.IdFor(await FeePaymentId(agencyAdmin.AgencyId!.Value)));
+        (await Client(agencyAdmin).PostAsync("Agency/me/fee/confirm", null)).EnsureSuccessStatusCode();
+    }
+
+    // the last payment of the fee of an agency
+    public Task<Guid> FeePaymentId(Guid agencyId) => _factory.WithContext(c => c.AgencyFeePayments
+        .Where(p => p.AgencyId == agencyId).OrderByDescending(p => p.CreatedAt).Select(p => p.Id).FirstAsync());
 
     // a document uploaded for a registration (the tests store it in FakeDocumentStorage)
     public async Task<Guid> Document(string type = "License")

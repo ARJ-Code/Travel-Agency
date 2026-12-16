@@ -44,8 +44,16 @@ public class AgencyProfileResponse
 
     public string? Currency { get; set; }
 
+    // approved, with a fee it has not paid yet: its users only read until it pays (#8)
+    public bool FeePending { get; set; }
+
+    public DateTimeOffset? FeePaidAt { get; set; }
+
     public DateTimeOffset CreatedAt { get; set; }
 }
+
+// POST /Agency/me/fee/payment: the client pays it with Stripe.js and confirms it
+public record AgencyFeePaymentResponse(string ClientSecret, decimal Amount, string Currency);
 
 // GET /Agency/{id}: what anyone sees of an approved, active agency
 public record PublicAgencyResponse(Guid Id, string Name, string? Description, string? LogoUrl, string Address,

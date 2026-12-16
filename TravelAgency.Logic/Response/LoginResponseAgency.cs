@@ -24,4 +24,11 @@ public class LoginResponseAgency : LoginResponse
     public string AgencyStatus { get; set; }
 
     public string? RejectionReason { get; set; }
+
+    // approved with its registration fee unpaid (#8): it only reads until its admin pays it
+    public bool FeePending { get; set; }
+
+    public decimal? RegistrationFee { get; set; }
+
+    public string? Currency { get; set; }
 }
