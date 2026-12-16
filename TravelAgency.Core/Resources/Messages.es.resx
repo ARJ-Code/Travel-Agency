@@ -84,7 +84,6 @@
   <data name="CannotBeExpanded" xml:space="preserve"><value>{0} no se puede expandir</value></data>
   <data name="UserFieldsNeedSelect" xml:space="preserve"><value>Los campos de un usuario se deben elegir con $select</value></data>
   <data name="PasswordCannotBeSelected" xml:space="preserve"><value>La contraseña de un usuario no se puede seleccionar</value></data>
-  <data name="ValidationCreditCard" xml:space="preserve"><value>'{PropertyName}' debe tener entre 12 y 19 dígitos.</value></data>
   <data name="ValidationEndBeforeStart" xml:space="preserve"><value>'{PropertyName}' no puede ser anterior a '{ComparisonProperty}'.</value></data>
   <data name="ValidationSaleUntilWithDates" xml:space="preserve"><value>Una oferta con fechas no lleva '{PropertyName}'.</value></data>
   <data name="ValidationAgencyRole" xml:space="preserve"><value>'{{PropertyName}}' debe ser {0} o {1}.</value></data>
@@ -168,4 +167,9 @@
   <data name="PaymentsNotConfigured" xml:space="preserve"><value>Los pagos online no están configurados</value></data>
   <data name="PaymentProviderUnavailable" xml:space="preserve"><value>No se pudo contactar con el proveedor de pagos, inténtalo más tarde</value></data>
   <data name="InvalidWebhookSignature" xml:space="preserve"><value>La firma del evento no es válida</value></data>
+  <data name="ReserveNotFound" xml:space="preserve"><value>Reserva no encontrada</value></data>
+  <data name="ReserveNotPending" xml:space="preserve"><value>La reserva no está esperando su pago</value></data>
+  <data name="ReserveExpired" xml:space="preserve"><value>Se acabó el tiempo para pagar la reserva: sus lugares se liberaron</value></data>
+  <data name="PaymentNotCompleted" xml:space="preserve"><value>El pago todavía no se ha completado</value></data>
+  <data name="PaymentFailed" xml:space="preserve"><value>El pago falló: {0}</value></data>
 </root>

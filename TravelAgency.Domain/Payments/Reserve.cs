@@ -21,6 +21,12 @@ public class Reserve : Entity
     // when it was created (UTC)
     public DateTimeOffset CreatedAt { get; set; } = DateTimeOffset.UtcNow;
 
+    // ReserveStatus: only confirmed and pending reserves hold places
+    public string Status { get; set; } = ReserveStatus.Confirmed;
+
+    // until when a reserve pending payment holds its places (UTC)
+    public DateTimeOffset? ExpiresAt { get; set; }
+
     public Guid UserId { get; set; }
 
     public Guid PaymentId { get; set; }

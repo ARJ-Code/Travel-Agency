@@ -177,6 +177,19 @@ follows [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- **Breaking:** online reserves are paid with Stripe and the API no longer
+  receives, stores or returns card numbers (`creditCard` is gone from
+  `POST /ReserveTourist`, from payments and from the database).
+  `POST /ReserveTourist` creates the reserve `PendingPayment`, holding its
+  places, and answers `{ id, status, amount, currency, clientSecret,
+  expiresAt, paymentStatus }`; the client pays with Stripe.js and calls
+  `POST /ReserveTourist/{id}/confirm`, which confirms the reserve when Stripe
+  says it is paid (calling it again answers the same; the webhook confirms it
+  too). A reserve not paid in `Platform:ReserveHoldMinutes` (15) expires and
+  releases its places. Reserves have `status` (`PendingPayment`, `Confirmed`,
+  `Cancelled`, `Expired`) and `expiresAt`; counter sales are `Confirmed` at
+  once and `POST /ReserveTicket` answers the same shape.
+
 - **Breaking:** `POST /auth/register/agency` takes the profile of the
   agency (`legalName`, `taxId`, `country`, `address`, `phone`,
   `contactEmail`, optional `website`, `description`, `faxNumber`, `logoId`,

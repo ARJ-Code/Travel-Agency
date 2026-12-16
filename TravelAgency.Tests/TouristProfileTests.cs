@@ -192,7 +192,7 @@ public class TouristProfileTests
 
         var response = await _scenario.Client(tourist).PostAsJsonAsync("ReserveTourist", new ReserveTouristRequest
         {
-            Id = offer, IsSingleOffer = true, CreditCard = "4242424242424242", UserIdentities = [person],
+            Id = offer, IsSingleOffer = true, UserIdentities = [person],
             TravelerIds = [id]
         });
 
@@ -217,7 +217,7 @@ public class TouristProfileTests
         var id = await Traveler(tourist, saved);
         var response = await _scenario.Client(tourist).PostAsJsonAsync("ReserveTourist", new ReserveTouristRequest
         {
-            Id = offer, IsSingleOffer = true, CreditCard = "4242424242424242", TravelerIds = [id]
+            Id = offer, IsSingleOffer = true, TravelerIds = [id]
         });
         var reserveId = (await Scenario.Value(response)).GetProperty("id").GetGuid();
 
@@ -239,7 +239,7 @@ public class TouristProfileTests
 
         var response = await _scenario.Client(tourist).PostAsJsonAsync("ReserveTourist", new ReserveTouristRequest
         {
-            Id = offer, IsSingleOffer = true, CreditCard = "4242424242424242", TravelerIds = [id]
+            Id = offer, IsSingleOffer = true, TravelerIds = [id]
         });
 
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
@@ -254,7 +254,7 @@ public class TouristProfileTests
 
         var response = await _scenario.Client(tourist).PostAsJsonAsync("ReserveTourist", new ReserveTouristRequest
         {
-            Id = offer, IsSingleOffer = true, CreditCard = "4242424242424242"
+            Id = offer, IsSingleOffer = true
         });
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);

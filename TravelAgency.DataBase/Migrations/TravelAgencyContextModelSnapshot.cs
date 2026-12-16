@@ -658,6 +658,9 @@ namespace TravelAgency.DataBase.Migrations
                         .HasMaxLength(21)
                         .HasColumnType("character varying(21)");
 
+                    b.Property<DateTimeOffset?>("ExpiresAt")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<Guid>("PackageId")
                         .HasColumnType("uuid");
 
@@ -666,6 +669,13 @@ namespace TravelAgency.DataBase.Migrations
 
                     b.Property<int>("Quantity")
                         .HasColumnType("integer");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(24)
+                        .HasColumnType("character varying(24)")
+                        .HasDefaultValue("Confirmed");
 
                     b.Property<DateTimeOffset?>("TravelDate")
                         .HasColumnType("timestamp with time zone");
@@ -679,6 +689,8 @@ namespace TravelAgency.DataBase.Migrations
                         .IsUnique();
 
                     b.HasIndex("PackageId");
+
+                    b.HasIndex("Status", "ExpiresAt");
 
                     b.ToTable("Reserves");
 
@@ -1074,10 +1086,6 @@ namespace TravelAgency.DataBase.Migrations
             modelBuilder.Entity("TravelAgency.Domain.Payments.PaymentOnline", b =>
                 {
                     b.HasBaseType("TravelAgency.Domain.Payments.Payment");
-
-                    b.Property<string>("CreditCard")
-                        .IsRequired()
-                        .HasColumnType("text");
 
                     b.HasDiscriminator().HasValue("PaymentOnline");
                 });

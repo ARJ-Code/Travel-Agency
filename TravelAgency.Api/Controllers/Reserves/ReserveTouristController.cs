@@ -16,10 +16,9 @@ namespace TravelAgency.Api.Controllers.Reserves;
 public class ReserveTouristController : TravelAgencyController
 {
     private readonly IQueryEntity<ReserveTourist> _query;
-    private readonly IReserveService<ReserveTourist, PaymentOnline> _reserveTouristService;
+    private readonly IReserveTouristService _reserveTouristService;
 
-    public ReserveTouristController
-        (IReserveService<ReserveTourist, PaymentOnline> reserveTouristService, IQueryEntity<ReserveTourist> query)
+    public ReserveTouristController(IReserveTouristService reserveTouristService, IQueryEntity<ReserveTourist> query)
     {
         _reserveTouristService = reserveTouristService;
         _query = query;
@@ -52,5 +51,14 @@ public class ReserveTouristController : TravelAgencyController
     {
         var user = CurrentUser;
         return ToCreated(await _reserveTouristService.CreateReserve(reserveTourist, user!));
+    }
+
+    // after paying with Stripe.js: the reserve is confirmed if Stripe says it is paid (calling it again
+    // answers the same)
+    [HttpPost("{id}/confirm")]
+    [Authorize(Roles = Roles.Tourist)]
+    public async Task<IActionResult> Confirm(Guid id)
+    {
+        return ToResponse(await _reserveTouristService.Confirm(id, CurrentUser!));
     }
 }
