@@ -34,6 +34,20 @@ follows [Semantic Versioning](https://semver.org/).
   `/AdminAgency`, and `feePending`, `registrationFee` and `currency` in the
   login of agency users. An agency without a fee works once approved;
   agencies approved before keep working.
+- Cancellations and refunds: every reserve keeps the cancellation policy of
+  its agency when it is made (`cancellationPolicy`: steps of `daysBefore` and
+  `refundPercent`) and the start of its trip (`startsAt`). `GET
+  /Settings/cancellation-policy` is the platform default (100% until 7 days
+  before, 50% until 2 days) and `PUT /Agency/me/cancellation-policy`
+  (`AdminAgency`, `ManagerAgency`) sets the agency's own (no steps: the
+  default). `GET /ReserveTourist/{id}/cancellation` previews the refund;
+  `POST /ReserveTourist/{id}/cancel` by the tourist refunds what the policy
+  says, and by the agency (`AdminAgency`, `ManagerAgency`) any `amount` up to
+  the price (all by default); `POST /ReserveTicket/{id}/cancel` records a
+  refund paid at the counter. Online refunds go through Stripe; the places
+  return to the offers at once; a second cancellation answers 409; a trip
+  that started cannot be cancelled. Reserves gain `cancelledAt`,
+  `cancelledById` and `refundAmount`.
 
 - `Platform:Currency` (`USD` by default): the currency of the platform. Offers,
   packages and payments store it in `currency`, next to every amount.

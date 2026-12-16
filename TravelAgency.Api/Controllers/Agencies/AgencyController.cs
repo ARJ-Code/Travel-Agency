@@ -61,6 +61,14 @@ public class AgencyController : TravelAgencyController
         return ToResponse(await _agencyService.Resubmit(user));
     }
 
+    // the cancellation policy of the new reserves of the agency (no steps: the one of the platform)
+    [HttpPut("me/cancellation-policy")]
+    [Authorize(Policy = Policies.AgencyManager)]
+    public async Task<IActionResult> SetCancellationPolicy([FromBody] CancellationPolicyRequest request)
+    {
+        return ToResponse(await _agencyService.SetCancellationPolicy(request, CurrentUser!));
+    }
+
     // an approved agency pays its registration fee with Stripe.js and confirms it; then it works at once
     [HttpPost("me/fee/payment")]
     [Authorize(Roles = Roles.AdminAgency)]

@@ -49,6 +49,9 @@ public class AgencyProfileResponse
 
     public DateTimeOffset? FeePaidAt { get; set; }
 
+    // its own cancellation policy, or null for the one of the platform (GET /Settings/cancellation-policy)
+    public List<TravelAgency.Core.CancellationTier>? CancellationPolicy { get; set; }
+
     public DateTimeOffset CreatedAt { get; set; }
 }
 
@@ -57,7 +60,9 @@ public record AgencyFeePaymentResponse(string ClientSecret, decimal Amount, stri
 
 // GET /Agency/{id}: what anyone sees of an approved, active agency
 public record PublicAgencyResponse(Guid Id, string Name, string? Description, string? LogoUrl, string Address,
-    string Country, string Phone, string ContactEmail, string? Website);
+    string Country, string Phone, string ContactEmail, string? Website,
+    // null: the one of the platform (GET /Settings/cancellation-policy)
+    List<TravelAgency.Core.CancellationTier>? CancellationPolicy);
 
 // POST /AgencyDocument
 public record AgencyDocumentResponse(Guid Id, string Name, string Type);

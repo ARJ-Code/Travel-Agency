@@ -248,13 +248,14 @@ public class Scenario
     }
 
     // a hotel offer of the agency, which also creates its single offer package
-    public async Task<Guid> HotelOffer(Session agency, int availability = 10, decimal price = 100)
+    public async Task<Guid> HotelOffer(Session agency, int availability = 10, decimal price = 100,
+        double startsInDays = 10)
     {
         var response = await Client(agency).PostAsJsonAsync("HotelOffer", new HotelOfferRequest
         {
             Name = Unique("offer"), Availability = availability, Description = "Description", Price = price,
-            StartDate = InDays(10), EndDate = InDays(15), ImageId = await Image(), Facilities = [],
-            HotelId = await Hotel()
+            StartDate = DateTimeOffset.UtcNow.AddDays(startsInDays), EndDate = DateTimeOffset.UtcNow.AddDays(startsInDays + 5),
+            ImageId = await Image(), Facilities = [], HotelId = await Hotel()
         });
         response.EnsureSuccessStatusCode();
 

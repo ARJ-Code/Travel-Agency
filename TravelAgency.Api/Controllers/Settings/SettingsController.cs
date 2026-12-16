@@ -33,6 +33,14 @@ public class SettingsController : TravelAgencyController
         return ToResponse(await _settingsService.GetAgencyFee());
     }
 
+    // the cancellation policy of the agencies without their own
+    [HttpGet("cancellation-policy")]
+    [AllowAnonymous]
+    public IActionResult GetCancellationPolicy([FromServices] Microsoft.Extensions.Options.IOptions<PlatformOptions> platform)
+    {
+        return Ok(platform.Value.DefaultCancellationPolicy());
+    }
+
     [HttpPut("agency-fee")]
     [Authorize(Roles = Roles.AdminApp)]
     public async Task<IActionResult> SetAgencyFee([FromBody] AgencyFeeRequest request)

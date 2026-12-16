@@ -138,4 +138,8 @@ public static class Messages
     public static string AgencyFeePending => Get(nameof(AgencyFeePending));
     public static string AgencyFeeNotPending => Get(nameof(AgencyFeeNotPending));
     public static string AgencyFeePaymentNotFound => Get(nameof(AgencyFeePaymentNotFound));
+    public static string ReserveAlreadyCancelled => Get(nameof(ReserveAlreadyCancelled));
+    public static string ReserveAlreadyStarted => Get(nameof(ReserveAlreadyStarted));
+    public static string RefundTooLarge(string a0) => string.Format(Get(nameof(RefundTooLarge)), a0);
+    public static string ValidationCancellationPolicy => Get(nameof(ValidationCancellationPolicy));
 }

@@ -115,6 +115,7 @@ public static class ProgramServices
         services.AddScoped<IAgencyFeePaymentService, AgencyFeePaymentService>();
         services.AddScoped<IPaymentEventHandler, AgencyFeePaymentHandler>();
         services.AddHostedService<ReserveExpiryJob>();
+        services.AddScoped<ICancellationService, CancellationService>();
 
         services.AddScoped<IImageService, ImageService>();
         services.AddScoped<IReactionService, ReactionService>();

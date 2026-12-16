@@ -8,6 +8,7 @@ using TravelAgency.DataBase.Core;
 using TravelAgency.Domain.Payments;
 using TravelAgency.Logic.Core;
 using TravelAgency.Logic.Request;
+using TravelAgency.Logic.Reserves;
 
 namespace TravelAgency.Api.Controllers.Reserves;
 
@@ -52,5 +53,15 @@ public class ReserveTicketController : TravelAgencyController
     {
         var user = CurrentUser;
         return ToCreated(await _reserveTicketService.CreateReserve(reserveTicket, user!));
+    }
+
+    // by its tourist (the refund of the policy) or by the admin or a manager of its agency (any amount, all
+    // by default): the places go back to the offers and the payment is refunded
+    [HttpPost("{id}/cancel")]
+    [Authorize(Policy = Policies.AgencyManager)]
+    public async Task<IActionResult> Cancel(Guid id, [FromBody] CancelReserveRequest? request,
+        [FromServices] ICancellationService cancellations)
+    {
+        return ToResponse(await cancellations.CancelTicket(id, request ?? new CancelReserveRequest(), CurrentUser!));
     }
 }

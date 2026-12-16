@@ -63,6 +63,9 @@ public class Agency : Entity, IActivatable
     // when it paid its registration fee (#8); an approved agency with a fee works only after paying it
     public DateTimeOffset? FeePaidAt { get; set; }
 
+    // its own cancellation policy (#15), or null for the one of the platform
+    public List<CancellationTier>? CancellationPolicy { get; set; }
+
     public bool FeePending() => Status == AgencyStatus.Approved && RegistrationFee > 0 && FeePaidAt is null;
 
     public ICollection<UserAgency> Users { get; set; } = null!;

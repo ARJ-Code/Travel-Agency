@@ -176,4 +176,9 @@
   <data name="AgencyFeePending" xml:space="preserve"><value>La cuota de registro de la agencia está pendiente: págala para empezar a trabajar</value></data>
   <data name="AgencyFeeNotPending" xml:space="preserve"><value>La agencia no tiene cuota de registro por pagar</value></data>
   <data name="AgencyFeePaymentNotFound" xml:space="preserve"><value>No hay un pago de la cuota de registro por confirmar</value></data>
+  <data name="ReserveAlreadyCancelled" xml:space="preserve"><value>La reserva ya está cancelada</value></data>
+  <data name="ReserveAlreadyStarted" xml:space="preserve"><value>El viaje de la reserva ya empezó: no se puede cancelar</value></data>
+  <data name="RefundTooLarge" xml:space="preserve"><value>El reembolso no puede ser mayor que {0}</value></data>
+  <data name="ValidationCancellationPolicy" xml:space="preserve"><value>Cada paso necesita días distintos (0 a 365) y un porcentaje de 0 a 100</value></data>
+  <data name="FieldTiers" xml:space="preserve"><value>Pasos</value></data>
 </root>

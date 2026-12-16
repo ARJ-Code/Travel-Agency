@@ -15,5 +15,11 @@ public class PlatformOptions
     // how long an online reserve holds its places while the tourist pays
     public int ReserveHoldMinutes { get; set; } = 15;
 
+    // the cancellation policy of the agencies without their own (#15); empty: CancellationPolicy.Default
+    public List<CancellationTier> CancellationPolicy { get; set; } = [];
+
+    public List<CancellationTier> DefaultCancellationPolicy() =>
+        CancellationPolicy.Count > 0 ? CancellationPolicy : Core.CancellationPolicy.Default();
+
     public TimeZoneInfo TimeZoneInfo() => System.TimeZoneInfo.FindSystemTimeZoneById(TimeZone);
 }
