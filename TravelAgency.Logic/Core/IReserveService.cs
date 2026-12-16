@@ -14,6 +14,9 @@ public interface IReserveService<T1, T2> where T1 : Reserve where T2 : Payment
 // tourist does not pay in time
 public interface IReserveTouristService : IReserveService<ReserveTourist, PaymentOnline>
 {
+    // the payment of a reserve still pending, to pay it again in Stripe.js (the client closed it)
+    Task<ApiResponse<ReserveResponse>> Payment(Guid id, UserBasic user);
+
     // after the tourist paid in Stripe.js: confirms the reserve if Stripe says it is paid (idempotent)
     Task<ApiResponse<ReserveResponse>> Confirm(Guid id, UserBasic user);
 

@@ -105,6 +105,25 @@ public class ReservePaymentTests
     }
 
     [Fact]
+    public async Task A_tourist_resumes_the_payment_of_a_pending_reserve()
+    {
+        var offer = await _scenario.HotelOffer(await _scenario.Agency());
+        var tourist = await _scenario.Tourist();
+        var created = await _scenario.ReserveOffer(tourist, offer);
+        var id = await Id(created);
+
+        var payment = await _scenario.Client(tourist).GetAsync($"ReserveTourist/{id}/payment");
+        var other = await _scenario.Client(await _scenario.Tourist()).GetAsync($"ReserveTourist/{id}/payment");
+
+        Assert.Equal(HttpStatusCode.OK, payment.StatusCode);
+        Assert.Equal((await Scenario.Value(created)).GetProperty("clientSecret").GetString(),
+            (await Scenario.Value(payment)).GetProperty("clientSecret").GetString());
+        Assert.Equal(HttpStatusCode.NotFound, other.StatusCode);
+        await _scenario.PayReserve(tourist, created);
+        Assert.Equal(HttpStatusCode.Conflict, (await _scenario.Client(tourist).GetAsync($"ReserveTourist/{id}/payment")).StatusCode);
+    }
+
+    [Fact]
     public async Task Another_tourist_cannot_confirm_a_reserve()
     {
         var offer = await _scenario.HotelOffer(await _scenario.Agency());

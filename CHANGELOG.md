@@ -253,7 +253,8 @@ follows [Semantic Versioning](https://semver.org/).
   `POST /ReserveTourist/{id}/confirm`, which confirms the reserve when Stripe
   says it is paid (calling it again answers the same; the webhook confirms it
   too). A reserve not paid in `Platform:ReserveHoldMinutes` (15) expires and
-  releases its places. Reserves have `status` (`PendingPayment`, `Confirmed`,
+  releases its places; until then `GET /ReserveTourist/{id}/payment` gives its
+  `clientSecret` again to resume the payment. Reserves have `status` (`PendingPayment`, `Confirmed`,
   `Cancelled`, `Expired`) and `expiresAt`; counter sales are `Confirmed` at
   once and `POST /ReserveTicket` answers the same shape.
 
