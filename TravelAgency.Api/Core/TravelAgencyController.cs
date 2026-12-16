@@ -37,6 +37,14 @@ public abstract class TravelAgencyController : ControllerBase
         return StatusCode(StatusCodes.Status201Created, response.Value);
     }
 
+    // a file to download, or the error
+    protected IActionResult ToFile(ApiResponse<TravelAgency.Logic.Documents.FileDocument> response)
+    {
+        if (!response.Ok) return ToProblem(response.Status, response.Message);
+
+        return File(response.Value!.Content, response.Value.ContentType, response.Value.FileName);
+    }
+
     private ObjectResult ToProblem(HttpStatusCode status, string message)
     {
         return Problem(detail: message, statusCode: (int)status);

@@ -71,6 +71,14 @@ public class AgencyController : TravelAgencyController
         return ToResponse(await settlements.Balance(CurrentUser!));
     }
 
+    // the receipt (PDF) of the registration fee paid
+    [HttpGet("me/fee/receipt")]
+    [Authorize(Policy = Policies.AgencyManager)]
+    public async Task<IActionResult> FeeReceipt([FromServices] TravelAgency.Logic.Documents.IDocumentService documents)
+    {
+        return ToFile(await documents.FeeReceipt(CurrentUser!));
+    }
+
     // to be settled before the end of the month: a user of the app settles it
     [HttpPost("me/settlements/request")]
     [Authorize(Roles = Roles.AdminAgency)]

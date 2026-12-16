@@ -128,6 +128,8 @@ public static class ProgramServices
         services.AddScoped<IPayoutAccountService, PayoutAccountService>();
         services.AddScoped<ICommissionRateService, CommissionRateService>();
         services.AddHostedService<SettlementJob>();
+        services.AddSingleton<TravelAgency.Logic.Documents.TicketToken>();
+        services.AddScoped<TravelAgency.Logic.Documents.IDocumentService, TravelAgency.Logic.Documents.DocumentService>();
 
         services.AddScoped<IImageService, ImageService>();
         services.AddScoped<IReactionService, ReactionService>();

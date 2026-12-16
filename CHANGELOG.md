@@ -74,6 +74,16 @@ follows [Semantic Versioning](https://semver.org/).
   the legal name of the agency or by the `AdminApp` (`POST
   /AdminAgency/{id}/payout-account/verify`); the app reads it in `GET
   /AdminAgency/{id}/payout-account` and each payout keeps a copy.
+- Receipts and tickets (PDF, in the language of the request): `GET
+  /ReserveTourist/{id}/receipt` and `GET /ReserveTicket/{id}/receipt` (its
+  tourist and its agency; confirmed or cancelled reserves, with the refund),
+  `GET /ReserveTourist/{id}/ticket` and `/ReserveTicket/{id}/ticket` (a ticket
+  with a QR code of a signed token of the reserve; `.../ticket/token` gives the
+  token to a client that draws the QR), `GET /Agency/me/fee/receipt` and `GET
+  /Settlement/{id}/receipt`. `POST /tickets/check` (`token`, `checkIn`) by
+  the users of the agency of the reserve answers whether the ticket is valid
+  (confirmed, trip not ended, not used when checking in), its people and
+  `checkedInAt`, and marks it used; a forged or changed token answers 400.
 
 - `Platform:Currency` (`USD` by default): the currency of the platform. Offers,
   packages and payments store it in `currency`, next to every amount.
