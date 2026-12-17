@@ -12,3 +12,10 @@
 - Phase 4 implements roadmap #34 issues #9, #10 and #20. Agency managers and admins can republish dated offers and bundles. Public search filters bookable inventory across product types.
 - Review pass (Claude, pushed): `GET /search` binds a `SearchRequest` validated by `SearchRequestValidator` (localized 400s, new `Field*` keys), republish events are logged. Client (ba454a9, pushed): search redesigned (hero bar, side filters, catalog passes, details, clear search). Release build and all 301 backend tests passed with PostgreSQL in Docker.
 - Next: open the PRs to develop, merge API then client, then check the roadmap boxes.
+
+## feature/phase5-dashboards
+
+- Phase 5 implements roadmap #34 issues #11, #12 and #35 (client C#10, C#11, C#22). Branched from `feature/phase4-product` (not yet merged into `develop`), same for the client branch of the same name (from `origin/feature/phase4-product`).
+- API (0a95749): `/dashboard/agency/*` (AdminAgency, ManagerAgency; EmployeeAgency 403, the open decision of #11; app users with `agencyId`), `/dashboard/app/*`, CSV/Excel `export` actions on the lists and dashboards (`ExportResponse`, `TableExport.cs`, `Export:MaxRows`), index migration `DashboardIndexes`. Release build and all 330 backend tests passed with PostgreSQL in Docker. Dev DB (5434) migrated.
+- Client: Recharts 3.11.3 installed; dashboards pages and export buttons on `feature/phase5-dashboards` of the client.
+- Next: review the client, open the PRs (after Phase 4 merges), check #34.
