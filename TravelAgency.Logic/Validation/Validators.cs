@@ -465,3 +465,35 @@ public class SearchRequestValidator : AbstractValidator<SearchRequest>
         RuleFor(x => x.Q).MaximumLength(100);
     }
 }
+
+public class DashboardRequestValidator : AbstractValidator<DashboardRequest>
+{
+    public DashboardRequestValidator()
+    {
+        RuleFor(x => x.Interval).Must(i => DashboardIntervals.All.Contains(i))
+            .WithMessage(_ => Messages.ValidationOneOf(string.Join(", ", DashboardIntervals.All)));
+        RuleFor(x => x.OrderBy).Must(o => DashboardRequest.Orders.Contains(o))
+            .WithMessage(_ => Messages.ValidationOneOf(string.Join(", ", DashboardRequest.Orders)));
+        RuleFor(x => x.Top).InclusiveBetween(1, DashboardRequest.MaxTop);
+        RuleFor(x => x.To).GreaterThan(x => x.From).When(x => x.From is not null && x.To is not null)
+            .WithMessage(_ => Messages.ValidationEndBeforeStart);
+        RuleFor(x => x).Must(x =>
+            {
+                var (from, to) = x.Period(DateTimeOffset.UtcNow);
+                return from >= to || (to - from).TotalDays <= x.MaxDays;
+            })
+            .WithName(nameof(DashboardRequest.From))
+            .WithMessage(x => Messages.ValidationPeriodTooLong(x.MaxDays));
+    }
+}
+
+public class ExportRequestValidator : AbstractValidator<ExportRequest>
+{
+    public ExportRequestValidator()
+    {
+        RuleFor(x => x.Format).Must(f => ExportFormats.All.Contains(f))
+            .WithMessage(_ => Messages.ValidationOneOf(string.Join(", ", ExportFormats.All)));
+        RuleFor(x => x.Delimiter).Must(d => ExportRequest.Delimiters.Contains(d))
+            .WithMessage(_ => Messages.ValidationOneOf(string.Join(" ", ExportRequest.Delimiters)));
+    }
+}

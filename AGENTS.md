@@ -94,8 +94,11 @@ the profile and documents of the agency). OData lists are paginated
 (`DefaultPageSize` 50, `$top` up to `MaxPageSize` 100, total in the
 `X-Total-Count` header with `$count=true`). The client
 (`Travel-Agency-Client`) depends on this contract: tell it about changes.
-Every entity exposed with OData must be registered in `GetEdmModel` and its
-query in `AddAllServices`.
+Every entity exposed with OData must have its query registered in
+`AddAllServices`. A list exports itself as CSV/Excel with an `export` action
+that calls `ExportResponse` (same query, permissions and privacy). The
+dashboards (`/dashboard/agency`, `/dashboard/app`) are SQL aggregations in
+`TravelAgency.DataBase/Dashboards`; their money comes from `LedgerEntries`.
 
 ## Configuration and secrets
 

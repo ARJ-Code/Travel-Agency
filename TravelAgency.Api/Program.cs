@@ -48,7 +48,7 @@ builder.Services.AddCors(options => options.AddDefaultPolicy(policy => policy
     .WithOrigins(configuration.GetSection("Cors:Origins").Get<string[]>() ?? [])
     .AllowAnyMethod()
     .AllowAnyHeader()
-    .WithExposedHeaders(TravelAgencyController.TotalCountHeader)));
+    .WithExposedHeaders(TravelAgencyController.TotalCountHeader, "Content-Disposition")));
 
 var app = builder.Build();
 

@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.OData.Formatter;
 using Microsoft.AspNetCore.OData.Query;
 using TravelAgency.Api.Core;
+using TravelAgency.Logic.Request;
 using TravelAgency.Core;
 using TravelAgency.DataBase.Core;
 using TravelAgency.Domain;
@@ -31,6 +32,11 @@ public class SettlementController : TravelAgencyController
     {
         return OdataResponse(await _query.Get(CurrentUser), options);
     }
+
+    [HttpGet("export")]
+    [Authorize]
+    public async Task<IActionResult> Export(ODataQueryOptions<Settlement> options, [FromQuery] ExportRequest export) =>
+        await ExportResponse(await _query.Get(CurrentUser), options, export, "settlements");
 
     [HttpGet("{key}")]
     [Authorize]
@@ -74,4 +80,8 @@ public class LedgerController : TravelAgencyController
     {
         return OdataResponse(await _query.Get(CurrentUser), options);
     }
+
+    [HttpGet("export")]
+    public async Task<IActionResult> Export(ODataQueryOptions<LedgerEntry> options, [FromQuery] ExportRequest export) =>
+        await ExportResponse(await _query.Get(CurrentUser), options, export, "ledger");
 }

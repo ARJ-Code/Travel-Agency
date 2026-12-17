@@ -244,4 +244,71 @@
   <data name="ValidationCheckoutPerson" xml:space="preserve"><value>Cada persona es un viajero guardado o uno nuevo</value></data>
   <data name="FieldItems" xml:space="preserve"><value>Elementos</value></data>
   <data name="FieldPeople" xml:space="preserve"><value>Personas</value></data>
+  <data name="ExportTooLarge" xml:space="preserve"><value>La exportación tiene {0} filas, más de las {1} permitidas: restrinja el filtro</value></data>
+  <data name="ValidationPeriodTooLong" xml:space="preserve"><value>El período no puede ser mayor de {0} días para este intervalo</value></data>
+  <data name="ValidationOneOf" xml:space="preserve"><value>'{{PropertyName}}' debe ser uno de: {0}.</value></data>
+  <data name="DashboardAgencyRequired" xml:space="preserve"><value>Elija la agencia del panel</value></data>
+  <data name="FieldInterval" xml:space="preserve"><value>Intervalo</value></data>
+  <data name="FieldOrderBy" xml:space="preserve"><value>Ordenar por</value></data>
+  <data name="FieldFormat" xml:space="preserve"><value>Formato</value></data>
+  <data name="FieldDelimiter" xml:space="preserve"><value>Separador</value></data>
+  <data name="FieldAgencyId" xml:space="preserve"><value>Agencia</value></data>
+  <data name="FieldCreatedAt" xml:space="preserve"><value>Creado</value></data>
+  <data name="FieldStatus" xml:space="preserve"><value>Estado</value></data>
+  <data name="FieldQuantity" xml:space="preserve"><value>Cantidad</value></data>
+  <data name="FieldPackage" xml:space="preserve"><value>Paquete</value></data>
+  <data name="FieldUser" xml:space="preserve"><value>Usuario</value></data>
+  <data name="FieldPayment" xml:space="preserve"><value>Pago</value></data>
+  <data name="FieldReserved" xml:space="preserve"><value>Reservadas</value></data>
+  <data name="FieldCommission" xml:space="preserve"><value>Comisión</value></data>
+  <data name="FieldCommissionRate" xml:space="preserve"><value>Tasa de comisión</value></data>
+  <data name="FieldNet" xml:space="preserve"><value>Neto</value></data>
+  <data name="FieldAgency" xml:space="preserve"><value>Agencia</value></data>
+  <data name="FieldAction" xml:space="preserve"><value>Acción</value></data>
+  <data name="FieldTargetType" xml:space="preserve"><value>Tipo de objetivo</value></data>
+  <data name="FieldTargetId" xml:space="preserve"><value>Objetivo</value></data>
+  <data name="FieldUntil" xml:space="preserve"><value>Hasta</value></data>
+  <data name="FieldDueAt" xml:space="preserve"><value>Vence</value></data>
+  <data name="FieldPaidAt" xml:space="preserve"><value>Pagado</value></data>
+  <data name="FieldRevenue" xml:space="preserve"><value>Ingresos</value></data>
+  <data name="FieldReserves" xml:space="preserve"><value>Reservas</value></data>
+  <data name="FieldTickets" xml:space="preserve"><value>Tickets</value></data>
+  <data name="FieldPeriod" xml:space="preserve"><value>Período</value></data>
+  <data name="FieldCounterRevenue" xml:space="preserve"><value>Ingresos en mostrador</value></data>
+  <data name="FieldOnlineRevenue" xml:space="preserve"><value>Ingresos en línea</value></data>
+  <data name="FieldCounterReserves" xml:space="preserve"><value>Reservas en mostrador</value></data>
+  <data name="FieldOnlineReserves" xml:space="preserve"><value>Reservas en línea</value></data>
+  <data name="FieldAvailablePlaces" xml:space="preserve"><value>Plazas disponibles</value></data>
+  <data name="FieldState" xml:space="preserve"><value>Estado</value></data>
+  <data name="FieldProvider" xml:space="preserve"><value>Proveedor</value></data>
+  <data name="FieldRefundAmount" xml:space="preserve"><value>Reembolso</value></data>
+  <data name="FieldCancelledAt" xml:space="preserve"><value>Cancelado</value></data>
+  <data name="FieldCheckedInAt" xml:space="preserve"><value>Registrado</value></data>
+  <data name="FieldStartsAt" xml:space="preserve"><value>Comienza</value></data>
+  <data name="FieldUserCount" xml:space="preserve"><value>Usuarios</value></data>
+  <data name="FieldOfferCount" xml:space="preserve"><value>Ofertas</value></data>
+  <data name="FieldDocumentCount" xml:space="preserve"><value>Documentos</value></data>
+  <data name="FieldFeePaidAt" xml:space="preserve"><value>Cuota pagada</value></data>
+  <data name="FieldRegistrationFee" xml:space="preserve"><value>Cuota de registro</value></data>
+  <data name="FieldUserId" xml:space="preserve"><value>Usuario</value></data>
+  <data name="FieldReserveId" xml:space="preserve"><value>Reserva</value></data>
+  <data name="FieldSettlementId" xml:space="preserve"><value>Liquidación</value></data>
+  <data name="FieldSaleType" xml:space="preserve"><value>Tipo de venta</value></data>
+  <data name="FieldRefunds" xml:space="preserve"><value>Reembolsos</value></data>
+  <data name="FieldSales" xml:space="preserve"><value>Ventas</value></data>
+  <data name="FieldIsSingleOffer" xml:space="preserve"><value>Oferta única</value></data>
+  <data name="FieldReviewedAt" xml:space="preserve"><value>Revisado</value></data>
+  <data name="FieldRejectionReason" xml:space="preserve"><value>Motivo del rechazo</value></data>
+  <data name="FieldPayoutAccount" xml:space="preserve"><value>Cuenta de cobro</value></data>
+  <data name="FieldSettlementRequestedAt" xml:space="preserve"><value>Liquidación solicitada</value></data>
+  <data name="FieldTransferReference" xml:space="preserve"><value>Referencia de transferencia</value></data>
+  <data name="FieldUserRole" xml:space="preserve"><value>Rol</value></data>
+  <data name="FieldData" xml:space="preserve"><value>Datos</value></data>
+  <data name="FieldNewAgencies" xml:space="preserve"><value>Agencias nuevas</value></data>
+  <data name="FieldNewTourists" xml:space="preserve"><value>Turistas nuevos</value></data>
+  <data name="FieldPlatformCommission" xml:space="preserve"><value>Comisión de la plataforma</value></data>
+  <data name="FieldUserName" xml:space="preserve"><value>Usuario</value></data>
+  <data name="FieldLogoUrl" xml:space="preserve"><value>Logo</value></data>
+  <data name="FieldReviewedById" xml:space="preserve"><value>Revisado por</value></data>
+  <data name="FieldOffers" xml:space="preserve"><value>Ofertas</value></data>
 </root>

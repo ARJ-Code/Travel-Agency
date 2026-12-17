@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.OData.Formatter;
 using Microsoft.AspNetCore.OData.Query;
 using TravelAgency.Api.Core;
+using TravelAgency.Logic.Request;
 using TravelAgency.DataBase.Core;
 using TravelAgency.Domain.Audit;
 
@@ -30,6 +31,11 @@ public class AdminAuditController : TravelAgencyController
 
         return OdataResponse(response, options);
     }
+
+    // every row that matches the filter, as CSV or Excel (#35): ?format=csv|xlsx&$filter=...&$orderby=...&$select=...
+    [HttpGet("export")]
+    public async Task<IActionResult> Export(ODataQueryOptions<AuditEntry> options, [FromQuery] ExportRequest export) =>
+        await ExportResponse(await _query.Get(CurrentUser), options, export, "audit", personalData: false);
 
     [HttpGet("{key}")]
     public async Task<IActionResult> Get([FromODataUri] Guid key, ODataQueryOptions<AuditEntry> options)

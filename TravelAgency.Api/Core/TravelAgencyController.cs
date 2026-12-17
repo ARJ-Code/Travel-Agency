@@ -9,6 +9,9 @@ using Microsoft.OData.ModelBuilder;
 using Microsoft.OData.UriParser;
 using TravelAgency.Core;
 using TravelAgency.Logic;
+using TravelAgency.Logic.Exports;
+using TravelAgency.Logic.Request;
+using Microsoft.EntityFrameworkCore;
 // ControllerBase.User is the ClaimsPrincipal of the request
 using DomainUser = TravelAgency.Domain.Users.User;
 
@@ -122,6 +125,72 @@ public abstract class TravelAgencyController : ControllerBase
 
         var value = query.SingleOrDefault();
         return value is null ? ToProblem(HttpStatusCode.NotFound, Messages.ElementNotFound) : Ok(value);
+    }
+
+    // the most rows an export writes (#35), Export:MaxRows: over it, a 400 asking to narrow the filter
+    public const int MaxExportRows = 50_000;
+
+    // Every row of a list that matches $filter, in the order of $orderby and with the columns of $select
+    // ($top and $skip are ignored), as CSV or Excel; the same permissions and privacy rules as the list.
+    // personalData: users or reserves, whose exports go to the audit log.
+    protected async Task<IActionResult> ExportResponse<T>(ApiResponse<IQueryable<T>> response,
+        ODataQueryOptions<T> options, ExportRequest export, string name, bool personalData = false)
+    {
+        if (!response.Ok) return ToProblem(response.Status, response.Message);
+
+        var source = response.Value!;
+        IQueryable query;
+        long rows;
+        try
+        {
+            options.Validate(new ODataValidationSettings
+            {
+                MaxTop = MaxCatalogPageSize, MaxExpansionDepth = MaxExpansionDepth, MaxNodeCount = MaxNodeCount
+            });
+
+            var hidden = HiddenData(options.SelectExpand?.SelectExpandClause, options.Context.Model,
+                IsUser(typeof(T)));
+            if (hidden is not null) return ToProblem(HttpStatusCode.BadRequest, hidden);
+
+            var filtered = options.Filter is null
+                ? source
+                : (IQueryable<T>)options.Filter.ApplyTo(source, new ODataQuerySettings());
+            rows = await filtered.LongCountAsync(HttpContext.RequestAborted);
+            var limit = HttpContext.RequestServices.GetRequiredService<IConfiguration>()
+                .GetValue("Export:MaxRows", MaxExportRows);
+            if (rows > limit) return ToProblem(HttpStatusCode.BadRequest, Messages.ExportTooLarge(rows, limit));
+
+            query = options.ApplyTo(source, new ODataQuerySettings(),
+                AllowedQueryOptions.Top | AllowedQueryOptions.Skip | AllowedQueryOptions.Count);
+        }
+        catch (ODataException e)
+        {
+            return ToProblem(HttpStatusCode.BadRequest, Messages.InvalidQuery(e.Message));
+        }
+
+        var user = CurrentUser;
+        if (user is not null)
+            await HttpContext.RequestServices.GetRequiredService<IExportLog>()
+                .Exported(user, name, export.Format, rows, options.RawValues.Filter, personalData);
+
+        var items = query as IAsyncEnumerable<object> ?? query.Cast<object>().ToAsyncEnumerable();
+        var select = options.RawValues.Select;
+        var empty = string.IsNullOrWhiteSpace(select)
+            ? null
+            : select.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).ToList();
+        return new ExportResult(items, typeof(T), export, name, empty);
+    }
+
+    // the rows of a dashboard (or its summary, as one row) as CSV or Excel
+    protected async Task<IActionResult> ExportRows<T>(ApiResponse<T> response, Func<T, IEnumerable<object>> rows,
+        Type rowType, ExportRequest export, string name)
+    {
+        if (!response.Ok) return ToProblem(response.Status, response.Message);
+
+        var items = rows(response.Value!).ToList();
+        await HttpContext.RequestServices.GetRequiredService<IExportLog>()
+            .Exported(CurrentUser!, name, export.Format, items.Count, null, false);
+        return new ExportResult(items.ToAsyncEnumerable(), rowType, export, name);
     }
 
     // navigations that no query can expand: the reserves of offers, packages and identities (they are read

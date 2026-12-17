@@ -17,6 +17,25 @@ follows [Semantic Versioning](https://semver.org/).
   price, first travel date or popularity (likes minus dislikes). Pagination
   accepts `$skip`, `$top` and `$count=true` for the total count header. Invalid filters
   answer 400 with localized validation messages per field.
+- Agency dashboard (`AdminAgency`, `ManagerAgency`; employees get 403; app users pass `agencyId`):
+  `GET /dashboard/agency/summary` (confirmed reserves, people, sales, refunds, revenue at the counter
+  and online, commission, net revenue, average ticket, and the previous period),
+  `/sales-over-time?interval=day|week|month` (by channel, in `Platform:TimeZone`), `/top-packages`,
+  `/top-offers` (`orderBy=revenue|reserves`, `top` up to 50, with the places left) and `/employees`
+  (counter sales of each user). Every endpoint takes `from`/`to` (the last 30 days by default).
+  Money comes from the balance movements, so it is net of refunds.
+- App dashboard (`AdminApp`, `EmployeeApp`): `GET /dashboard/app/summary` (agencies by state, users
+  by role, registrations, active offers and packages, platform sales and revenue: commissions plus
+  fees), `/fees`, `/agencies` (ranking), `/activity` (registrations, reserves and revenue over time),
+  `/pending` (approvals oldest first, payout accounts to verify, settlement requests, payouts and
+  overdue charges) and `/catalog` (hotels, excursions and flights in the most active offers).
+- Exports as CSV or Excel: `GET {list}/export?format=csv|xlsx&delimiter=,|;` with the `$filter`,
+  `$orderby`, `$select` and `$expand` of the list (`$top`/`$skip` ignored) for `ReserveTicket`,
+  `ReserveTourist`, the offers, `Package`, `AdminUser`, `AdminAgency`, `UserAgency`, `AdminAudit`,
+  `Settlement` and `Ledger`, with the permissions and privacy of each list; and `/export` of the
+  dashboards. UTF-8 with BOM, RFC 4180, amounts with 2 decimals, headers in the language of the
+  request, up to `Export:MaxRows` rows (50 000; over it 400). Exports of users and reserves go to the
+  audit log (`ListExported`). CORS exposes `Content-Disposition`.
 
 - Countries of ISO 3166-1 as a read-only catalog (249, from Unicode CLDR,
   seeded by the migrations): `GET /Country` (OData, every country in one page,

@@ -37,6 +37,12 @@ public class ReserveTicketController : TravelAgencyController
         return OdataResponse(response, options);
     }
 
+    // every row that matches the filter, as CSV or Excel (#35): ?format=csv|xlsx&$filter=...&$orderby=...&$select=...
+    [HttpGet("export")]
+    [Authorize(Policy = Policies.ReserveTouristAgency)]
+    public async Task<IActionResult> Export(ODataQueryOptions<ReserveTicket> options, [FromQuery] ExportRequest export) =>
+        await ExportResponse(await _query.Get(CurrentUser), options, export, "counter-reserves", personalData: true);
+
     [HttpGet("{key}")]
     [Authorize(Policy = Policies.ReserveTouristAgency)]
     public async Task<IActionResult> Get([FromODataUri] Guid key, ODataQueryOptions<ReserveTicket> options)

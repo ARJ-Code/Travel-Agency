@@ -26,4 +26,7 @@ public static class AuditActions
     public const string SettlementPaid = "SettlementPaid";
     public const string PayoutAccountChanged = "PayoutAccountChanged";
     public const string PayoutAccountVerified = "PayoutAccountVerified";
+
+    // a list with personal data (users, reserves) exported as CSV or Excel (#35)
+    public const string ListExported = "ListExported";
 }
