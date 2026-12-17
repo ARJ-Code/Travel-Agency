@@ -153,6 +153,10 @@ They cover registration and login, tokens, permissions by role, reactions, offer
 packages, reserves (including concurrent reserves for the last places), validation, pagination,
 the HTTP contract, CORS, OpenAPI and health.
 
+## Developing with Claude Code and Codex
+
+Both agents use the [shared project guide](AGENTS.md#working-with-claude-code-and-codex) for task ownership, handoffs, review and local verification.
+
 ## CI/CD
 
 - `develop` is the working branch and `main` only receives releases.
