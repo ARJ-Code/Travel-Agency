@@ -12,6 +12,10 @@ follows [Semantic Versioning](https://semver.org/).
   (also FlightOffer and ExcursionOffer), supplying startDate, endDate and optional price and availability.
   `POST /Package/{id}/republish` copies a bundle and its dated offers with one shared date offset,
   taking startDate and optional availabilities keyed by source offer ID. Editions can share names.
+- Public `GET /search` lists bookable offers and packages. Filter by city,
+  country code, travel dates, price, available places, type or text. Sort by
+  price, first travel date or popularity (likes minus dislikes). Pagination
+  accepts `$skip`, `$top` and `$count=true` for the total count header.
 
 - Countries of ISO 3166-1 as a read-only catalog (249, from Unicode CLDR,
   seeded by the migrations): `GET /Country` (OData, every country in one page,
