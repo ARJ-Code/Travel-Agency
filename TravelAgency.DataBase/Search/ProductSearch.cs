@@ -67,8 +67,10 @@ public static class ProductSearch
                     count(*) FILTER (WHERE "ReactionState" = 1) AS dislikes FROM "Reactions" WHERE "OfferId" = o."Id"
             ) r
             WHERE p."IsActive" AND (CAST({pattern} AS text) IS NULL OR
-                (p."SingleOfferId" IS NULL AND (p."Name" || ' ' || p."Description") ILIKE {pattern}) OR
-                (s."Name" || ' ' || s."Description") ILIKE {pattern})
+                p."Id" IN (SELECT pkg."Id" FROM "Packages" pkg WHERE pkg."SingleOfferId" IS NULL
+                    AND (pkg."Name" || ' ' || pkg."Description") ILIKE {pattern}) OR
+                p."SingleOfferId" IN (SELECT off."Id" FROM "Offers" off
+                    WHERE (off."Name" || ' ' || off."Description") ILIKE {pattern}))
             GROUP BY p."Id", s."Description"
             HAVING bool_and(o."IsActive" AND a."IsActive" AND a."Status" = {AgencyStatus.Approved}
                 AND (coalesce(a."RegistrationFee", 0) = 0 OR a."FeePaidAt" IS NOT NULL)
