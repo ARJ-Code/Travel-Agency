@@ -8,6 +8,11 @@ follows [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- Agency managers and admins can republish dated offers with `POST /HotelOffer/{id}/republish`
+  (also FlightOffer and ExcursionOffer), supplying startDate, endDate and optional price and availability.
+  `POST /Package/{id}/republish` copies a bundle and its dated offers with one shared date offset,
+  taking startDate and optional availabilities keyed by source offer ID. Editions can share names.
+
 - Countries of ISO 3166-1 as a read-only catalog (249, from Unicode CLDR,
   seeded by the migrations): `GET /Country` (OData, every country in one page,
   up to `$top=300`) and `GET /Country/{code}`, each with `code` (alpha-2),

@@ -55,6 +55,10 @@ public class PackageController : TravelAgencyController
         return ToCreated(await _packageService.CreatePackage(request, user!));
     }
 
+    [HttpPost("{id}/republish")]
+    public async Task<IActionResult> Republish(Guid id, [FromBody] RepublishPackageRequest request) =>
+        ToCreated(await _packageService.Republish(id, request, CurrentUser!));
+
     [HttpPut("{id}")]
     public async Task<IActionResult> UpdatePackage(Guid id, [FromBody] PackageRequest request)
     {

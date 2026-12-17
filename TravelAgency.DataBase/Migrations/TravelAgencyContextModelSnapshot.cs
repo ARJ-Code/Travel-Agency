@@ -2973,8 +2973,7 @@ namespace TravelAgency.DataBase.Migrations
 
                     b.HasIndex("ImageId");
 
-                    b.HasIndex("Name")
-                        .IsUnique();
+                    b.HasIndex("Name");
 
                     b.ToTable("Offers");
 
@@ -3025,8 +3024,7 @@ namespace TravelAgency.DataBase.Migrations
                     b.HasIndex("Id")
                         .IsUnique();
 
-                    b.HasIndex("Name")
-                        .IsUnique();
+                    b.HasIndex("Name");
 
                     b.HasIndex("SingleOfferId")
                         .IsUnique();

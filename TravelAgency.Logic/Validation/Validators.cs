@@ -416,3 +416,27 @@ public class AgencyPaymentRequestValidator : AbstractValidator<TravelAgency.Logi
         RuleFor(x => x.PaymentMethodId).NotEqual(Guid.Empty).When(x => x.PaymentMethodId is not null);
     }
 }
+
+public class RepublishOfferRequestValidator : AbstractValidator<RepublishOfferRequest>
+{
+    public RepublishOfferRequestValidator()
+    {
+        RuleFor(x => x.StartDate).GreaterThan(_ => DateTimeOffset.UtcNow);
+        RuleFor(x => x.EndDate).GreaterThanOrEqualTo(x => x.StartDate)
+            .WithMessage(_ => Messages.ValidationEndBeforeStart);
+        RuleFor(x => x.Availability).GreaterThanOrEqualTo(0);
+        RuleFor(x => x.Price).GreaterThanOrEqualTo(0);
+        RuleFor(x => x.Price!.Value).PrecisionScale(18, 2, true).When(x => x.Price.HasValue)
+            .OverridePropertyName(nameof(RepublishOfferRequest.Price));
+    }
+}
+
+public class RepublishPackageRequestValidator : AbstractValidator<RepublishPackageRequest>
+{
+    public RepublishPackageRequestValidator()
+    {
+        RuleFor(x => x.StartDate).GreaterThan(_ => DateTimeOffset.UtcNow);
+        RuleFor(x => x.Availabilities).Must(values => values is null || values.Values.All(v => v >= 0))
+            .WithMessage(_ => Messages.OfferNotValid);
+    }
+}

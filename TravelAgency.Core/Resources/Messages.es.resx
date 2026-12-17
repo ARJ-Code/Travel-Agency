@@ -104,6 +104,7 @@
   <data name="Title500" xml:space="preserve"><value>Ocurrió un error al procesar la solicitud.</value></data>
   <data name="TitleValidation" xml:space="preserve"><value>Se produjeron uno o más errores de validación.</value></data>
   <data name="FieldAddress" xml:space="preserve"><value>Dirección</value></data>
+  <data name="FieldAvailabilities" xml:space="preserve"><value>Disponibilidades</value></data>
   <data name="FieldAvailability" xml:space="preserve"><value>Disponibilidad</value></data>
   <data name="FieldCreditCard" xml:space="preserve"><value>Tarjeta de crédito</value></data>
   <data name="FieldDescription" xml:space="preserve"><value>Descripción</value></data>

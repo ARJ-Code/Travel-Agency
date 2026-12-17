@@ -57,6 +57,10 @@ public abstract class OfferController<TOffer, TRequest> : TravelAgencyController
         return ToCreated(await _offerService.CreateOffer(offer, user!));
     }
 
+    [HttpPost("{id}/republish")]
+    public async Task<IActionResult> Republish(Guid id, [FromBody] RepublishOfferRequest request) =>
+        ToCreated(await _offerService.Republish(id, request, CurrentUser!));
+
     [HttpPut("{id}")]
     public async Task<IActionResult> Update(Guid id, [FromBody] TRequest offer)
     {
