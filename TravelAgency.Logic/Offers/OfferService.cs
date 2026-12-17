@@ -91,6 +91,7 @@ public class OfferService<T> : IOfferService<T> where T : Offer
         var copy = OfferEdition.Copy(_context, source, request.StartDate.ToUniversalTime(),
             request.EndDate.ToUniversalTime(), request.Availability ?? source.Availability, request.Price ?? source.Price);
         await _context.SaveChangesAsync();
+        _logger.LogInformation("Offer {OfferId} republished as {EditionId} by user {UserId}", id, copy.Id, user.Id);
         return new ApiResponse<IdResponse>(new IdResponse { Id = copy.Id });
     }
 

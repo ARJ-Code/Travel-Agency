@@ -440,3 +440,28 @@ public class RepublishPackageRequestValidator : AbstractValidator<RepublishPacka
             .WithMessage(_ => Messages.OfferNotValid);
     }
 }
+
+public class SearchRequestValidator : AbstractValidator<SearchRequest>
+{
+    // the page sizes of the OData lists (TravelAgencyController.MaxPageSize)
+    private const int MaxPageSize = 100;
+
+    public SearchRequestValidator()
+    {
+        RuleFor(x => x.People).GreaterThanOrEqualTo(1);
+        RuleFor(x => x.Skip).GreaterThanOrEqualTo(0);
+        RuleFor(x => x.Top).InclusiveBetween(0, MaxPageSize);
+        RuleFor(x => x.MinPrice).GreaterThanOrEqualTo(0);
+        RuleFor(x => x.MaxPrice).GreaterThanOrEqualTo(0)
+            .GreaterThanOrEqualTo(x => x.MinPrice).When(x => x.MinPrice is not null);
+        RuleFor(x => x.To).GreaterThanOrEqualTo(x => x.From).When(x => x.From is not null && x.To is not null)
+            .WithMessage(_ => Messages.ValidationEndBeforeStart);
+        RuleFor(x => x.Type).Must(type => type is null || SearchRequest.Types.Contains(type))
+            .WithMessage(_ => Messages.ValidationDocumentType(string.Join(", ", SearchRequest.Types)));
+        RuleFor(x => x.Sort).Must(sort => SearchRequest.Sorts.Contains(sort))
+            .WithMessage(_ => Messages.ValidationDocumentType(string.Join(", ", SearchRequest.Sorts)));
+        RuleFor(x => x.City).MaximumLength(100);
+        RuleFor(x => x.Country).MaximumLength(2);
+        RuleFor(x => x.Q).MaximumLength(100);
+    }
+}

@@ -10,5 +10,5 @@
 ## feature/phase4-product
 
 - Phase 4 implements roadmap #34 issues #9, #10 and #20. Agency managers and admins can republish dated offers and bundles. Public search filters bookable inventory across product types.
-- The companion client branch has the same name. Changes exist locally in both repositories. Release build succeeded and all 298 backend tests passed with PostgreSQL in Docker.
-- Review against develop and merge the API and client before checking the roadmap boxes.
+- Review pass (Claude, pushed): `GET /search` binds a `SearchRequest` validated by `SearchRequestValidator` (localized 400s, new `Field*` keys), republish events are logged. Client (ba454a9, pushed): search redesigned (hero bar, side filters, catalog passes, details, clear search). Release build and all 301 backend tests passed with PostgreSQL in Docker.
+- Next: open the PRs to develop, merge API then client, then check the roadmap boxes.

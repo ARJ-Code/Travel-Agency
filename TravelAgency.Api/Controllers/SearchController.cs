@@ -4,9 +4,11 @@ using Microsoft.EntityFrameworkCore;
 using TravelAgency.Api.Core;
 using TravelAgency.DataBase;
 using TravelAgency.DataBase.Search;
+using TravelAgency.Logic.Request;
 
 namespace TravelAgency.Api.Controllers;
 
+// the public search of what can be booked; the filters are validated by SearchRequestValidator
 [ApiController]
 [Route("search")]
 public class SearchController(TravelAgencyContext db) : ControllerBase
@@ -15,35 +17,31 @@ public class SearchController(TravelAgencyContext db) : ControllerBase
 
     [HttpGet]
     [OutputCache(Duration = 5, Tags = [CacheTag], VaryByQueryKeys = ["*"])]
-    public async Task<ActionResult<List<ProductResult>>> Get(string? city, string? country, DateTimeOffset? from,
-        DateTimeOffset? to, decimal? minPrice, decimal? maxPrice, string? type, string? q, string sort = "price",
-        int people = 1, [FromQuery(Name = "$skip")] int skip = 0,
-        [FromQuery(Name = "$top")] int top = TravelAgencyController.DefaultPageSize,
-        [FromQuery(Name = "$count")] bool count = false, CancellationToken cancellation = default)
+    public async Task<ActionResult<List<ProductResult>>> Get([FromQuery] SearchRequest request,
+        CancellationToken cancellation = default)
     {
-        if (people < 1 || skip < 0 || top is < 0 or > TravelAgencyController.MaxPageSize ||
-            minPrice < 0 || maxPrice < 0 || minPrice > maxPrice || from > to ||
-            type is not (null or "hotel" or "excursion" or "flight" or "package") ||
-            sort is not ("price" or "startDate" or "popularity"))
-            return Problem(statusCode: 400);
-
-        var query = ProductSearch.Query(db, city?.Trim(), country?.Trim(), q)
-            .Where(p => p.AvailablePlaces >= people);
-        if (type != null) query = query.Where(p => p.Type == type);
-        if (minPrice != null) query = query.Where(p => p.Price >= minPrice);
-        if (maxPrice != null) query = query.Where(p => p.Price <= maxPrice);
-        from = from?.ToUniversalTime();
-        to = to?.ToUniversalTime();
-        if (from != null) query = query.Where(p => p.StartDate == null ? p.SaleUntil == null || p.SaleUntil >= from : p.StartDate >= from);
+        var query = ProductSearch.Query(db, NullIfEmpty(request.City), NullIfEmpty(request.Country), request.Q)
+            .Where(p => p.AvailablePlaces >= request.People);
+        if (request.Type != null) query = query.Where(p => p.Type == request.Type);
+        if (request.MinPrice != null) query = query.Where(p => p.Price >= request.MinPrice);
+        if (request.MaxPrice != null) query = query.Where(p => p.Price <= request.MaxPrice);
+        // an offer without dates matches any travel dates while it is on sale
+        var from = request.From?.ToUniversalTime();
+        var to = request.To?.ToUniversalTime();
+        if (from != null)
+            query = query.Where(p => p.StartDate == null ? p.SaleUntil == null || p.SaleUntil >= from : p.StartDate >= from);
         if (to != null) query = query.Where(p => p.EndDate == null || p.EndDate <= to);
 
-        if (count) Response.Headers[TravelAgencyController.TotalCountHeader] = (await query.CountAsync(cancellation)).ToString();
-        var ordered = sort switch
+        if (request.Count)
+            Response.Headers[TravelAgencyController.TotalCountHeader] = (await query.CountAsync(cancellation)).ToString();
+        var ordered = request.Sort switch
         {
             "startDate" => query.OrderBy(p => p.StartDate == null).ThenBy(p => p.StartDate),
             "popularity" => query.OrderByDescending(p => p.Likes - p.Dislikes),
             _ => query.OrderBy(p => p.Price)
         };
-        return await ordered.ThenBy(p => p.Id).Skip(skip).Take(top).ToListAsync(cancellation);
+        return await ordered.ThenBy(p => p.Id).Skip(request.Skip).Take(request.Top).ToListAsync(cancellation);
     }
+
+    private static string? NullIfEmpty(string? value) => string.IsNullOrWhiteSpace(value) ? null : value.Trim();
 }

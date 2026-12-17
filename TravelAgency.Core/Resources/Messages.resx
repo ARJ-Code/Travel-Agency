@@ -104,6 +104,16 @@
   <data name="Title500" xml:space="preserve"><value>An error occurred while processing your request.</value></data>
   <data name="TitleValidation" xml:space="preserve"><value>One or more validation errors occurred.</value></data>
   <data name="FieldAddress" xml:space="preserve"><value>Address</value></data>
+  <data name="FieldCity" xml:space="preserve"><value>City</value></data>
+  <data name="FieldCountry" xml:space="preserve"><value>Country</value></data>
+  <data name="FieldFrom" xml:space="preserve"><value>From</value></data>
+  <data name="FieldTo" xml:space="preserve"><value>To</value></data>
+  <data name="FieldMinPrice" xml:space="preserve"><value>Minimum price</value></data>
+  <data name="FieldMaxPrice" xml:space="preserve"><value>Maximum price</value></data>
+  <data name="FieldQ" xml:space="preserve"><value>Text</value></data>
+  <data name="FieldSort" xml:space="preserve"><value>Sort</value></data>
+  <data name="FieldSkip" xml:space="preserve"><value>$skip</value></data>
+  <data name="FieldTop" xml:space="preserve"><value>$top</value></data>
   <data name="FieldAvailabilities" xml:space="preserve"><value>Availabilities</value></data>
   <data name="FieldAvailability" xml:space="preserve"><value>Availability</value></data>
   <data name="FieldCreditCard" xml:space="preserve"><value>Credit Card</value></data>

@@ -55,8 +55,21 @@ public class SearchTests(ApiFactory factory)
     [InlineData("$top=101")]
     [InlineData("minPrice=5&maxPrice=1")]
     [InlineData("type=train")]
+    [InlineData("sort=name")]
+    [InlineData("from=2030-02-01&to=2030-01-01")]
     public async Task Invalid_filters_return_bad_request(string query)
     {
-        Assert.Equal(HttpStatusCode.BadRequest, (await new Scenario(factory).Client().GetAsync("search?" + query)).StatusCode);
+        var response = await new Scenario(factory).Client().GetAsync("search?" + query);
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.False(string.IsNullOrEmpty((await Scenario.Value(response)).GetProperty("detail").GetString()));
+    }
+
+    [Fact]
+    public async Task Invalid_filters_are_explained_in_the_language_of_the_request()
+    {
+        var response = await new Scenario(factory).Client().GetAsync("search?type=train&culture=es");
+        var detail = (await Scenario.Value(response)).GetProperty("detail").GetString();
+        Assert.Contains("hotel, flight, excursion, package", detail);
+        Assert.StartsWith("Debe ser", detail);
     }
 }

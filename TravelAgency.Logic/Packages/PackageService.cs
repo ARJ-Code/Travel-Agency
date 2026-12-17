@@ -77,6 +77,7 @@ public class PackageService : IPackageService
         var edition = OfferEdition.Package(source.Name, source.Description, source.Discount, source.Currency, copies);
         _context.Packages.Add(edition);
         await _context.SaveChangesAsync();
+        _logger.LogInformation("Package {PackageId} republished as {EditionId} by user {UserId}", id, edition.Id, user.Id);
         return new ApiResponse<IdResponse>(new IdResponse { Id = edition.Id });
     }
 
