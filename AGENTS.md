@@ -8,6 +8,16 @@ The React client is the submodule `Travel-Agency-Client`
 
 ## Working with Claude Code and Codex
 
+Read [HANDOFF.md](HANDOFF.md) when starting or resuming work. Match the branch
+and checkpoint against `git status --short --branch` and the current diff.
+Before pausing mid-task or switching agents, update the entry for your branch
+with the goal, last completed step, uncommitted files, checks and results,
+blockers, and the first concrete action to take next. Keep other active branch
+entries intact. Commit the handoff on the task branch for a remote session,
+and identify any work that still exists only in the local checkout. Remove
+completed entries once their outcome is recorded in the PR. Keep credentials
+and customer data out of the handoff.
+
 Use either agent for implementation or review. For a single change, give the
 implementer the goal and an observable acceptance criterion. Start by checking
 `git status --short --branch` and the existing diff so ongoing work is preserved.
