@@ -39,6 +39,12 @@ public class TouristPlaceController : TravelAgencyController
         return OdataResponse(response, options);
     }
 
+    // the rows of the current query of the table, as CSV or Excel (#35)
+    [HttpGet("export")]
+    [AllowAnonymous]
+    public async Task<IActionResult> Export(ODataQueryOptions<TouristPlace> options, [FromQuery] ExportRequest export) =>
+        await ExportResponse(await _query.Get(CurrentUser), options, export, "tourist-places");
+
     [HttpGet("{key}")]
     [AllowAnonymous]
     public async Task<IActionResult> Get([FromODataUri] Guid key, ODataQueryOptions<TouristPlace> options)

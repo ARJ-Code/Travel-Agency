@@ -39,6 +39,7 @@ public class PackageController : TravelAgencyController
 
     // every row that matches the filter, as CSV or Excel (#35): ?format=csv|xlsx&$filter=...&$orderby=...&$select=...
     [HttpGet("export")]
+    [AllowAnonymous]
     public async Task<IActionResult> Export(ODataQueryOptions<Package> options, [FromQuery] ExportRequest export) =>
         await ExportResponse(await _query.Get(CurrentUser), options, export, "packages", personalData: false);
 

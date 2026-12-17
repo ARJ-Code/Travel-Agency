@@ -130,8 +130,9 @@ public abstract class TravelAgencyController : ControllerBase
     // the most rows an export writes (#35), Export:MaxRows: over it, a 400 asking to narrow the filter
     public const int MaxExportRows = 50_000;
 
-    // Every row of a list that matches $filter, in the order of $orderby and with the columns of $select
-    // ($top and $skip are ignored), as CSV or Excel; the same permissions and privacy rules as the list.
+    // The rows of the current query of a list: $filter, $orderby, $select and $expand, and the page of $top and
+    // $skip when they come (without them, every row of the filter), as CSV or Excel; the same permissions and
+    // privacy rules as the list.
     // personalData: users or reserves, whose exports go to the audit log.
     protected async Task<IActionResult> ExportResponse<T>(ApiResponse<IQueryable<T>> response,
         ODataQueryOptions<T> options, ExportRequest export, string name, bool personalData = false)
@@ -156,12 +157,13 @@ public abstract class TravelAgencyController : ControllerBase
                 ? source
                 : (IQueryable<T>)options.Filter.ApplyTo(source, new ODataQuerySettings());
             rows = await filtered.LongCountAsync(HttpContext.RequestAborted);
+            rows = Math.Max(0, rows - (options.Skip?.Value ?? 0));
+            if (options.Top is not null) rows = Math.Min(rows, options.Top.Value);
             var limit = HttpContext.RequestServices.GetRequiredService<IConfiguration>()
                 .GetValue("Export:MaxRows", MaxExportRows);
             if (rows > limit) return ToProblem(HttpStatusCode.BadRequest, Messages.ExportTooLarge(rows, limit));
 
-            query = options.ApplyTo(source, new ODataQuerySettings(),
-                AllowedQueryOptions.Top | AllowedQueryOptions.Skip | AllowedQueryOptions.Count);
+            query = options.ApplyTo(source, new ODataQuerySettings(), AllowedQueryOptions.Count);
         }
         catch (ODataException e)
         {
@@ -183,14 +185,33 @@ public abstract class TravelAgencyController : ControllerBase
 
     // the rows of a dashboard (or its summary, as one row) as CSV or Excel
     protected async Task<IActionResult> ExportRows<T>(ApiResponse<T> response, Func<T, IEnumerable<object>> rows,
-        Type rowType, ExportRequest export, string name)
+        Type rowType, ExportRequest export, string name, bool personalData = false)
     {
         if (!response.Ok) return ToProblem(response.Status, response.Message);
 
         var items = rows(response.Value!).ToList();
         await HttpContext.RequestServices.GetRequiredService<IExportLog>()
-            .Exported(CurrentUser!, name, export.Format, items.Count, null, false);
+            .Exported(CurrentUser!, name, export.Format, items.Count, null, personalData);
         return new ExportResult(items.ToAsyncEnumerable(), rowType, export, name);
+    }
+
+    public record ReservePerson(string Name, string IdentityDocument, string NationalityCode);
+
+    // the people of a reserve the user can read (its tourist, its agency), as CSV or Excel
+    protected async Task<IActionResult> ExportPeople<T>(ApiResponse<IQueryable<T>> reserves, Guid id,
+        ExportRequest export) where T : TravelAgency.Domain.Payments.Reserve
+    {
+        if (!reserves.Ok) return ToProblem(reserves.Status, reserves.Message);
+
+        var reserve = reserves.Value!.Where(r => r.Id == id);
+        if (!await reserve.AnyAsync(HttpContext.RequestAborted))
+            return ToProblem(HttpStatusCode.NotFound, Messages.ElementNotFound);
+
+        var people = await reserve.SelectMany(r => r.UserIdentities).OrderBy(u => u.Name)
+            .Select(u => new { u.Name, u.IdentityDocument, u.NationalityCode }).ToListAsync(HttpContext.RequestAborted);
+        return await ExportRows(new ApiResponse<List<ReservePerson>>(people
+                .Select(p => new ReservePerson(p.Name, p.IdentityDocument, p.NationalityCode)).ToList()),
+            p => p, typeof(ReservePerson), export, "reserve-people", personalData: true);
     }
 
     // navigations that no query can expand: the reserves of offers, packages and identities (they are read

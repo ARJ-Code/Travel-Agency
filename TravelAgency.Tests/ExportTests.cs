@@ -52,14 +52,57 @@ public class ExportTests
         await CounterSale(agency, 10);
         await CounterSale(agency, 20.5m);
 
-        // $top is ignored: every row of the filter
-        var response = await _scenario.Client(agency).GetAsync("ReserveTicket/export?$select=price,quantity&$orderby=price desc&$top=1");
+        // without $top, every row of the filter
+        var response = await _scenario.Client(agency).GetAsync("ReserveTicket/export?$select=price,quantity&$orderby=price desc");
 
         var lines = await Lines(response);
         Assert.Equal(["Price,Quantity", "30.00,1", "20.50,1", "10.00,1"], lines);
         Assert.Equal("text/csv", response.Content.Headers.ContentType!.MediaType);
         Assert.Equal($"counter-reserves-{DateTimeOffset.UtcNow:yyyy-MM-dd}.csv",
             response.Content.Headers.ContentDisposition!.FileName!.Trim('"'));
+    }
+
+    [Fact]
+    public async Task With_top_and_skip_an_export_has_only_the_page_of_the_table()
+    {
+        var agency = await _scenario.Agency();
+        await CounterSale(agency, 30);
+        await CounterSale(agency, 10);
+        await CounterSale(agency, 20);
+
+        var lines = await Lines(await _scenario.Client(agency)
+            .GetAsync("ReserveTicket/export?$select=price&$orderby=price desc&$top=1&$skip=1&$count=true"));
+
+        Assert.Equal(["Price", "20.00"], lines);
+    }
+
+    [Fact]
+    public async Task The_catalog_and_the_travelers_export_their_tables()
+    {
+        var hotel = await _scenario.Hotel();
+        var lines = await Lines(await _scenario.Client().GetAsync($"Hotel/export?$filter=id eq {hotel}&$select=id"));
+        Assert.Equal(["Id", hotel.ToString()], lines);
+
+        var tourist = await _scenario.Tourist();
+        var name = Scenario.Unique("traveler");
+        (await _scenario.Client(tourist).PostAsJsonAsync("Traveler", new { name, identityDocument = Scenario.Unique("doc"),
+            nationalityCode = "CU" })).EnsureSuccessStatusCode();
+        Assert.Contains(name, string.Join("\n", await Lines(await _scenario.Client(tourist).GetAsync("Traveler/export"))));
+    }
+
+    [Fact]
+    public async Task The_people_of_a_reserve_export_one_row_each_for_its_agency_only()
+    {
+        var agency = await _scenario.Agency();
+        var person = Scenario.Unique("person");
+        var reserve = await CounterSale(agency, 25, person);
+
+        var lines = await Lines(await _scenario.Client(agency).GetAsync($"ReserveTicket/{reserve}/people/export"));
+
+        Assert.Equal("Name,Identity Document,Nationality Code".Split(',').Length, lines[0].Split(',').Length);
+        Assert.Contains(lines, l => l.StartsWith(person + ","));
+        Assert.Equal(HttpStatusCode.NotFound,
+            (await _scenario.Client(await _scenario.Agency()).GetAsync($"ReserveTicket/{reserve}/people/export")).StatusCode);
     }
 
     [Fact]

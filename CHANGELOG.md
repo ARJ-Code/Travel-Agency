@@ -29,11 +29,13 @@ follows [Semantic Versioning](https://semver.org/).
   fees), `/fees`, `/agencies` (ranking), `/activity` (registrations, reserves and revenue over time),
   `/pending` (approvals oldest first, payout accounts to verify, settlement requests, payouts and
   overdue charges) and `/catalog` (hotels, excursions and flights in the most active offers).
-- Exports as CSV or Excel: `GET {list}/export?format=csv|xlsx&delimiter=,|;` with the `$filter`,
-  `$orderby`, `$select` and `$expand` of the list (`$top`/`$skip` ignored) for `ReserveTicket`,
-  `ReserveTourist`, the offers, `Package`, `AdminUser`, `AdminAgency`, `UserAgency`, `AdminAudit`,
-  `Settlement` and `Ledger`, with the permissions and privacy of each list; and `/export` of the
-  dashboards. UTF-8 with BOM, RFC 4180, amounts with 2 decimals, headers in the language of the
+- Exports as CSV or Excel: `GET {list}/export?format=csv|xlsx&delimiter=,|;` with the current query
+  of the table (`$filter`, `$orderby`, `$select`, `$expand`, and the page of `$top`/`$skip` when they
+  come; without them every row of the filter) for `ReserveTicket`, `ReserveTourist`, the offers,
+  `Package`, the catalog (`Hotel`, `Excursion`, `Flight`, `City`, `TouristPlace`, `TouristActivity`,
+  `Facility`), `Traveler`, `AdminUser`, `AdminAgency`, `UserAgency`, `AdminAudit`, `Settlement` and
+  `Ledger`, with the permissions and privacy of each list; `/export` of the dashboards; and
+  `GET ReserveTicket/{id}/people/export` (also `ReserveTourist`) with the people of a reserve. UTF-8 with BOM, RFC 4180, amounts with 2 decimals, headers in the language of the
   request, up to `Export:MaxRows` rows (50 000; over it 400). Exports of users and reserves go to the
   audit log (`ListExported`). CORS exposes `Content-Disposition`.
 
