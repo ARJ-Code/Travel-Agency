@@ -133,7 +133,7 @@ public class LocalizationTests
     }
 
     [Fact]
-    public async Task A_name_that_already_exists_is_a_conflict()
+    public async Task Offers_can_share_a_name()
     {
         var agency = await _scenario.Agency();
         var offer = await _scenario.HotelOffer(agency);
@@ -147,9 +147,6 @@ public class LocalizationTests
             Facilities = [], HotelId = await _scenario.Hotel()
         });
 
-        Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
-        var problem = await Scenario.Value(response);
-        Assert.Equal("Ya existe una oferta con este nombre", problem.GetProperty("detail").GetString());
-        Assert.Equal("Conflicto", problem.GetProperty("title").GetString());
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
     }
 }
