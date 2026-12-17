@@ -36,6 +36,10 @@ public class TravelerController : TravelAgencyController
         return OdataResponse(response, options);
     }
 
+    [HttpGet("export")]
+    public async Task<IActionResult> Export(ODataQueryOptions<Traveler> options, [FromQuery] ExportRequest export) =>
+        await ExportResponse(await _query.Get(CurrentUser), options, export, "travelers", personalData: true);
+
     [HttpGet("{key}")]
     public async Task<IActionResult> Get([FromODataUri] Guid key, ODataQueryOptions<Traveler> options)
     {

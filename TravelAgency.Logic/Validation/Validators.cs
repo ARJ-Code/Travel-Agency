@@ -416,3 +416,84 @@ public class AgencyPaymentRequestValidator : AbstractValidator<TravelAgency.Logi
         RuleFor(x => x.PaymentMethodId).NotEqual(Guid.Empty).When(x => x.PaymentMethodId is not null);
     }
 }
+
+public class RepublishOfferRequestValidator : AbstractValidator<RepublishOfferRequest>
+{
+    public RepublishOfferRequestValidator()
+    {
+        RuleFor(x => x.StartDate).GreaterThan(_ => DateTimeOffset.UtcNow);
+        RuleFor(x => x.EndDate).GreaterThanOrEqualTo(x => x.StartDate)
+            .WithMessage(_ => Messages.ValidationEndBeforeStart);
+        RuleFor(x => x.Availability).GreaterThanOrEqualTo(0);
+        RuleFor(x => x.Price).GreaterThanOrEqualTo(0);
+        RuleFor(x => x.Price!.Value).PrecisionScale(18, 2, true).When(x => x.Price.HasValue)
+            .OverridePropertyName(nameof(RepublishOfferRequest.Price));
+    }
+}
+
+public class RepublishPackageRequestValidator : AbstractValidator<RepublishPackageRequest>
+{
+    public RepublishPackageRequestValidator()
+    {
+        RuleFor(x => x.StartDate).GreaterThan(_ => DateTimeOffset.UtcNow);
+        RuleFor(x => x.Availabilities).Must(values => values is null || values.Values.All(v => v >= 0))
+            .WithMessage(_ => Messages.OfferNotValid);
+    }
+}
+
+public class SearchRequestValidator : AbstractValidator<SearchRequest>
+{
+    // the page sizes of the OData lists (TravelAgencyController.MaxPageSize)
+    private const int MaxPageSize = 100;
+
+    public SearchRequestValidator()
+    {
+        RuleFor(x => x.People).GreaterThanOrEqualTo(1);
+        RuleFor(x => x.Skip).GreaterThanOrEqualTo(0);
+        RuleFor(x => x.Top).InclusiveBetween(0, MaxPageSize);
+        RuleFor(x => x.MinPrice).GreaterThanOrEqualTo(0);
+        RuleFor(x => x.MaxPrice).GreaterThanOrEqualTo(0)
+            .GreaterThanOrEqualTo(x => x.MinPrice).When(x => x.MinPrice is not null);
+        RuleFor(x => x.To).GreaterThanOrEqualTo(x => x.From).When(x => x.From is not null && x.To is not null)
+            .WithMessage(_ => Messages.ValidationEndBeforeStart);
+        RuleFor(x => x.Type).Must(type => type is null || SearchRequest.Types.Contains(type))
+            .WithMessage(_ => Messages.ValidationDocumentType(string.Join(", ", SearchRequest.Types)));
+        RuleFor(x => x.Sort).Must(sort => SearchRequest.Sorts.Contains(sort))
+            .WithMessage(_ => Messages.ValidationDocumentType(string.Join(", ", SearchRequest.Sorts)));
+        RuleFor(x => x.City).MaximumLength(100);
+        RuleFor(x => x.Country).MaximumLength(2);
+        RuleFor(x => x.Q).MaximumLength(100);
+    }
+}
+
+public class DashboardRequestValidator : AbstractValidator<DashboardRequest>
+{
+    public DashboardRequestValidator()
+    {
+        RuleFor(x => x.Interval).Must(i => DashboardIntervals.All.Contains(i))
+            .WithMessage(_ => Messages.ValidationOneOf(string.Join(", ", DashboardIntervals.All)));
+        RuleFor(x => x.OrderBy).Must(o => DashboardRequest.Orders.Contains(o))
+            .WithMessage(_ => Messages.ValidationOneOf(string.Join(", ", DashboardRequest.Orders)));
+        RuleFor(x => x.Top).InclusiveBetween(1, DashboardRequest.MaxTop);
+        RuleFor(x => x.To).GreaterThan(x => x.From).When(x => x.From is not null && x.To is not null)
+            .WithMessage(_ => Messages.ValidationEndBeforeStart);
+        RuleFor(x => x).Must(x =>
+            {
+                var (from, to) = x.Period(DateTimeOffset.UtcNow);
+                return from >= to || (to - from).TotalDays <= x.MaxDays;
+            })
+            .WithName(nameof(DashboardRequest.From))
+            .WithMessage(x => Messages.ValidationPeriodTooLong(x.MaxDays));
+    }
+}
+
+public class ExportRequestValidator : AbstractValidator<ExportRequest>
+{
+    public ExportRequestValidator()
+    {
+        RuleFor(x => x.Format).Must(f => ExportFormats.All.Contains(f))
+            .WithMessage(_ => Messages.ValidationOneOf(string.Join(", ", ExportFormats.All)));
+        RuleFor(x => x.Delimiter).Must(d => ExportRequest.Delimiters.Contains(d))
+            .WithMessage(_ => Messages.ValidationOneOf(string.Join(" ", ExportRequest.Delimiters)));
+    }
+}

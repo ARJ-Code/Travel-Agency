@@ -1,4 +1,6 @@
 using System.Text.Json;
+using Microsoft.AspNetCore.OutputCaching;
+using TravelAgency.Api.Controllers;
 using TravelAgency.Api;
 using TravelAgency.Api.Core;
 using TravelAgency.Api.Infrastructure;
@@ -30,6 +32,7 @@ builder.Services.AddValidatorsFromAssemblyContaining<LoginRequestValidator>();
 // CurrentUICulture, and the names of the fields come from the resources of the messages
 ValidatorOptions.Global.DisplayNameResolver = (_, member, _) => member is null ? null : Messages.Field(member.Name);
 builder.Services.AddLocalization();
+builder.Services.AddOutputCache();
 builder.Services.AddDataBase(configuration);
 builder.Services.AddAllServices(configuration);
 builder.Services.AddMyAuthentication(configuration);
@@ -45,7 +48,7 @@ builder.Services.AddCors(options => options.AddDefaultPolicy(policy => policy
     .WithOrigins(configuration.GetSection("Cors:Origins").Get<string[]>() ?? [])
     .AllowAnyMethod()
     .AllowAnyHeader()
-    .WithExposedHeaders(TravelAgencyController.TotalCountHeader)));
+    .WithExposedHeaders(TravelAgencyController.TotalCountHeader, "Content-Disposition")));
 
 var app = builder.Build();
 
@@ -70,6 +73,17 @@ app.UseAuthentication();
 app.UseAuthorization();
 
 app.UseRateLimiter();
+
+app.UseOutputCache();
+// Changes to prices, inventory, services, agency status and reactions all affect public search.
+app.Use(async (context, next) =>
+{
+    await next();
+    if (!HttpMethods.IsGet(context.Request.Method) && !HttpMethods.IsHead(context.Request.Method) &&
+        !HttpMethods.IsOptions(context.Request.Method) && context.Response.StatusCode is >= 200 and < 300)
+        await context.RequestServices.GetRequiredService<IOutputCacheStore>()
+            .EvictByTagAsync(SearchController.CacheTag, CancellationToken.None);
+});
 
 app.MapControllers();
 

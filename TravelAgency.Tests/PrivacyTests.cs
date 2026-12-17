@@ -35,6 +35,32 @@ public class PrivacyTests
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
 
+    // the exports (#35) follow the same rules as the lists
+    [Theory]
+    [InlineData("UserAgency/export?$select=name,password")]
+    [InlineData("HotelOffer/export?$expand=reserves")]
+    [InlineData("Package/export?$expand=hotelOffers($expand=agency)")]
+    public async Task Exports_cannot_reach_private_data(string query)
+    {
+        var agency = await _scenario.Agency();
+
+        var response = await _scenario.Client(agency).GetAsync(query);
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task An_export_of_users_never_has_their_password()
+    {
+        var agency = await _scenario.Agency();
+
+        var response = await _scenario.Client(agency).GetAsync("UserAgency/export");
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var text = await response.Content.ReadAsStringAsync();
+        Assert.DoesNotContain("password", text, StringComparison.OrdinalIgnoreCase);
+    }
+
     [Fact]
     public async Task An_offer_shows_its_reserved_places_with_a_select()
     {

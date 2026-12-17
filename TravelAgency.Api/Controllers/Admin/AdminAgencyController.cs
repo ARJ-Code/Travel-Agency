@@ -40,6 +40,11 @@ public class AdminAgencyController : TravelAgencyController
         return OdataResponse(response, options);
     }
 
+    // every row that matches the filter, as CSV or Excel (#35): ?format=csv|xlsx&$filter=...&$orderby=...&$select=...
+    [HttpGet("export")]
+    public async Task<IActionResult> Export(ODataQueryOptions<AdminAgency> options, [FromQuery] ExportRequest export) =>
+        await ExportResponse(await _query.Get(CurrentUser), options, export, "agencies", personalData: false);
+
     [HttpGet("{key}")]
     public async Task<IActionResult> Get([FromODataUri] Guid key, ODataQueryOptions<AdminAgency> options)
     {

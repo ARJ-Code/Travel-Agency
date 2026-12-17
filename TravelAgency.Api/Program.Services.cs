@@ -138,6 +138,8 @@ public static class ProgramServices
         services.AddScoped<IReactionService, ReactionService>();
 
         services.AddScoped<IAuditLog, AuditLog>();
+        services.AddScoped<TravelAgency.Logic.Exports.IExportLog, TravelAgency.Logic.Exports.ExportLog>();
+        services.AddScoped<TravelAgency.Logic.Dashboards.IDashboardService, TravelAgency.Logic.Dashboards.DashboardService>();
 
         // online payments (Stripe): the gateway, the webhook and the handlers of each purpose
         services.AddOptions<StripeOptions>().Bind(configuration.GetSection(StripeOptions.Section));

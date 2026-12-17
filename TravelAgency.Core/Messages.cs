@@ -185,4 +185,8 @@ public static class Messages
     public static string CheckoutMixedCurrencies => Get(nameof(CheckoutMixedCurrencies));
     public static string ValidationCheckoutPeople => Get(nameof(ValidationCheckoutPeople));
     public static string ValidationCheckoutPerson => Get(nameof(ValidationCheckoutPerson));
+    public static string ExportTooLarge(long rows, int limit) => string.Format(Get(nameof(ExportTooLarge)), rows, limit);
+    public static string ValidationPeriodTooLong(int days) => string.Format(Get(nameof(ValidationPeriodTooLong)), days);
+    public static string ValidationOneOf(string values) => string.Format(Get(nameof(ValidationOneOf)), values);
+    public static string DashboardAgencyRequired => Get(nameof(DashboardAgencyRequired));
 }

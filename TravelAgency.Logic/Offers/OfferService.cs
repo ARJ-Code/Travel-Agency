@@ -41,12 +41,6 @@ public class OfferService<T> : IOfferService<T> where T : Offer
 
         var agencyId = check.Value;
 
-        if (await _context.Offers.AnyAsync(o => o.Name == offer.Name))
-            return new Conflict<IdResponse>(Messages.OfferExists);
-
-        if (await _context.Packages.AnyAsync(p => p.Name == offer.Name))
-            return new Conflict<IdResponse>(Messages.PackageNameExists);
-
         if (!CheckValidity(offer))
             return new BadRequest<IdResponse>(Messages.OfferNotValid);
 
@@ -86,6 +80,21 @@ public class OfferService<T> : IOfferService<T> where T : Offer
         return new ApiResponse<IdResponse>(new IdResponse { Id = entity.Id });
     }
 
+    public async Task<ApiResponse<IdResponse>> Republish(Guid id, RepublishOfferRequest request, UserBasic user)
+    {
+        var source = await _context.Set<T>().Include(o => o.Facilities).SingleOrDefaultAsync(o => o.Id == id);
+        if (source is null) return new NotFound<IdResponse>(Messages.OfferNotFound);
+        var permissions = await CheckPermissions(user, source.AgencyId);
+        if (!permissions.Ok) return permissions.ConvertApiResponse<IdResponse>();
+        if (!source.HasDates()) return new BadRequest<IdResponse>(Messages.OfferNotValid);
+
+        var copy = OfferEdition.Copy(_context, source, request.StartDate.ToUniversalTime(),
+            request.EndDate.ToUniversalTime(), request.Availability ?? source.Availability, request.Price ?? source.Price);
+        await _context.SaveChangesAsync();
+        _logger.LogInformation("Offer {OfferId} republished as {EditionId} by user {UserId}", id, copy.Id, user.Id);
+        return new ApiResponse<IdResponse>(new IdResponse { Id = copy.Id });
+    }
+
     public async Task<ApiResponse> UpdateOffer(Guid id, OfferRequest<T> offerRequest, UserBasic user)
     {
         var offer = await _context.Set<T>().Include(x => x.Facilities).FirstOrDefaultAsync(x => x.Id == id);
@@ -95,11 +104,6 @@ public class OfferService<T> : IOfferService<T> where T : Offer
         var check = await CheckPermissions(user, offer.AgencyId);
         if (!check.Ok)
             return check.ConvertApiResponse();
-
-        if (await _context.Offers.AnyAsync(o => o.Name == offerRequest.Name && o.Id != offer.Id))
-            return new Conflict(Messages.OfferExists);
-        if (await _context.Packages.AnyAsync(p => p.Name == offerRequest.Name && !p.IsSingleOffer))
-            return new Conflict(Messages.PackageNameExists);
 
         if (!CheckValidity(offerRequest))
             return new BadRequest(Messages.OfferNotValid);
@@ -187,7 +191,6 @@ public class OfferService<T> : IOfferService<T> where T : Offer
 
         return new ApiResponse<Guid>(fullUser.AgencyId);
     }
-
 
     private static bool CheckValidity(OfferRequest<T> offer)
     {

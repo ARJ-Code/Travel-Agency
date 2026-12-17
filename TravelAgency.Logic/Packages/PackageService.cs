@@ -6,6 +6,7 @@ using TravelAgency.DataBase;
 using TravelAgency.Domain.Offers;
 using TravelAgency.Domain.Packages;
 using TravelAgency.Logic.Core;
+using TravelAgency.Logic.Offers;
 using TravelAgency.Logic.Request;
 using TravelAgency.Logic.Response;
 
@@ -36,9 +37,6 @@ public class PackageService : IPackageService
         var responsePermissions = await CheckPermissions(userBasic);
         if (!responsePermissions.Ok) return responsePermissions.ConvertApiResponse<IdResponse>();
 
-        if (await _context.Packages.AnyAsync(x => x.Name == request.Name))
-            return new Conflict<IdResponse>(Messages.PackageNameExists);
-
         var response = await CheckRequest(request, responsePermissions.Value);
         if (!response.Ok) return response.ConvertApiResponse<IdResponse>();
 
@@ -50,6 +48,37 @@ public class PackageService : IPackageService
         await _context.SaveChangesAsync();
 
         return new ApiResponse<IdResponse>(new IdResponse { Id = package.Id });
+    }
+
+    public async Task<ApiResponse<IdResponse>> Republish(Guid id, RepublishPackageRequest request, UserBasic user)
+    {
+        var source = await _context.Packages
+            .Include(p => p.HotelOffers).ThenInclude(o => o.Facilities)
+            .Include(p => p.FlightOffers).ThenInclude(o => o.Facilities)
+            .Include(p => p.ExcursionOffers).ThenInclude(o => o.Facilities)
+            .AsSplitQuery().SingleOrDefaultAsync(p => p.Id == id);
+        if (source is null) return new NotFound<IdResponse>(Messages.PackageNotFound);
+        var permissions = await CheckPermissions(user, PackageAgencyId(source));
+        if (!permissions.Ok) return permissions.ConvertApiResponse<IdResponse>();
+        if (source.IsSingleOffer) return new BadRequest<IdResponse>(Messages.PackageOfSingleOffer);
+
+        var offers = source.HotelOffers.Cast<Offer>().Concat(source.FlightOffers).Concat(source.ExcursionOffers).ToList();
+        if (offers.Any(o => o.AgencyId != permissions.Value)) return new Forbidden<IdResponse>(Messages.NoPermission);
+        if (offers.Count == 0 || offers.Any(o => o.StartDate is null || o.EndDate is null) ||
+            request.Availabilities?.Keys.Except(offers.Select(o => o.Id)).Any() == true)
+            return new BadRequest<IdResponse>(Messages.OfferNotValid);
+
+        var offset = request.StartDate.ToUniversalTime() - offers.Min(o => o.StartDate!.Value);
+        if (offset > DateTimeOffset.MaxValue - offers.Max(o => o.EndDate!.Value))
+            return new BadRequest<IdResponse>(Messages.OfferNotValid);
+        var copies = offers.Select(o => OfferEdition.Copy(_context, o, o.StartDate!.Value + offset,
+            o.EndDate!.Value + offset, request.Availabilities?.GetValueOrDefault(o.Id, o.Availability) ?? o.Availability,
+            o.Price)).ToList();
+        var edition = OfferEdition.Package(source.Name, source.Description, source.Discount, source.Currency, copies);
+        _context.Packages.Add(edition);
+        await _context.SaveChangesAsync();
+        _logger.LogInformation("Package {PackageId} republished as {EditionId} by user {UserId}", id, edition.Id, user.Id);
+        return new ApiResponse<IdResponse>(new IdResponse { Id = edition.Id });
     }
 
     public async Task<ApiResponse> UpdatePackage(Guid id, PackageRequest request, UserBasic userBasic)
@@ -65,9 +94,6 @@ public class PackageService : IPackageService
 
         var inUse = await CheckDependency(id);
         if (!inUse.Ok) return inUse;
-
-        if (await _context.Packages.AnyAsync(x => x.Name == request.Name && x.Id != id))
-            return new Conflict(Messages.PackageNameExists);
 
         var response = await CheckRequest(request, responsePermissions.Value, package);
         if (!response.Ok) return response.ConvertApiResponse();

@@ -7,6 +7,8 @@ namespace TravelAgency.Logic.Core;
 
 public interface IOfferService<T> where T : Offer
 {
+    Task<ApiResponse<IdResponse>> Republish(Guid id, RepublishOfferRequest request, UserBasic user);
+
     Task<ApiResponse<IdResponse>> CreateOffer(OfferRequest<T> offer, UserBasic user);
     Task<ApiResponse> UpdateOffer(Guid id, OfferRequest<T> offer, UserBasic user);
     Task<ApiResponse> DeleteOffer(Guid id, UserBasic user);

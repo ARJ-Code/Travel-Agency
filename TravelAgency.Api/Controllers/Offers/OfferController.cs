@@ -39,6 +39,12 @@ public abstract class OfferController<TOffer, TRequest> : TravelAgencyController
         return OdataResponse(response, options);
     }
 
+    // every row that matches the filter, as CSV or Excel (#35): ?format=csv|xlsx&$filter=...&$orderby=...&$select=...
+    [HttpGet("export")]
+    [AllowAnonymous]
+    public async Task<IActionResult> Export(ODataQueryOptions<TOffer> options, [FromQuery] ExportRequest export) =>
+        await ExportResponse(await _query.Get(CurrentUser), options, export, typeof(TOffer).Name.Replace("Offer", "").ToLowerInvariant() + "-offers", personalData: false);
+
     [HttpGet("{key}")]
     [AllowAnonymous]
     public async Task<IActionResult> Get([FromODataUri] Guid key, ODataQueryOptions<TOffer> options)
@@ -56,6 +62,10 @@ public abstract class OfferController<TOffer, TRequest> : TravelAgencyController
         var user = CurrentUser;
         return ToCreated(await _offerService.CreateOffer(offer, user!));
     }
+
+    [HttpPost("{id}/republish")]
+    public async Task<IActionResult> Republish(Guid id, [FromBody] RepublishOfferRequest request) =>
+        ToCreated(await _offerService.Republish(id, request, CurrentUser!));
 
     [HttpPut("{id}")]
     public async Task<IActionResult> Update(Guid id, [FromBody] TRequest offer)
