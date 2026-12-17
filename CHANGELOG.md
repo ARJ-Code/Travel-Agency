@@ -8,6 +8,11 @@ follows [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- Public `GET /search` lists bookable offers and packages. Filter by city,
+  country code, travel dates, price, available places, type or text. Sort by
+  price, first travel date or popularity (likes minus dislikes). Pagination
+  accepts `$skip`, `$top` and `$count=true` for the total count header.
+
 - Countries of ISO 3166-1 as a read-only catalog (249, from Unicode CLDR,
   seeded by the migrations): `GET /Country` (OData, every country in one page,
   up to `$top=300`) and `GET /Country/{code}`, each with `code` (alpha-2),
