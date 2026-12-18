@@ -19,10 +19,10 @@ public class FacilityService : IFacilityService
     public async Task<ApiResponse<IdResponse>> CreateFacility(FacilityRequest request, UserBasic user)
     {
         if (!Helpers.CheckPermissions(user))
-            return new Forbidden<IdResponse>("You don't have permissions");
+            return new Forbidden<IdResponse>(Messages.NoPermission);
 
         if (await _context.Facilities.AnyAsync(a => a.Name == request.Name))
-            return new NotFound<IdResponse>("The facility with same name already exists");
+            return new Conflict<IdResponse>(Messages.FacilityExists);
 
         var entity = request.Facility();
         _context.Facilities.Add(entity);
@@ -34,16 +34,16 @@ public class FacilityService : IFacilityService
     public async Task<ApiResponse> UpdateFacility(Guid id, FacilityRequest request, UserBasic user)
     {
         if (!Helpers.CheckPermissions(user))
-            return new Forbidden("You don't have permissions");
+            return new Forbidden(Messages.NoPermission);
 
         var facility = await _context.Facilities.Include(x => x.Offers).Where(x => x.Id == id).FirstOrDefaultAsync();
-        if (facility is null) return new NotFound("Facility not found");
+        if (facility is null) return new NotFound(Messages.FacilityNotFound);
 
         if (facility.Offers.Any())
-            return new BadRequest("The facility is in use");
+            return new BadRequest(Messages.FacilityInUse);
 
         if (await _context.Facilities.AnyAsync(a => a.Name == request.Name && a.Id != id))
-            return new NotFound("The facility with same name already exists");
+            return new Conflict(Messages.FacilityExists);
 
         var newFacility = request.Facility(facility);
 
@@ -56,13 +56,13 @@ public class FacilityService : IFacilityService
     public async Task<ApiResponse> DeleteFacility(Guid id, UserBasic user)
     {
         if (!Helpers.CheckPermissions(user))
-            return new Forbidden("You don't have permissions");
+            return new Forbidden(Messages.NoPermission);
 
         var facility = await _context.Facilities.Include(x => x.Offers).Where(x => x.Id == id).FirstOrDefaultAsync();
-        if (facility is null) return new NotFound("Facility not found");
+        if (facility is null) return new NotFound(Messages.FacilityNotFound);
 
         if (facility.Offers.Any())
-            return new BadRequest("The facility is in use");
+            return new BadRequest(Messages.FacilityInUse);
 
         _context.Facilities.Remove(facility);
         await _context.SaveChangesAsync();

@@ -20,10 +20,14 @@ public class ExcursionController : TravelAgencyController
 
     private readonly IQueryEntity<Excursion> _query;
 
-    public ExcursionController(IExcursionService excursionService, IQueryEntity<Excursion> query)
+    private readonly ICatalogActivationService<Excursion> _activation;
+
+    public ExcursionController(IExcursionService excursionService, IQueryEntity<Excursion> query,
+        ICatalogActivationService<Excursion> activation)
     {
         _excursionService = excursionService;
         _query = query;
+        _activation = activation;
     }
 
     [HttpGet]
@@ -35,6 +39,12 @@ public class ExcursionController : TravelAgencyController
 
         return OdataResponse(response, options);
     }
+
+    // the rows of the current query of the table, as CSV or Excel (#35)
+    [HttpGet("export")]
+    [AllowAnonymous]
+    public async Task<IActionResult> Export(ODataQueryOptions<Excursion> options, [FromQuery] ExportRequest export) =>
+        await ExportResponse(await _query.Get(CurrentUser), options, export, "excursions");
 
     [HttpGet("{key}")]
     [AllowAnonymous]
@@ -66,5 +76,12 @@ public class ExcursionController : TravelAgencyController
     {
         var user = CurrentUser;
         return ToResponse(await _excursionService.DeleteExcursion(id, user!));
+    }
+
+    [HttpPatch("{id}/activation")]
+    public async Task<IActionResult> Activation(Guid id, [FromBody] ActivationRequest request)
+    {
+        var user = CurrentUser;
+        return ToResponse(await _activation.SetActive(id, request.IsActive!.Value, user!));
     }
 }

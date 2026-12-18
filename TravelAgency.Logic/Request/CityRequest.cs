@@ -6,15 +6,16 @@ public class CityRequest
 {
     public string Name { get; set; } = null!;
 
-    public string Country { get; set; } = null!;
+    // ISO 3166-1 alpha-2
+    public string CountryCode { get; set; } = null!;
 
     public Guid ImageId { get; set; }
 
     public City City(City? city = null)
     {
-        city ??= new City(Name, Country, ImageId);
+        city ??= new City(Name, CountryCode, ImageId);
         city.Name = Name;
-        city.Country = Country;
+        city.CountryCode = CountryCode;
         city.ImageId = ImageId;
 
         return city;

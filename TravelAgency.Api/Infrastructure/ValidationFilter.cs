@@ -1,3 +1,4 @@
+using TravelAgency.Core;
 using System.Text.Json;
 using FluentValidation;
 using Microsoft.AspNetCore.Mvc;
@@ -34,6 +35,7 @@ public class ValidationFilter : IAsyncActionFilter
             var problem = new ValidationProblemDetails(errors)
             {
                 Status = StatusCodes.Status400BadRequest,
+                Title = Messages.TitleValidation,
                 Detail = string.Join(" ", result.Errors.Select(e => e.ErrorMessage))
             };
             context.Result = new BadRequestObjectResult(problem)

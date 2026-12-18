@@ -20,10 +20,14 @@ public class FlightController : TravelAgencyController
 
     private readonly IQueryEntity<Flight> _query;
 
-    public FlightController(IFlightService flightService, IQueryEntity<Flight> query)
+    private readonly ICatalogActivationService<Flight> _activation;
+
+    public FlightController(IFlightService flightService, IQueryEntity<Flight> query,
+        ICatalogActivationService<Flight> activation)
     {
         _flightService = flightService;
         _query = query;
+        _activation = activation;
     }
 
     [HttpGet]
@@ -35,6 +39,12 @@ public class FlightController : TravelAgencyController
 
         return OdataResponse(response, options);
     }
+
+    // the rows of the current query of the table, as CSV or Excel (#35)
+    [HttpGet("export")]
+    [AllowAnonymous]
+    public async Task<IActionResult> Export(ODataQueryOptions<Flight> options, [FromQuery] ExportRequest export) =>
+        await ExportResponse(await _query.Get(CurrentUser), options, export, "flights");
 
     [HttpGet("{key}")]
     [AllowAnonymous]
@@ -66,5 +76,12 @@ public class FlightController : TravelAgencyController
     {
         var user = CurrentUser;
         return ToResponse(await _flightService.DeleteFlight(id, user!));
+    }
+
+    [HttpPatch("{id}/activation")]
+    public async Task<IActionResult> Activation(Guid id, [FromBody] ActivationRequest request)
+    {
+        var user = CurrentUser;
+        return ToResponse(await _activation.SetActive(id, request.IsActive!.Value, user!));
     }
 }

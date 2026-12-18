@@ -6,7 +6,7 @@ public class PackageRequest
 {
     public string Name { get; set; } = null!;
 
-    public double Discount { get; set; }
+    public decimal Discount { get; set; }
 
     public string Description { get; set; } = null!;
 

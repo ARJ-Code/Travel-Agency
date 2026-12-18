@@ -26,6 +26,8 @@ services:
       dockerfile: TravelAgency.Seed/Dockerfile
     environment:
       <<: *database
+      # the demo data of the dashboards (README): SEED_DEMO=false docker compose up skips it
+      Seed__Demo: ${SEED_DEMO:-true}
     depends_on:
       db:
         condition: service_healthy
@@ -44,6 +46,9 @@ services:
       Cloudinary__Cloud: ${CLOUDINARY_CLOUD:-}
       Cloudinary__ApiKey: ${CLOUDINARY_API_KEY:-}
       Cloudinary__ApiSecret: ${CLOUDINARY_API_SECRET:-}
+      Stripe__SecretKey: ${STRIPE_SECRET_KEY:-}
+      Stripe__PublishableKey: ${STRIPE_PUBLISHABLE_KEY:-}
+      Stripe__WebhookSecret: ${STRIPE_WEBHOOK_SECRET:-}
       Cors__Origins__0: ${CLIENT_ORIGIN:-http://localhost:3000}
     ports:
       - "5000:8080"

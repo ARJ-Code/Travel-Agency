@@ -15,6 +15,9 @@ public static class MyClaims
     public const string Name = "name";
 
     public const string Role = "role";
+
+    // the SessionVersion of the user when the token was issued
+    public const string SessionVersion = "sv";
 }
 
 public class SecurityService
@@ -26,13 +29,14 @@ public class SecurityService
         _configuration = configuration;
     }
 
-    public string JwtAuth(Guid id, string name, string role)
+    public string JwtAuth(Guid id, string name, string role, int sessionVersion = 0)
     {
         var claims = new[]
         {
             new Claim(MyClaims.Id, id.ToString()),
             new Claim(MyClaims.Name, name),
-            new Claim(MyClaims.Role, role)
+            new Claim(MyClaims.Role, role),
+            new Claim(MyClaims.SessionVersion, sessionVersion.ToString(), ClaimValueTypes.Integer32)
         };
 
         var expires = DateTime.UtcNow.AddHours(2);
@@ -73,6 +77,10 @@ public class SecurityService
 
         return new UserBasic(userId, name, role);
     }
+
+    // the session version of the token (0 for the tokens issued before it existed)
+    public static int SessionVersion(ClaimsPrincipal principal) =>
+        int.TryParse(principal.FindFirstValue(MyClaims.SessionVersion), out var version) ? version : 0;
 
     // the admin of the app is configured (Admin:User, Admin:Password), it is not in the database
     public static readonly Guid AdminId = new("00000000-0000-0000-0000-000000000001");

@@ -21,7 +21,7 @@ public class ValidationTests
         var response = await _scenario.Client().PostAsJsonAsync("auth/register/tourist", new RegisterTouristRequest
         {
             Email = "not-an-email", Password = "123", Name = "",
-            UserIdentity = new UserIdentityRequest { Name = "Person", IdentityDocument = "", Nationality = "Cuba" }
+            UserIdentity = new UserIdentityRequest { Name = "Person", IdentityDocument = "", NationalityCode = "CU" }
         });
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
@@ -52,19 +52,48 @@ public class ValidationTests
     }
 
     [Fact]
-    public async Task A_credit_card_must_be_digits()
+    public async Task Editing_a_user_validates_the_email_the_role_and_the_password()
     {
-        var offer = await _scenario.HotelOffer(await _scenario.Agency());
+        var tourist = await _scenario.Tourist();
+        var admin = await _scenario.AppAdmin();
+
+        var edit = await _scenario.Client(admin).PutAsJsonAsync($"AdminUser/{tourist.Id}", new AdminUserRequest
+        {
+            Name = "", Email = "not-an-email", Role = "AdminApp"
+        });
+        var password = await _scenario.Client(admin).PostAsJsonAsync($"AdminUser/{tourist.Id}/password",
+            new AdminPasswordRequest { Password = "123" });
+
+        Assert.Equal(HttpStatusCode.BadRequest, edit.StatusCode);
+        var errors = (await Scenario.Value(edit)).GetProperty("errors");
+        Assert.True(errors.TryGetProperty("name", out _));
+        Assert.True(errors.TryGetProperty("email", out _));
+        Assert.True(errors.TryGetProperty("role", out _));
+        Assert.Equal(HttpStatusCode.BadRequest, password.StatusCode);
+        Assert.True((await Scenario.Value(password)).GetProperty("errors").TryGetProperty("password", out _));
+    }
+
+    [Fact]
+    public async Task The_profile_of_a_tourist_needs_a_valid_email_and_identity()
+    {
         var tourist = await _scenario.Tourist();
 
-        var response = await _scenario.Client(tourist).PostAsJsonAsync("ReserveTourist", new ReserveTouristRequest
+        var response = await _scenario.Client(tourist).PutAsJsonAsync("Tourist/me", new TouristProfileRequest
         {
-            Id = offer, IsSingleOffer = true, CreditCard = "not-a-card", UserIdentity = Scenario.Identity(),
-            UserIdentities = [Scenario.Identity()]
+            Name = "Tourist", Email = "not-an-email",
+            UserIdentity = new UserIdentityRequest { Name = "Person", IdentityDocument = "", NationalityCode = "CU" }
+        });
+        var traveler = await _scenario.Client(tourist).PostAsJsonAsync("Traveler", new UserIdentityRequest
+        {
+            Name = "", IdentityDocument = "document", NationalityCode = "CU"
         });
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
-        Assert.True((await Scenario.Value(response)).GetProperty("errors").TryGetProperty("creditCard", out _));
+        var errors = (await Scenario.Value(response)).GetProperty("errors");
+        Assert.True(errors.TryGetProperty("email", out _));
+        Assert.True(errors.TryGetProperty("userIdentity.identityDocument", out _));
+        Assert.Equal(HttpStatusCode.BadRequest, traveler.StatusCode);
+        Assert.True((await Scenario.Value(traveler)).GetProperty("errors").TryGetProperty("name", out _));
     }
 
     [Fact]

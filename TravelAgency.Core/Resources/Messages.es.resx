@@ -1,0 +1,314 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype"><value>text/microsoft-resx</value></resheader>
+  <resheader name="version"><value>2.0</value></resheader>
+  <resheader name="reader"><value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <resheader name="writer"><value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value></resheader>
+  <data name="NoPermission" xml:space="preserve"><value>No tienes permiso para hacer esto</value></data>
+  <data name="NotAdminOfAgency" xml:space="preserve"><value>No eres administrador de esta agencia</value></data>
+  <data name="NotAdminOfApp" xml:space="preserve"><value>No eres administrador de la aplicación</value></data>
+  <data name="IncorrectCredentials" xml:space="preserve"><value>Correo o contraseña incorrectos</value></data>
+  <data name="IncorrectPassword" xml:space="preserve"><value>Contraseña incorrecta</value></data>
+  <data name="InvalidRole" xml:space="preserve"><value>Rol no válido</value></data>
+  <data name="PasswordTooShort" xml:space="preserve"><value>La contraseña es demasiado corta</value></data>
+  <data name="UserExists" xml:space="preserve"><value>Ya existe un usuario con este correo</value></data>
+  <data name="AgencyExists" xml:space="preserve"><value>Ya existe una agencia con este nombre</value></data>
+  <data name="CannotDeleteYourself" xml:space="preserve"><value>No puedes eliminarte a ti mismo</value></data>
+  <data name="CannotDeleteUserNotFromApp" xml:space="preserve"><value>No puedes eliminar a un usuario que no es de la aplicación</value></data>
+  <data name="UserNotFound" xml:space="preserve"><value>Usuario no encontrado</value></data>
+  <data name="AgencyNotFound" xml:space="preserve"><value>Agencia no encontrada</value></data>
+  <data name="NoFileToUpload" xml:space="preserve"><value>No hay ningún archivo para subir</value></data>
+  <data name="ImageUploadFailed" xml:space="preserve"><value>No se pudo subir la imagen</value></data>
+  <data name="OfferExists" xml:space="preserve"><value>Ya existe una oferta con este nombre</value></data>
+  <data name="PackageNameExists" xml:space="preserve"><value>Ya existe un paquete con este nombre</value></data>
+  <data name="OfferNotValid" xml:space="preserve"><value>La oferta no es válida</value></data>
+  <data name="OfferNotFound" xml:space="preserve"><value>Oferta no encontrada</value></data>
+  <data name="OfferInUse" xml:space="preserve"><value>La oferta está en uso</value></data>
+  <data name="OfferNotSingle" xml:space="preserve"><value>La oferta no es una oferta individual</value></data>
+  <data name="OfferNotHotel" xml:space="preserve"><value>La oferta no es una oferta de hotel</value></data>
+  <data name="OfferNotExcursion" xml:space="preserve"><value>La oferta no es una oferta de excursión</value></data>
+  <data name="OfferNotFlight" xml:space="preserve"><value>La oferta no es una oferta de vuelo</value></data>
+  <data name="OfferExpired" xml:space="preserve"><value>La oferta ha expirado</value></data>
+  <data name="HotelOfferNotFound" xml:space="preserve"><value>Oferta de hotel no encontrada</value></data>
+  <data name="ExcursionOfferNotFound" xml:space="preserve"><value>Oferta de excursión no encontrada</value></data>
+  <data name="FlightOfferNotFound" xml:space="preserve"><value>Oferta de vuelo no encontrada</value></data>
+  <data name="PackageNotFound" xml:space="preserve"><value>Paquete no encontrado</value></data>
+  <data name="PackageInUse" xml:space="preserve"><value>El paquete está en uso</value></data>
+  <data name="PackageOfSingleOffer" xml:space="preserve"><value>El paquete es el de una oferta individual</value></data>
+  <data name="PackageNeedsOffer" xml:space="preserve"><value>Debes añadir al menos una oferta</value></data>
+  <data name="DiscountRange" xml:space="preserve"><value>El descuento debe estar entre 0 y 100</value></data>
+  <data name="PackageExpired" xml:space="preserve"><value>El paquete ha expirado</value></data>
+  <data name="ReserveNeedsPerson" xml:space="preserve"><value>Una reserva debe tener al menos una persona</value></data>
+  <data name="RepeatedIdentities" xml:space="preserve"><value>Hay identidades repetidas</value></data>
+  <data name="NoAvailability" xml:space="preserve"><value>No hay disponibilidad para este paquete</value></data>
+  <data name="TravelDateNotAllowed" xml:space="preserve"><value>Una oferta con fechas no lleva fecha de viaje</value></data>
+  <data name="TravelDateRequired" xml:space="preserve"><value>La fecha de viaje es obligatoria para una oferta sin fechas</value></data>
+  <data name="TravelDateAfterSale" xml:space="preserve"><value>La fecha de viaje debe ser anterior al fin de la venta</value></data>
+  <data name="ReactionExists" xml:space="preserve"><value>La reacción ya existe</value></data>
+  <data name="ReactionNotFound" xml:space="preserve"><value>Reacción no encontrada</value></data>
+  <data name="CityExists" xml:space="preserve"><value>Ya existe una ciudad con este nombre y país</value></data>
+  <data name="CityNotFound" xml:space="preserve"><value>Ciudad no encontrada</value></data>
+  <data name="CityInUse" xml:space="preserve"><value>La ciudad está en uso</value></data>
+  <data name="ExcursionExists" xml:space="preserve"><value>Ya existe una excursión con este nombre</value></data>
+  <data name="ExcursionNotFound" xml:space="preserve"><value>Excursión no encontrada</value></data>
+  <data name="ExcursionNeedsActivityAndPlace" xml:space="preserve"><value>Debe haber al menos una actividad turística y un lugar turístico</value></data>
+  <data name="ExcursionHasOffer" xml:space="preserve"><value>Hay una oferta para esta excursión</value></data>
+  <data name="FacilityExists" xml:space="preserve"><value>Ya existe un servicio con este nombre</value></data>
+  <data name="FacilityNotFound" xml:space="preserve"><value>Servicio no encontrado</value></data>
+  <data name="FacilityInUse" xml:space="preserve"><value>El servicio está en uso</value></data>
+  <data name="FlightExists" xml:space="preserve"><value>El vuelo ya existe</value></data>
+  <data name="FlightNotFound" xml:space="preserve"><value>Vuelo no encontrado</value></data>
+  <data name="FlightHasOffer" xml:space="preserve"><value>Hay una oferta para este vuelo</value></data>
+  <data name="SameOriginAndDestination" xml:space="preserve"><value>El origen y el destino no pueden ser el mismo</value></data>
+  <data name="OriginNotFound" xml:space="preserve"><value>Origen no encontrado</value></data>
+  <data name="DestinationNotFound" xml:space="preserve"><value>Destino no encontrado</value></data>
+  <data name="NegativeDuration" xml:space="preserve"><value>La duración no puede ser negativa</value></data>
+  <data name="HotelExists" xml:space="preserve"><value>Ya existe un hotel con este nombre</value></data>
+  <data name="HotelNotFound" xml:space="preserve"><value>Hotel no encontrado</value></data>
+  <data name="HotelHasOffer" xml:space="preserve"><value>Hay una oferta para este hotel</value></data>
+  <data name="HotelHasExcursion" xml:space="preserve"><value>Hay una excursión con noche en este hotel</value></data>
+  <data name="TouristActivityExists" xml:space="preserve"><value>Ya existe una actividad turística con este nombre</value></data>
+  <data name="TouristActivityNotFound" xml:space="preserve"><value>Actividad turística no encontrada</value></data>
+  <data name="TouristActivityHasExcursion" xml:space="preserve"><value>Hay una excursión para esta actividad turística</value></data>
+  <data name="TouristPlaceExists" xml:space="preserve"><value>Ya existe un lugar turístico con este nombre</value></data>
+  <data name="TouristPlaceNotFound" xml:space="preserve"><value>Lugar turístico no encontrado</value></data>
+  <data name="TouristPlaceHasHotel" xml:space="preserve"><value>Hay un hotel en este lugar turístico</value></data>
+  <data name="TouristPlaceHasExcursion" xml:space="preserve"><value>Hay una excursión a este lugar turístico</value></data>
+  <data name="PackageNotAvailable" xml:space="preserve"><value>El paquete no está disponible</value></data>
+  <data name="OfferNotAvailable" xml:space="preserve"><value>La oferta no está disponible</value></data>
+  <data name="AccountDisabled" xml:space="preserve"><value>La cuenta está desactivada</value></data>
+  <data name="AgencyDisabled" xml:space="preserve"><value>La agencia está desactivada</value></data>
+  <data name="CannotChangeYourOwnState" xml:space="preserve"><value>No puedes activar ni desactivar tu propia cuenta</value></data>
+  <data name="ElementNotFound" xml:space="preserve"><value>Elemento no encontrado</value></data>
+  <data name="InvalidQuery" xml:space="preserve"><value>Consulta no válida: {0}</value></data>
+  <data name="CannotBeExpanded" xml:space="preserve"><value>{0} no se puede expandir</value></data>
+  <data name="UserFieldsNeedSelect" xml:space="preserve"><value>Los campos de un usuario se deben elegir con $select</value></data>
+  <data name="PasswordCannotBeSelected" xml:space="preserve"><value>La contraseña de un usuario no se puede seleccionar</value></data>
+  <data name="ValidationEndBeforeStart" xml:space="preserve"><value>'{PropertyName}' no puede ser anterior a '{ComparisonProperty}'.</value></data>
+  <data name="ValidationSaleUntilWithDates" xml:space="preserve"><value>Una oferta con fechas no lleva '{PropertyName}'.</value></data>
+  <data name="ValidationAgencyRole" xml:space="preserve"><value>'{{PropertyName}}' debe ser {0} o {1}.</value></data>
+  <data name="ValidationReserveNeedsPerson" xml:space="preserve"><value>Una reserva debe tener al menos una persona.</value></data>
+  <data name="IdentityOfAnotherPerson" xml:space="preserve"><value>Ya hay una persona con este documento y otro nombre</value></data>
+  <data name="TravelerNotFound" xml:space="preserve"><value>Viajero no encontrado</value></data>
+  <data name="TravelerExists" xml:space="preserve"><value>Ya guardaste un viajero con este documento</value></data>
+  <data name="SessionEnded" xml:space="preserve"><value>La sesión terminó, inicia sesión de nuevo</value></data>
+  <data name="RoleCannotChange" xml:space="preserve"><value>El rol de este usuario no se puede cambiar</value></data>
+  <data name="OnlyTouristsHaveIdentity" xml:space="preserve"><value>Solo los turistas tienen identidad</value></data>
+  <data name="IdentityInUse" xml:space="preserve"><value>Otro turista tiene esta identidad</value></data>
+  <data name="Title400" xml:space="preserve"><value>Solicitud incorrecta</value></data>
+  <data name="Title401" xml:space="preserve"><value>No autorizado</value></data>
+  <data name="Title403" xml:space="preserve"><value>Prohibido</value></data>
+  <data name="Title404" xml:space="preserve"><value>No encontrado</value></data>
+  <data name="Title409" xml:space="preserve"><value>Conflicto</value></data>
+  <data name="Title429" xml:space="preserve"><value>Demasiadas solicitudes</value></data>
+  <data name="Title500" xml:space="preserve"><value>Ocurrió un error al procesar la solicitud.</value></data>
+  <data name="TitleValidation" xml:space="preserve"><value>Se produjeron uno o más errores de validación.</value></data>
+  <data name="FieldAddress" xml:space="preserve"><value>Dirección</value></data>
+  <data name="FieldCity" xml:space="preserve"><value>Ciudad</value></data>
+  <data name="FieldCountry" xml:space="preserve"><value>País</value></data>
+  <data name="FieldFrom" xml:space="preserve"><value>Desde</value></data>
+  <data name="FieldTo" xml:space="preserve"><value>Hasta</value></data>
+  <data name="FieldMinPrice" xml:space="preserve"><value>Precio mínimo</value></data>
+  <data name="FieldMaxPrice" xml:space="preserve"><value>Precio máximo</value></data>
+  <data name="FieldQ" xml:space="preserve"><value>Texto</value></data>
+  <data name="FieldSort" xml:space="preserve"><value>Orden</value></data>
+  <data name="FieldSkip" xml:space="preserve"><value>$skip</value></data>
+  <data name="FieldTop" xml:space="preserve"><value>$top</value></data>
+  <data name="FieldAvailabilities" xml:space="preserve"><value>Disponibilidades</value></data>
+  <data name="FieldAvailability" xml:space="preserve"><value>Disponibilidad</value></data>
+  <data name="FieldCreditCard" xml:space="preserve"><value>Tarjeta de crédito</value></data>
+  <data name="FieldDescription" xml:space="preserve"><value>Descripción</value></data>
+  <data name="FieldDiscount" xml:space="preserve"><value>Descuento</value></data>
+  <data name="FieldEmail" xml:space="preserve"><value>Correo</value></data>
+  <data name="FieldEndDate" xml:space="preserve"><value>Fecha de fin</value></data>
+  <data name="FieldExcursionId" xml:space="preserve"><value>Excursión</value></data>
+  <data name="FieldExcursionOffers" xml:space="preserve"><value>Ofertas de excursión</value></data>
+  <data name="FieldFacilities" xml:space="preserve"><value>Servicios</value></data>
+  <data name="FieldFaxNumber" xml:space="preserve"><value>Fax</value></data>
+  <data name="FieldFlightId" xml:space="preserve"><value>Vuelo</value></data>
+  <data name="FieldFlightOffers" xml:space="preserve"><value>Ofertas de vuelo</value></data>
+  <data name="FieldHotelId" xml:space="preserve"><value>Hotel</value></data>
+  <data name="FieldHotelOffers" xml:space="preserve"><value>Ofertas de hotel</value></data>
+  <data name="FieldId" xml:space="preserve"><value>Id</value></data>
+  <data name="FieldIdentityDocument" xml:space="preserve"><value>Documento de identidad</value></data>
+  <data name="FieldImageId" xml:space="preserve"><value>Imagen</value></data>
+  <data name="FieldName" xml:space="preserve"><value>Nombre</value></data>
+  <data name="FieldNameAgency" xml:space="preserve"><value>Nombre de la agencia</value></data>
+  <data name="FieldNationalityCode" xml:space="preserve"><value>Nacionalidad</value></data>
+  <data name="FieldNewPassword" xml:space="preserve"><value>Contraseña nueva</value></data>
+  <data name="FieldOfferId" xml:space="preserve"><value>Oferta</value></data>
+  <data name="FieldOldPassword" xml:space="preserve"><value>Contraseña actual</value></data>
+  <data name="FieldPassword" xml:space="preserve"><value>Contraseña</value></data>
+  <data name="FieldPrice" xml:space="preserve"><value>Precio</value></data>
+  <data name="FieldReactionState" xml:space="preserve"><value>Reacción</value></data>
+  <data name="FieldRole" xml:space="preserve"><value>Rol</value></data>
+  <data name="FieldSaleUntil" xml:space="preserve"><value>Fin de la venta</value></data>
+  <data name="FieldStartDate" xml:space="preserve"><value>Fecha de inicio</value></data>
+  <data name="FieldTravelDate" xml:space="preserve"><value>Fecha del viaje</value></data>
+  <data name="FieldUserIdentities" xml:space="preserve"><value>Personas</value></data>
+  <data name="FieldUserIdentity" xml:space="preserve"><value>Titular</value></data>
+  <data name="FieldIsActive" xml:space="preserve"><value>Activo</value></data>
+  <data name="FieldCurrentPassword" xml:space="preserve"><value>Contraseña actual</value></data>
+  <data name="FieldTravelerIds" xml:space="preserve"><value>Viajeros guardados</value></data>
+  <data name="AgencyPendingApproval" xml:space="preserve"><value>La agencia está pendiente de aprobación</value></data>
+  <data name="AgencyRejected" xml:space="preserve"><value>La agencia fue rechazada: {0}</value></data>
+  <data name="AgencyNotPending" xml:space="preserve"><value>Solo se puede aprobar o rechazar una agencia pendiente</value></data>
+  <data name="AgencyAlreadyApproved" xml:space="preserve"><value>La agencia ya está aprobada</value></data>
+  <data name="DocumentNotFound" xml:space="preserve"><value>Documento no encontrado</value></data>
+  <data name="DocumentNotValid" xml:space="preserve"><value>El documento debe ser un archivo PDF, JPG o PNG de hasta 10 MB</value></data>
+  <data name="DocumentUploadFailed" xml:space="preserve"><value>No se pudo subir el documento</value></data>
+  <data name="ImageNotFound" xml:space="preserve"><value>Imagen no encontrada</value></data>
+  <data name="ValidationPhone" xml:space="preserve"><value>Debe ser un número de teléfono</value></data>
+  <data name="ValidationWebsite" xml:space="preserve"><value>Debe ser una dirección web que empiece por http:// o https://</value></data>
+  <data name="ValidationCurrency" xml:space="preserve"><value>Debe ser un código de moneda de 3 letras mayúsculas (ISO 4217)</value></data>
+  <data name="ValidationCountry" xml:space="preserve"><value>Debe ser un código de país de 2 letras mayúsculas (ISO 3166-1)</value></data>
+  <data name="ValidationDocumentType" xml:space="preserve"><value>Debe ser uno de: {0}</value></data>
+  <data name="FieldLegalName" xml:space="preserve"><value>Razón social</value></data>
+  <data name="FieldTaxId" xml:space="preserve"><value>Identificación fiscal</value></data>
+  <data name="FieldCountryCode" xml:space="preserve"><value>País</value></data>
+  <data name="FieldPhone" xml:space="preserve"><value>Teléfono</value></data>
+  <data name="FieldContactEmail" xml:space="preserve"><value>Correo de contacto</value></data>
+  <data name="FieldWebsite" xml:space="preserve"><value>Sitio web</value></data>
+  <data name="FieldLogoId" xml:space="preserve"><value>Logo</value></data>
+  <data name="FieldDocumentIds" xml:space="preserve"><value>Documentos</value></data>
+  <data name="FieldReason" xml:space="preserve"><value>Motivo</value></data>
+  <data name="FieldAmount" xml:space="preserve"><value>Importe</value></data>
+  <data name="FieldCurrency" xml:space="preserve"><value>Moneda</value></data>
+  <data name="FieldType" xml:space="preserve"><value>Tipo</value></data>
+  <data name="FieldFile" xml:space="preserve"><value>Archivo</value></data>
+  <data name="PaymentsNotConfigured" xml:space="preserve"><value>Los pagos online no están configurados</value></data>
+  <data name="PaymentProviderUnavailable" xml:space="preserve"><value>No se pudo contactar con el proveedor de pagos, inténtalo más tarde</value></data>
+  <data name="InvalidWebhookSignature" xml:space="preserve"><value>La firma del evento no es válida</value></data>
+  <data name="ReserveNotFound" xml:space="preserve"><value>Reserva no encontrada</value></data>
+  <data name="ReserveNotPending" xml:space="preserve"><value>La reserva no está esperando su pago</value></data>
+  <data name="ReserveExpired" xml:space="preserve"><value>Se acabó el tiempo para pagar la reserva: sus lugares se liberaron</value></data>
+  <data name="PaymentNotCompleted" xml:space="preserve"><value>El pago todavía no se ha completado</value></data>
+  <data name="PaymentFailed" xml:space="preserve"><value>El pago falló: {0}</value></data>
+  <data name="PaymentMethodNotFound" xml:space="preserve"><value>Método de pago no encontrado</value></data>
+  <data name="AgencyFeePending" xml:space="preserve"><value>La cuota de registro de la agencia está pendiente: págala para empezar a trabajar</value></data>
+  <data name="AgencyFeeNotPending" xml:space="preserve"><value>La agencia no tiene cuota de registro por pagar</value></data>
+  <data name="AgencyFeePaymentNotFound" xml:space="preserve"><value>No hay un pago de la cuota de registro por confirmar</value></data>
+  <data name="ReserveAlreadyCancelled" xml:space="preserve"><value>La reserva ya está cancelada</value></data>
+  <data name="ReserveAlreadyStarted" xml:space="preserve"><value>El viaje de la reserva ya empezó: no se puede cancelar</value></data>
+  <data name="RefundTooLarge" xml:space="preserve"><value>El reembolso no puede ser mayor que {0}</value></data>
+  <data name="ValidationCancellationPolicy" xml:space="preserve"><value>Cada paso necesita días distintos (0 a 365) y un porcentaje de 0 a 100</value></data>
+  <data name="FieldTiers" xml:space="preserve"><value>Pasos</value></data>
+  <data name="SettlementOverdue" xml:space="preserve"><value>La agencia tiene una liquidación que no pagó a tiempo: págala para seguir trabajando</value></data>
+  <data name="SettlementNotFound" xml:space="preserve"><value>Liquidación no encontrada</value></data>
+  <data name="SettlementNotPayout" xml:space="preserve"><value>La liquidación no es un pago pendiente a la agencia</value></data>
+  <data name="SettlementNotCharge" xml:space="preserve"><value>La liquidación no es un cobro pendiente</value></data>
+  <data name="MissingPayoutAccount" xml:space="preserve"><value>La agencia no tiene una cuenta de cobro verificada</value></data>
+  <data name="ValidationCommissionRates" xml:space="preserve"><value>La comisión de mostrador debe ser menor que la online</value></data>
+  <data name="FieldHolder" xml:space="preserve"><value>Titular</value></data>
+  <data name="FieldBank" xml:space="preserve"><value>Banco</value></data>
+  <data name="FieldAccountNumber" xml:space="preserve"><value>Número de cuenta</value></data>
+  <data name="FieldReference" xml:space="preserve"><value>Referencia</value></data>
+  <data name="FieldOnline" xml:space="preserve"><value>Comisión online</value></data>
+  <data name="FieldCounter" xml:space="preserve"><value>Comisión de mostrador</value></data>
+  <data name="PdfReceipt" xml:space="preserve"><value>Comprobante</value></data>
+  <data name="PdfTicket" xml:space="preserve"><value>Boleto</value></data>
+  <data name="PdfReserve" xml:space="preserve"><value>Reserva</value></data>
+  <data name="PdfPayment" xml:space="preserve"><value>Pago</value></data>
+  <data name="PdfAgency" xml:space="preserve"><value>Agencia</value></data>
+  <data name="PdfTravelers" xml:space="preserve"><value>Viajeros</value></data>
+  <data name="PdfOffers" xml:space="preserve"><value>Ofertas</value></data>
+  <data name="PdfNumber" xml:space="preserve"><value>Número</value></data>
+  <data name="PdfDate" xml:space="preserve"><value>Fecha</value></data>
+  <data name="PdfStatus" xml:space="preserve"><value>Estado</value></data>
+  <data name="PdfPackage" xml:space="preserve"><value>Paquete</value></data>
+  <data name="PdfStarts" xml:space="preserve"><value>Comienza</value></data>
+  <data name="PdfAmount" xml:space="preserve"><value>Importe</value></data>
+  <data name="PdfRefunded" xml:space="preserve"><value>Reembolsado</value></data>
+  <data name="PdfMethod" xml:space="preserve"><value>Método</value></data>
+  <data name="PdfPaidAt" xml:space="preserve"><value>Pagado el</value></data>
+  <data name="PdfFeeReceipt" xml:space="preserve"><value>Comprobante de la cuota de registro</value></data>
+  <data name="PdfSettlementReceipt" xml:space="preserve"><value>Comprobante de liquidación</value></data>
+  <data name="PdfSettlement" xml:space="preserve"><value>Liquidación</value></data>
+  <data name="PdfUntil" xml:space="preserve"><value>Movimientos hasta</value></data>
+  <data name="PdfReference" xml:space="preserve"><value>Referencia de la transferencia</value></data>
+  <data name="PdfAccount" xml:space="preserve"><value>Cuenta de cobro</value></data>
+  <data name="PdfShowTicket" xml:space="preserve"><value>Muestra este código en la agencia</value></data>
+  <data name="PdfOnline" xml:space="preserve"><value>Online (Stripe)</value></data>
+  <data name="PdfCounter" xml:space="preserve"><value>En mostrador</value></data>
+  <data name="ReserveNotConfirmed" xml:space="preserve"><value>La reserva no está confirmada</value></data>
+  <data name="TicketInvalid" xml:space="preserve"><value>El boleto no es válido</value></data>
+  <data name="TicketAlreadyUsed" xml:space="preserve"><value>El boleto ya fue usado</value></data>
+  <data name="TicketTripEnded" xml:space="preserve"><value>El viaje del boleto ya terminó</value></data>
+  <data name="TicketCancelled" xml:space="preserve"><value>La reserva del boleto no está confirmada</value></data>
+  <data name="FeeNotPaid" xml:space="preserve"><value>La cuota de registro no se ha pagado</value></data>
+  <data name="FieldToken" xml:space="preserve"><value>Token</value></data>
+  <data name="NotAvailableItem" xml:space="preserve"><value>{0} no está disponible</value></data>
+  <data name="NoAvailabilityFor" xml:space="preserve"><value>{0} no tiene lugares para tantas personas</value></data>
+  <data name="CheckoutMixedCurrencies" xml:space="preserve"><value>Los elementos del carrito tienen monedas distintas</value></data>
+  <data name="ValidationCheckoutPeople" xml:space="preserve"><value>Cada elemento necesita personas del viaje, sin repetirlas</value></data>
+  <data name="ValidationCheckoutPerson" xml:space="preserve"><value>Cada persona es un viajero guardado o uno nuevo</value></data>
+  <data name="FieldItems" xml:space="preserve"><value>Elementos</value></data>
+  <data name="FieldPeople" xml:space="preserve"><value>Personas</value></data>
+  <data name="ExportTooLarge" xml:space="preserve"><value>La exportación tiene {0} filas, más de las {1} permitidas: restrinja el filtro</value></data>
+  <data name="ValidationPeriodTooLong" xml:space="preserve"><value>El período no puede ser mayor de {0} días para este intervalo</value></data>
+  <data name="ValidationOneOf" xml:space="preserve"><value>'{{PropertyName}}' debe ser uno de: {0}.</value></data>
+  <data name="DashboardAgencyRequired" xml:space="preserve"><value>Elija la agencia del panel</value></data>
+  <data name="FieldInterval" xml:space="preserve"><value>Intervalo</value></data>
+  <data name="FieldOrderBy" xml:space="preserve"><value>Ordenar por</value></data>
+  <data name="FieldFormat" xml:space="preserve"><value>Formato</value></data>
+  <data name="FieldDelimiter" xml:space="preserve"><value>Separador</value></data>
+  <data name="FieldAgencyId" xml:space="preserve"><value>Agencia</value></data>
+  <data name="FieldCreatedAt" xml:space="preserve"><value>Creado</value></data>
+  <data name="FieldStatus" xml:space="preserve"><value>Estado</value></data>
+  <data name="FieldQuantity" xml:space="preserve"><value>Cantidad</value></data>
+  <data name="FieldPackage" xml:space="preserve"><value>Paquete</value></data>
+  <data name="FieldUser" xml:space="preserve"><value>Usuario</value></data>
+  <data name="FieldPayment" xml:space="preserve"><value>Pago</value></data>
+  <data name="FieldReserved" xml:space="preserve"><value>Reservadas</value></data>
+  <data name="FieldCommission" xml:space="preserve"><value>Comisión</value></data>
+  <data name="FieldCommissionRate" xml:space="preserve"><value>Tasa de comisión</value></data>
+  <data name="FieldNet" xml:space="preserve"><value>Neto</value></data>
+  <data name="FieldAgency" xml:space="preserve"><value>Agencia</value></data>
+  <data name="FieldAction" xml:space="preserve"><value>Acción</value></data>
+  <data name="FieldTargetType" xml:space="preserve"><value>Tipo de objetivo</value></data>
+  <data name="FieldTargetId" xml:space="preserve"><value>Objetivo</value></data>
+  <data name="FieldUntil" xml:space="preserve"><value>Hasta</value></data>
+  <data name="FieldDueAt" xml:space="preserve"><value>Vence</value></data>
+  <data name="FieldPaidAt" xml:space="preserve"><value>Pagado</value></data>
+  <data name="FieldRevenue" xml:space="preserve"><value>Ingresos</value></data>
+  <data name="FieldReserves" xml:space="preserve"><value>Reservas</value></data>
+  <data name="FieldTickets" xml:space="preserve"><value>Tickets</value></data>
+  <data name="FieldPeriod" xml:space="preserve"><value>Período</value></data>
+  <data name="FieldCounterRevenue" xml:space="preserve"><value>Ingresos en mostrador</value></data>
+  <data name="FieldOnlineRevenue" xml:space="preserve"><value>Ingresos en línea</value></data>
+  <data name="FieldCounterReserves" xml:space="preserve"><value>Reservas en mostrador</value></data>
+  <data name="FieldOnlineReserves" xml:space="preserve"><value>Reservas en línea</value></data>
+  <data name="FieldAvailablePlaces" xml:space="preserve"><value>Plazas disponibles</value></data>
+  <data name="FieldState" xml:space="preserve"><value>Estado</value></data>
+  <data name="FieldProvider" xml:space="preserve"><value>Proveedor</value></data>
+  <data name="FieldRefundAmount" xml:space="preserve"><value>Reembolso</value></data>
+  <data name="FieldCancelledAt" xml:space="preserve"><value>Cancelado</value></data>
+  <data name="FieldCheckedInAt" xml:space="preserve"><value>Registrado</value></data>
+  <data name="FieldStartsAt" xml:space="preserve"><value>Comienza</value></data>
+  <data name="FieldUserCount" xml:space="preserve"><value>Usuarios</value></data>
+  <data name="FieldOfferCount" xml:space="preserve"><value>Ofertas</value></data>
+  <data name="FieldDocumentCount" xml:space="preserve"><value>Documentos</value></data>
+  <data name="FieldFeePaidAt" xml:space="preserve"><value>Cuota pagada</value></data>
+  <data name="FieldRegistrationFee" xml:space="preserve"><value>Cuota de registro</value></data>
+  <data name="FieldUserId" xml:space="preserve"><value>Usuario</value></data>
+  <data name="FieldReserveId" xml:space="preserve"><value>Reserva</value></data>
+  <data name="FieldSettlementId" xml:space="preserve"><value>Liquidación</value></data>
+  <data name="FieldSaleType" xml:space="preserve"><value>Tipo de venta</value></data>
+  <data name="FieldRefunds" xml:space="preserve"><value>Reembolsos</value></data>
+  <data name="FieldSales" xml:space="preserve"><value>Ventas</value></data>
+  <data name="FieldIsSingleOffer" xml:space="preserve"><value>Oferta única</value></data>
+  <data name="FieldReviewedAt" xml:space="preserve"><value>Revisado</value></data>
+  <data name="FieldRejectionReason" xml:space="preserve"><value>Motivo del rechazo</value></data>
+  <data name="FieldPayoutAccount" xml:space="preserve"><value>Cuenta de cobro</value></data>
+  <data name="FieldSettlementRequestedAt" xml:space="preserve"><value>Liquidación solicitada</value></data>
+  <data name="FieldTransferReference" xml:space="preserve"><value>Referencia de transferencia</value></data>
+  <data name="FieldUserRole" xml:space="preserve"><value>Rol</value></data>
+  <data name="FieldData" xml:space="preserve"><value>Datos</value></data>
+  <data name="FieldNewAgencies" xml:space="preserve"><value>Agencias nuevas</value></data>
+  <data name="FieldNewTourists" xml:space="preserve"><value>Turistas nuevos</value></data>
+  <data name="FieldPlatformCommission" xml:space="preserve"><value>Comisión de la plataforma</value></data>
+  <data name="FieldUserName" xml:space="preserve"><value>Usuario</value></data>
+  <data name="FieldLogoUrl" xml:space="preserve"><value>Logo</value></data>
+  <data name="FieldReviewedById" xml:space="preserve"><value>Revisado por</value></data>
+  <data name="FieldOffers" xml:space="preserve"><value>Ofertas</value></data>
+</root>

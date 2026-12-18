@@ -1,10 +1,15 @@
-﻿using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
 using TravelAgency.DataBase;
 using TravelAgency.Seed.Seeders;
 using TravelAgency.Seed.Seeders.Services;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.DependencyInjection;
 using TravelAgency.Seed.Seeders.Users;
+using TravelAgency.Seed.Demo;
+
+// --demo (or Seed__Demo=true) also loads the demo data: a year of agencies, offers, sales and settlements
+var demo = args.Contains("--demo") ||
+           string.Equals(Environment.GetEnvironmentVariable("Seed__Demo"), "true", StringComparison.OrdinalIgnoreCase);
 
 
 var serviceCollection = new ServiceCollection();
@@ -30,10 +35,17 @@ await using (var context = new TravelAgencyContext(optionsBuilder.Options))
 
         logger.LogInformation("Seeding the database...");
         await SeedDatabase(context);
+
+        if (demo)
+        {
+            logger.LogInformation("Seeding the demo data...");
+            await new DemoSeeder(context, logger).Execute();
+        }
     }
     catch (Exception ex)
     {
         logger.LogError(ex, "An error occurred while seeding the database");
+        Environment.ExitCode = 1;
     }
 }
 

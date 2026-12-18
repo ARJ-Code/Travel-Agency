@@ -9,7 +9,7 @@ Backend of a platform where travel agencies publish hotel, flight and excursion 
 into packages, and sell them to tourists online or at the counter. It is an ASP.NET Core Web API on
 PostgreSQL with JWT auth by role, OData queries, and integration tests against a real database.
 
-The React client lives in [Travel-Agency-Client](https://github.com/Jara-Devs/Travel-Agency-Client)
+The React client lives in [Travel-Agency-Client](https://github.com/ARJ-Code/Travel-Agency-Client)
 (a submodule of this repository).
 
 ## Features
@@ -99,13 +99,38 @@ Log in as the app admin with `admin@travelagency.com` / `admin` (the defaults of
 `docker-compose.yml`), or as one of the agencies and tourists of
 `TravelAgency.Seed/Data/Users`.
 
+### Demo data
+
+`docker compose up` also loads the demo data (`SEED_DEMO=false docker compose up` skips it;
+without Docker, `make seed-demo`): seven agencies in every state, their users, 45 tourists, offers
+and packages over the last 12 months and the next 3, and a year of counter and online sales with
+cancellations, refunds, registration fees, commissions and monthly settlements. Every date is
+relative to the day it runs, the random seed is fixed, and it does nothing when the demo already
+exists. Every demo user logs in with the password `demo1234`:
+
+| User | Role | What they see |
+|---|---|---|
+| `admin@travelagency.com` (`admin`) | App admin | The app dashboard (sales, fees, agency ranking, pending work: Blue Lagoon to approve, Old World's payout account to verify, Reef & Savanna's settlement request, payouts to transfer), every agency and user, the audit log, settlements |
+| `support@travelagency.demo` | App employee | The same lists and dashboard, without the actions reserved to the admin |
+| `admin@summittrails.demo` | Agency admin | Summit Trails: the biggest agency, mostly online, with its own cancellation policy; its dashboard, balance, paid and pending payouts. `ryan@` is its manager, `maya@` and `luis@` its employees, and `kevin@` left in the middle of the year (inactive) |
+| `admin@reefsavanna.demo` | Agency admin | Reef & Savanna Tours: joined 10 months ago, asked for an early settlement |
+| `admin@oldworld.demo` | Agency admin | Old World Journeys: sells at its counters, so it owes its commissions (paid and pending charges); its payout account is not verified |
+| `admin@harborline.demo` | Agency admin | Harbor Line Travel: sold until the app deactivated it three months ago (its users cannot log in) |
+| `admin@sunrisetours.demo` | Agency admin | Sunrise Tours: approved, the registration fee still to pay |
+| `admin@bluelagoon.demo` | Agency admin | Blue Lagoon Voyages: waiting for the review, read only |
+| `admin@atlasgetaways.demo` | Agency admin | Atlas Getaways: rejected, can send new documents |
+| `tourist@travelagency.demo` | Tourist | A frequent traveler with saved travelers, past and upcoming reserves, cancellations and receipts |
+
+The online payments of the demo are not in Stripe (`pi_demo_...`): cancelling one of them with a
+refund fails at Stripe. New reserves, fees and settlements paid from the app work as usual.
+
 ### Without Docker
 
 ```sh
 dotnet user-secrets set "ConnectionStrings:DefaultConnection" "Host=localhost;Port=5432;Database=travel_agency;Username=travel_agency;Password=travel_agency" --project TravelAgency.Api
 dotnet user-secrets set "Jwt:Key" "<at least 64 random characters>" --project TravelAgency.Api
 make db      # apply the migrations
-make seed    # optional: test data
+make seed    # optional: test data (make seed-demo: also the demo data)
 make dev     # run the API
 ```
 
@@ -120,8 +145,10 @@ environment variables (`Section__Key`).
 | `Jwt:Key` | Signing key of the tokens (HS512): at least 64 bytes |
 | `Jwt:Issuer`, `Jwt:Audience` | Issuer and audience of the tokens |
 | `Admin:User`, `Admin:Password` | Credentials of the app admin |
-| `Cloudinary:Cloud`, `Cloudinary:ApiKey`, `Cloudinary:ApiSecret` | Image storage |
+| `Cloudinary:Cloud`, `Cloudinary:ApiKey`, `Cloudinary:ApiSecret` | Image storage, and the documents of the agencies (private raw files) |
 | `Cors:Origins` | Origins of the client (default `http://localhost:3000`) |
+| `Stripe:SecretKey`, `Stripe:PublishableKey` | Online payments with Stripe (`sk_test_...`/`pk_test_...` in development). Without them the API starts, but online payments answer 400 |
+| `Stripe:WebhookSecret` | Signing secret (`whsec_...`) of the webhook `POST /webhooks/stripe`. Locally: `stripe listen --forward-to localhost:5080/webhooks/stripe` prints it |
 
 ## API
 
@@ -150,6 +177,10 @@ dotnet test    # needs Docker: PostgreSQL 16 runs in Testcontainers
 They cover registration and login, tokens, permissions by role, reactions, offers and their
 packages, reserves (including concurrent reserves for the last places), validation, pagination,
 the HTTP contract, CORS, OpenAPI and health.
+
+## Developing with Claude Code and Codex
+
+Both agents use the [shared project guide](AGENTS.md#working-with-claude-code-and-codex) for task ownership, handoffs, review and local verification.
 
 ## CI/CD
 

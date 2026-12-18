@@ -20,10 +20,14 @@ public class HotelController : TravelAgencyController
 
     private readonly IQueryEntity<Hotel> _query;
 
-    public HotelController(IHotelService hotelService, IQueryEntity<Hotel> query)
+    private readonly ICatalogActivationService<Hotel> _activation;
+
+    public HotelController(IHotelService hotelService, IQueryEntity<Hotel> query,
+        ICatalogActivationService<Hotel> activation)
     {
         _hotelService = hotelService;
         _query = query;
+        _activation = activation;
     }
 
     [HttpGet]
@@ -35,6 +39,12 @@ public class HotelController : TravelAgencyController
 
         return OdataResponse(response, options);
     }
+
+    // the rows of the current query of the table, as CSV or Excel (#35)
+    [HttpGet("export")]
+    [AllowAnonymous]
+    public async Task<IActionResult> Export(ODataQueryOptions<Hotel> options, [FromQuery] ExportRequest export) =>
+        await ExportResponse(await _query.Get(CurrentUser), options, export, "hotels");
 
     [HttpGet("{key}")]
     [AllowAnonymous]
@@ -65,5 +75,12 @@ public class HotelController : TravelAgencyController
     {
         var user = CurrentUser;
         return ToResponse(await _hotelService.DeleteHotel(id, user!));
+    }
+
+    [HttpPatch("{id}/activation")]
+    public async Task<IActionResult> Activation(Guid id, [FromBody] ActivationRequest request)
+    {
+        var user = CurrentUser;
+        return ToResponse(await _activation.SetActive(id, request.IsActive!.Value, user!));
     }
 }

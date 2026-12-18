@@ -17,12 +17,16 @@ namespace TravelAgency.Api.Controllers.Services;
 public class TouristPlaceController : TravelAgencyController
 {
     private readonly IQueryEntity<TouristPlace> _query;
+
+    private readonly ICatalogActivationService<TouristPlace> _activation;
     private readonly ITouristPlaceService _touristPlaceService;
 
-    public TouristPlaceController(ITouristPlaceService touristPlaceService, IQueryEntity<TouristPlace> query)
+    public TouristPlaceController(ITouristPlaceService touristPlaceService, IQueryEntity<TouristPlace> query,
+        ICatalogActivationService<TouristPlace> activation)
     {
         _touristPlaceService = touristPlaceService;
         _query = query;
+        _activation = activation;
     }
 
     [HttpGet]
@@ -34,6 +38,12 @@ public class TouristPlaceController : TravelAgencyController
 
         return OdataResponse(response, options);
     }
+
+    // the rows of the current query of the table, as CSV or Excel (#35)
+    [HttpGet("export")]
+    [AllowAnonymous]
+    public async Task<IActionResult> Export(ODataQueryOptions<TouristPlace> options, [FromQuery] ExportRequest export) =>
+        await ExportResponse(await _query.Get(CurrentUser), options, export, "tourist-places");
 
     [HttpGet("{key}")]
     [AllowAnonymous]
@@ -64,5 +74,12 @@ public class TouristPlaceController : TravelAgencyController
     {
         var user = CurrentUser;
         return ToResponse(await _touristPlaceService.DeleteTouristPlace(id, user!));
+    }
+
+    [HttpPatch("{id}/activation")]
+    public async Task<IActionResult> Activation(Guid id, [FromBody] ActivationRequest request)
+    {
+        var user = CurrentUser;
+        return ToResponse(await _activation.SetActive(id, request.IsActive!.Value, user!));
     }
 }

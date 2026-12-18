@@ -7,9 +7,10 @@ using TravelAgency.Domain.Services;
 
 namespace TravelAgency.Domain.Offers;
 
-public class Offer : Entity
+public class Offer : Entity, IActivatable
 {
-    public Offer(string description, double price, string name, int availability, long startDate, long endDate,
+    public Offer(string description, decimal price, string name, int availability, DateTimeOffset? startDate,
+        DateTimeOffset? endDate,
         Guid agencyId, Guid imageId, OfferType type)
     {
         Description = description;
@@ -40,17 +41,35 @@ public class Offer : Entity
 
     public string Description { get; set; }
 
-    public double Price { get; set; }
+    public decimal Price { get; set; }
 
-    public long StartDate { get; set; }
+    // ISO 4217 code of the price (Platform:Currency when it was created)
+    public string Currency { get; set; } = "USD";
 
-    public long EndDate { get; set; }
+    // Fixed dates (StartDate and EndDate) or none: an offer without dates (an excursion that runs every
+    // day, a hotel deal valid all year) is sold until its SaleUntil, or always if it has none, and the
+    // tourist chooses the date of the trip when reserving it.
+    public DateTimeOffset? StartDate { get; set; }
+
+    public DateTimeOffset? EndDate { get; set; }
+
+    // the end of the sale of an offer without dates
+    public DateTimeOffset? SaleUntil { get; set; }
+
+    // methods, not properties: OData would expose them as columns
+    public bool HasDates() => StartDate is not null;
+
+    // an offer with dates expires when it starts; one without dates, when its sale ends
+    public bool IsExpired(DateTimeOffset now) => HasDates() ? StartDate < now : SaleUntil < now;
 
     public Image Image { get; set; } = null!;
 
     public Guid ImageId { get; set; }
 
     public OfferType Type { get; set; }
+
+    // an offer is sold only while it, its service and its agency are active (Sellable)
+    public bool IsActive { get; set; } = true;
 
     public ICollection<Facility> Facilities { get; set; }
 

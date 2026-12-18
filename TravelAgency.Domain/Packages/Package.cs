@@ -4,9 +4,9 @@ using TravelAgency.Domain.Payments;
 
 namespace TravelAgency.Domain.Packages;
 
-public class Package : Entity
+public class Package : Entity, IActivatable
 {
-    public Package(string name, string description, double discount = 0)
+    public Package(string name, string description, decimal discount = 0)
     {
         Name = name;
         Description = description;
@@ -14,11 +14,21 @@ public class Package : Entity
     }
 
     public string Name { get; set; }
-    public double Discount { get; set; }
+    public decimal Discount { get; set; }
+
+    // the price of the offers with the discount, kept by the services when the offers, their prices
+    // or the discount change (CalculatePrice), so it can be read and filtered with OData
+    public decimal Price { get; set; }
+
+    // ISO 4217 code of the price
+    public string Currency { get; set; } = "USD";
 
     public string Description { get; set; }
 
     public bool IsSingleOffer { get; set; }
+
+    // a package is sold only while it and all its offers are sellable (Sellable.Package)
+    public bool IsActive { get; set; } = true;
 
     // the offer of a single offer package, created and removed with it
     public Guid? SingleOfferId { get; set; }
@@ -33,36 +43,31 @@ public class Package : Entity
 
     public ICollection<Reserve> Reserves { get; set; } = null!;
 
-    public double Price()
+    // the sum of the prices of the offers with the discount, rounded once to cents
+    public decimal CalculatePrice()
     {
-        var hotel = HotelOffers.Sum(h => h.Price);
-        var excursion = ExcursionOffers.Sum(e => e.Price);
-        var flight = FlightOffers.Sum(f => f.Price);
+        var offers = HotelOffers.Sum(h => h.Price) + ExcursionOffers.Sum(e => e.Price) +
+                     FlightOffers.Sum(f => f.Price);
 
-        var values = new[] { hotel, excursion, flight };
-
-        return values.Sum() * (100 - Discount) / 100;
+        return Money.Round(offers * (100 - Discount) / 100);
     }
 
-    public long StartDate()
-    {
-        var hotel = HotelOffers.Count == 0 ? long.MaxValue : HotelOffers.Min(h => h.StartDate);
-        var excursion = ExcursionOffers.Count == 0 ? long.MaxValue : ExcursionOffers.Min(e => e.StartDate);
-        var flight = FlightOffers.Count == 0 ? long.MaxValue : FlightOffers.Min(f => f.StartDate);
+    private IEnumerable<Offer> Offers() =>
+        HotelOffers.Cast<Offer>().Concat(ExcursionOffers).Concat(FlightOffers);
 
-        var values = new[] { hotel, excursion, flight };
+    // when its first offer with dates starts (null if no offer has dates)
+    public DateTimeOffset? StartDate() => Offers().Min(o => o.StartDate);
 
-        return values.Min();
-    }
+    // when its last offer with dates ends
+    public DateTimeOffset? EndDate() => Offers().Max(o => o.EndDate);
 
-    public long EndDate()
-    {
-        var hotel = HotelOffers.Count == 0 ? long.MinValue : HotelOffers.Max(h => h.EndDate);
-        var excursion = ExcursionOffers.Count == 0 ? long.MaxValue : ExcursionOffers.Max(e => e.EndDate);
-        var flight = FlightOffers.Count == 0 ? long.MaxValue : FlightOffers.Max(f => f.EndDate);
+    // a package expires when any of its offers does: the first one with dates starts, or the sale of
+    // one without dates ends. A package of offers without dates and without end of sale never expires.
+    public bool IsExpired(DateTimeOffset now) => Offers().Any(o => o.IsExpired(now));
 
-        var values = new[] { hotel, excursion, flight };
+    // without any offer with dates, the tourist chooses the date of the trip
+    public bool HasDates() => Offers().Any(o => o.HasDates());
 
-        return values.Max();
-    }
+    // the first end of sale of its offers without dates
+    public DateTimeOffset? SaleUntil() => Offers().Min(o => o.SaleUntil);
 }

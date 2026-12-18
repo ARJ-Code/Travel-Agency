@@ -11,6 +11,10 @@
     </ItemGroup>
 
     <ItemGroup>
+        <EmbeddedResource Include="Catalogs\countries.json" LogicalName="TravelAgency.DataBase.Catalogs.countries.json" />
+    </ItemGroup>
+
+    <ItemGroup>
         <ProjectReference Include="..\TravelAgency.Domain\TravelAgency.Domain.csproj" />
     </ItemGroup>
 

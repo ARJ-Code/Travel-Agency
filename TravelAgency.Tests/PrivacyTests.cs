@@ -22,6 +22,9 @@ public class PrivacyTests
     [InlineData("HotelOffer?$expand=reserves")]
     [InlineData("Package?$expand=reserves")]
     [InlineData("HotelOffer?$expand=agency($expand=users)")]
+    [InlineData("HotelOffer?$expand=agency")]
+    [InlineData("Package?$expand=hotelOffers($expand=agency)")]
+    [InlineData("HotelOffer?$expand=agency($expand=documents)")]
     [InlineData("Reaction?$expand=tourist")]
     [InlineData("Reaction?$expand=tourist($select=name,email)")]
     [InlineData("Package?$expand=hotelOffers($expand=reserves)")]
@@ -30,6 +33,32 @@ public class PrivacyTests
         var response = await _scenario.Client().GetAsync(query);
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+    }
+
+    // the exports (#35) follow the same rules as the lists
+    [Theory]
+    [InlineData("UserAgency/export?$select=name,password")]
+    [InlineData("HotelOffer/export?$expand=reserves")]
+    [InlineData("Package/export?$expand=hotelOffers($expand=agency)")]
+    public async Task Exports_cannot_reach_private_data(string query)
+    {
+        var agency = await _scenario.Agency();
+
+        var response = await _scenario.Client(agency).GetAsync(query);
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task An_export_of_users_never_has_their_password()
+    {
+        var agency = await _scenario.Agency();
+
+        var response = await _scenario.Client(agency).GetAsync("UserAgency/export");
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var text = await response.Content.ReadAsStringAsync();
+        Assert.DoesNotContain("password", text, StringComparison.OrdinalIgnoreCase);
     }
 
     [Fact]
@@ -59,6 +88,21 @@ public class PrivacyTests
         Assert.DoesNotContain("password", await plain.Content.ReadAsStringAsync(), StringComparison.OrdinalIgnoreCase);
         Assert.Equal(HttpStatusCode.BadRequest, selected.StatusCode);
         Assert.Equal(HttpStatusCode.BadRequest, all.StatusCode);
+    }
+
+    [Fact]
+    public async Task The_list_of_every_user_never_shows_passwords()
+    {
+        var client = _scenario.Client(await _scenario.AppAdmin());
+
+        var plain = await client.GetAsync("AdminUser?$top=10");
+        var selected = await client.GetAsync("AdminUser?$select=name,password");
+        var filtered = await client.GetAsync("AdminUser?$filter=password eq 'x'");
+
+        Assert.Equal(HttpStatusCode.OK, plain.StatusCode);
+        Assert.DoesNotContain("password", await plain.Content.ReadAsStringAsync(), StringComparison.OrdinalIgnoreCase);
+        Assert.Equal(HttpStatusCode.BadRequest, selected.StatusCode);
+        Assert.Equal(HttpStatusCode.BadRequest, filtered.StatusCode);
     }
 
     [Fact]

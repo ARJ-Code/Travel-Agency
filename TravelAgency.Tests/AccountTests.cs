@@ -1,3 +1,5 @@
+using Microsoft.Extensions.DependencyInjection;
+using TravelAgency.Logic.Auth;
 using System.Net;
 using System.Net.Http.Json;
 using Microsoft.EntityFrameworkCore;
@@ -64,21 +66,24 @@ public class AccountTests
     }
 
     [Fact]
-    public async Task A_removed_admin_cannot_register_users()
+    public async Task The_token_of_a_removed_admin_stops_working()
     {
         var admin = await _scenario.Agency();
         await _factory.WithContext(async context =>
         {
             await context.UserAgencies.Where(u => u.Id == admin.Id).ExecuteDeleteAsync();
         });
+        // the login cached the state of the user for a minute; a deletion through the API would forget it
+        using (var scope = _factory.Services.CreateScope())
+            scope.ServiceProvider.GetRequiredService<AccountStatus>().ForgetUser(admin.Id);
 
-        // the token is still valid until it expires
+        // the token has not expired, but its user no longer exists
         var response = await _scenario.Client(admin).PostAsJsonAsync("UserAgency", new RegisterUserAgencyRequest
         {
             Email = $"{Scenario.Unique("user")}@tests.com", Password = "password", Name = "User",
             Role = Roles.EmployeeAgency
         });
 
-        Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
+        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
     }
 }

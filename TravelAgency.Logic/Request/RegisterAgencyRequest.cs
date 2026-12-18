@@ -1,6 +1,39 @@
 namespace TravelAgency.Logic.Request;
 
-public class RegisterAgencyRequest
+// The contact data and the public profile of an agency, which the agency itself edits (PUT /Agency/me)
+public class AgencyContactRequest
+{
+    public string Address { get; set; } = null!;
+
+    public string Phone { get; set; } = null!;
+
+    public string ContactEmail { get; set; } = null!;
+
+    public string? Website { get; set; }
+
+    public string? Description { get; set; }
+
+    public long? FaxNumber { get; set; }
+
+    public Guid? LogoId { get; set; }
+}
+
+// PUT /AdminAgency/{id}: every field of the profile, the ones the app reviewed included (only AdminApp)
+public class AdminAgencyRequest : AgencyContactRequest
+{
+    public string Name { get; set; } = null!;
+
+    public string LegalName { get; set; } = null!;
+
+    public string TaxId { get; set; } = null!;
+
+    // ISO 3166-1 alpha-2
+    public string CountryCode { get; set; } = null!;
+}
+
+// POST auth/register/agency: the agency with its profile, its admin (email, password, name) and the
+// documents for its review, uploaded before with POST /AgencyDocument
+public class RegisterAgencyRequest : AgencyContactRequest
 {
     public string Email { get; set; } = null!;
 
@@ -10,7 +43,33 @@ public class RegisterAgencyRequest
 
     public string NameAgency { get; set; } = null!;
 
-    public long FaxNumber { get; set; }
+    public string LegalName { get; set; } = null!;
 
-    public string Address { get; set; } = null!;
+    public string TaxId { get; set; } = null!;
+
+    // ISO 3166-1 alpha-2
+    public string CountryCode { get; set; } = null!;
+
+    public List<Guid>? DocumentIds { get; set; }
+}
+
+// POST /Agency/me/documents: documents uploaded (POST /AgencyDocument) for the review of the agency of the
+// user, while it is not approved
+public class AgencyDocumentsRequest
+{
+    public List<Guid> DocumentIds { get; set; } = null!;
+}
+
+// POST /AdminAgency/{id}/reject
+public class AgencyRejectRequest
+{
+    public string Reason { get; set; } = null!;
+}
+
+// PUT /Settings/agency-fee
+public class AgencyFeeRequest
+{
+    public decimal Amount { get; set; }
+
+    public string Currency { get; set; } = null!;
 }

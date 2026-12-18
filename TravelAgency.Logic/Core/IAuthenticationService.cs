@@ -10,8 +10,6 @@ public interface IAuthenticationService
 
     Task<ApiResponse<LoginResponse>> RegisterTourist(RegisterTouristRequest touristRequest);
 
-    Task<ApiResponse<LoginResponse>> RegisterAgency(RegisterAgencyRequest agencyRequest);
-
     Task<ApiResponse<IdResponse>> RegisterUserAgency(RegisterUserAgencyRequest userAgencyRequest,
         UserBasic user);
 

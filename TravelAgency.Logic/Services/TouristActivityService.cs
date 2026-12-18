@@ -20,10 +20,10 @@ public class TouristActivityService : ITouristActivityService
         UserBasic user)
     {
         if (!Helpers.CheckPermissions(user))
-            return new Forbidden<IdResponse>("You don't have permissions");
+            return new Forbidden<IdResponse>(Messages.NoPermission);
 
         if (await _context.TouristActivities.AnyAsync(ta => ta.Name == touristActivity.Name))
-            return new NotFound<IdResponse>("The tourist activity with same name already exists");
+            return new Conflict<IdResponse>(Messages.TouristActivityExists);
 
         var entity = touristActivity.TouristActivity();
         _context.TouristActivities.Add(entity);
@@ -36,16 +36,16 @@ public class TouristActivityService : ITouristActivityService
         UserBasic user)
     {
         if (!Helpers.CheckPermissions(user))
-            return new Forbidden("You don't have permissions");
+            return new Forbidden(Messages.NoPermission);
 
         var touristActivity = await _context.TouristActivities.FindAsync(id);
-        if (touristActivity is null) return new NotFound("Tourist activity not found");
+        if (touristActivity is null) return new NotFound(Messages.TouristActivityNotFound);
 
         var inUse = await CheckDependency(id);
         if (!inUse.Ok) return inUse;
 
         if (await _context.TouristActivities.AnyAsync(ta => ta.Name == touristActivityRequest.Name && id != ta.Id))
-            return new NotFound("The tourist activity with same name already exists");
+            return new Conflict(Messages.TouristActivityExists);
 
         var newTouristActivity = touristActivityRequest.TouristActivity(touristActivity);
         newTouristActivity.Id = id;
@@ -59,13 +59,13 @@ public class TouristActivityService : ITouristActivityService
     public async Task<ApiResponse> DeleteTouristActivity(Guid id, UserBasic user)
     {
         if (!Helpers.CheckPermissions(user))
-            return new Forbidden("You don't have permissions");
+            return new Forbidden(Messages.NoPermission);
 
         var inUse = await CheckDependency(id);
         if (!inUse.Ok) return inUse;
 
         var touristActivity = await _context.TouristActivities.FindAsync(id);
-        if (touristActivity is null) return new NotFound("Tourist activity not found");
+        if (touristActivity is null) return new NotFound(Messages.TouristActivityNotFound);
 
         _context.TouristActivities.Remove(touristActivity);
         await _context.SaveChangesAsync();
@@ -76,7 +76,7 @@ public class TouristActivityService : ITouristActivityService
     private async Task<ApiResponse> CheckDependency(Guid id)
     {
         return await _context.Excursions.Include(e => e.Activities).AnyAsync(e => e.Activities.Any(a => a.Id == id))
-            ? new BadRequest("There is an excursion for this activity")
+            ? new BadRequest(Messages.TouristActivityHasExcursion)
             : new ApiResponse();
     }
 }

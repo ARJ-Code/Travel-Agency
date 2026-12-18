@@ -10,9 +10,15 @@ using TravelAgency.Core;
 using TravelAgency.DataBase;
 using TravelAgency.DataBase.Core;
 using TravelAgency.DataBase.Queries;
+using TravelAgency.DataBase.Queries.Admin;
+using TravelAgency.DataBase.Queries.Agencies;
+using TravelAgency.DataBase.Queries.Audit;
+using TravelAgency.DataBase.Queries.Offers;
+using TravelAgency.DataBase.Queries.Packages;
 using TravelAgency.DataBase.Queries.Reserves;
 using TravelAgency.DataBase.Queries.Users;
 using TravelAgency.Domain;
+using TravelAgency.Domain.Audit;
 using TravelAgency.Domain.Images;
 using TravelAgency.Domain.Offers;
 using TravelAgency.Domain.Packages;
@@ -21,46 +27,76 @@ using TravelAgency.Domain.Reactions;
 using TravelAgency.Domain.Services;
 using TravelAgency.Domain.Users;
 using TravelAgency.Logic;
+using TravelAgency.Logic.Agencies;
+using TravelAgency.Logic.Audit;
 using TravelAgency.Logic.Auth;
 using TravelAgency.Logic.Core;
 using TravelAgency.Logic.Images;
 using TravelAgency.Logic.Offers;
 using TravelAgency.Logic.Packages;
+using TravelAgency.Logic.Payments;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using TravelAgency.Logic.Reactions;
 using TravelAgency.Logic.Reserves;
+using TravelAgency.Logic.Tourists;
 using TravelAgency.Logic.Services;
+using TravelAgency.Logic.Settlements;
 
 namespace TravelAgency.Api;
 
 public static class ProgramServices
 {
-    public static void AddAllServices(this IServiceCollection services)
+    public static void AddAllServices(this IServiceCollection services, IConfiguration configuration)
     {
+        services.AddOptions<PlatformOptions>().Bind(configuration.GetSection(PlatformOptions.Section))
+            .Validate(o => TimeZoneInfo.TryFindSystemTimeZoneById(o.TimeZone, out _), "Platform:TimeZone is not a time zone")
+            .ValidateOnStart();
+
         // Configure queries
         services.AddScoped<IQueryEntity<UserAgency>, UserAgencyQuery>();
         services.AddScoped<IQueryEntity<User>, UserAppQuery>();
+        services.AddScoped<IQueryEntity<Traveler>, TravelerQuery>();
 
-        services.AddScoped<IQueryEntity<Flight>, PublicQuery<Flight>>();
-        services.AddScoped<IQueryEntity<Excursion>, PublicQuery<Excursion>>();
-        services.AddScoped<IQueryEntity<Hotel>, PublicQuery<Hotel>>();
-        services.AddScoped<IQueryEntity<TouristActivity>, PublicQuery<TouristActivity>>();
-        services.AddScoped<IQueryEntity<Facility>, PublicQuery<Facility>>();
-        services.AddScoped<IQueryEntity<TouristPlace>, PublicQuery<TouristPlace>>();
-        services.AddScoped<IQueryEntity<City>, PublicQuery<City>>();
+        services.AddScoped<IQueryEntity<Flight>, CatalogQuery<Flight>>();
+        services.AddScoped<IQueryEntity<Excursion>, CatalogQuery<Excursion>>();
+        services.AddScoped<IQueryEntity<Hotel>, CatalogQuery<Hotel>>();
+        services.AddScoped<IQueryEntity<TouristActivity>, CatalogQuery<TouristActivity>>();
+        services.AddScoped<IQueryEntity<Facility>, CatalogQuery<Facility>>();
+        services.AddScoped<IQueryEntity<TouristPlace>, CatalogQuery<TouristPlace>>();
+        services.AddScoped<IQueryEntity<City>, CatalogQuery<City>>();
+        services.AddScoped<IQueryEntity<Country>, PublicQuery<Country>>();
 
-        services.AddScoped<IQueryEntity<ExcursionOffer>, PublicQuery<ExcursionOffer>>();
-        services.AddScoped<IQueryEntity<HotelOffer>, PublicQuery<HotelOffer>>();
-        services.AddScoped<IQueryEntity<FlightOffer>, PublicQuery<FlightOffer>>();
+        services.AddScoped<IQueryEntity<ExcursionOffer>, ExcursionOfferQuery>();
+        services.AddScoped<IQueryEntity<HotelOffer>, HotelOfferQuery>();
+        services.AddScoped<IQueryEntity<FlightOffer>, FlightOfferQuery>();
 
-        services.AddScoped<IQueryEntity<Package>, PublicQuery<Package>>();
+        services.AddScoped<IQueryEntity<Package>, PackageQuery>();
 
         services.AddScoped<IQueryEntity<ReserveTicket>, ReserveQuery<ReserveTicket>>();
         services.AddScoped<IQueryEntity<ReserveTourist>, ReserveQuery<ReserveTourist>>();
 
         services.AddScoped<IQueryEntity<Reaction>, PublicQuery<Reaction>>();
 
+        services.AddScoped<IQueryEntity<AuditEntry>, AuditQuery>();
+
+        services.AddScoped<IQueryEntity<AdminUser>, AdminUserQuery>();
+        services.AddScoped<IQueryEntity<AdminAgency>, AdminAgencyQuery>();
+
+        services.AddScoped<IQueryEntity<AgencyDocument>, AgencyDocumentQuery>();
+        services.AddScoped<IQueryEntity<AgencyFee>, AgencyFeeQuery>();
+        services.AddScoped<IQueryEntity<Settlement>, SettlementQuery>();
+        services.AddScoped<IQueryEntity<LedgerEntry>, LedgerEntryQuery>();
+        services.AddScoped<IQueryEntity<CommissionRate>, CommissionRateQuery>();
+
         // Configure commands
         services.AddScoped<IAuthenticationService, AuthenticationService>();
+        services.AddScoped<IAccountAdminService, AccountAdminService>();
+        services.AddScoped<IAgencyUserService, AgencyUserService>();
+        services.AddScoped<ITouristService, TouristService>();
+        services.AddScoped<IPaymentMethodService, PaymentMethodService>();
+        services.AddScoped<IAgencyService, AgencyService>();
+        services.AddScoped<ISettingsService, SettingsService>();
+        services.AddScoped<IDocumentStorage, CloudinaryDocumentStorage>();
 
         services.AddScoped<IExcursionService, ExcursionService>();
         services.AddScoped<IHotelService, HotelService>();
@@ -69,6 +105,7 @@ public static class ProgramServices
         services.AddScoped<ITouristActivityService, TouristActivityService>();
         services.AddScoped<IFacilityService, FacilityService>();
         services.AddScoped<ICityService, CityService>();
+        services.AddScoped(typeof(ICatalogActivationService<>), typeof(CatalogActivationService<>));
 
         services.AddScoped<IOfferService<HotelOffer>, OfferService<HotelOffer>>();
         services.AddScoped<IOfferService<ExcursionOffer>, OfferService<ExcursionOffer>>();
@@ -77,12 +114,42 @@ public static class ProgramServices
         services.AddScoped<IPackageService, PackageService>();
 
         services.AddScoped<IReserveService<ReserveTicket, PaymentTicket>, ReserveTicketService>();
-        services.AddScoped<IReserveService<ReserveTourist, PaymentOnline>, ReserveTouristService>();
+        services.AddScoped<ReserveTouristService>();
+        services.AddScoped<IReserveTouristService>(p => p.GetRequiredService<ReserveTouristService>());
+        services.AddScoped<IReserveService<ReserveTourist, PaymentOnline>>(p => p.GetRequiredService<ReserveTouristService>());
+        services.AddScoped<IPaymentEventHandler, ReservePaymentHandler>();
+        services.AddScoped<AgencyPaymentMethods>();
+        services.AddScoped<IAgencyFeePaymentService, AgencyFeePaymentService>();
+        services.AddScoped<IPaymentEventHandler, AgencyFeePaymentHandler>();
+        services.AddHostedService<ReserveExpiryJob>();
+        services.AddScoped<ICancellationService, CancellationService>();
+        services.AddScoped<LedgerService>();
+        services.AddScoped<ILedger>(p => p.GetRequiredService<LedgerService>());
+        services.AddScoped<IReserveCancellationListener>(p => p.GetRequiredService<LedgerService>());
+        services.AddScoped<ISettlementService, SettlementService>();
+        services.AddScoped<IPaymentEventHandler, SettlementPaymentHandler>();
+        services.AddScoped<IPayoutAccountService, PayoutAccountService>();
+        services.AddScoped<ICommissionRateService, CommissionRateService>();
+        services.AddHostedService<SettlementJob>();
+        services.AddSingleton<TravelAgency.Logic.Documents.TicketToken>();
+        services.AddScoped<TravelAgency.Logic.Documents.IDocumentService, TravelAgency.Logic.Documents.DocumentService>();
 
         services.AddScoped<IImageService, ImageService>();
         services.AddScoped<IReactionService, ReactionService>();
 
+        services.AddScoped<IAuditLog, AuditLog>();
+        services.AddScoped<TravelAgency.Logic.Exports.IExportLog, TravelAgency.Logic.Exports.ExportLog>();
+        services.AddScoped<TravelAgency.Logic.Dashboards.IDashboardService, TravelAgency.Logic.Dashboards.DashboardService>();
+
+        // online payments (Stripe): the gateway, the webhook and the handlers of each purpose
+        services.AddOptions<StripeOptions>().Bind(configuration.GetSection(StripeOptions.Section));
+        services.AddHttpClient<IPaymentGateway, StripeGateway>(client => client.Timeout = TimeSpan.FromSeconds(30));
+        services.AddScoped<IPaymentWebhookService, PaymentWebhookService>();
+        services.TryAddSingleton(TimeProvider.System);
+
         services.AddScoped<SecurityService>();
+        services.AddMemoryCache();
+        services.AddScoped<AccountStatus>();
     }
 
     public static void AddDataBase(this IServiceCollection services, IConfiguration configuration)
@@ -116,8 +183,41 @@ public static class ProgramServices
                         new SymmetricSecurityKey(
                             Encoding.UTF8.GetBytes(configuration["Jwt:Key"]!))
                 };
+                // a valid token of a user (or agency) deactivated since it was issued, or of a session ended by a
+                // new email, role or password, stops working: 401
+                // with the reason in detail, so the client can close the session and show it
+                options.Events = new JwtBearerEvents
+                {
+                    OnTokenValidated = async context =>
+                    {
+                        var user = SecurityService.User(context.Principal!);
+                        var status = context.HttpContext.RequestServices.GetRequiredService<AccountStatus>();
+                        var disabled = user is null
+                            ? null
+                            : await status.Disabled(user.Id, SecurityService.SessionVersion(context.Principal!));
+                        if (disabled is null) return;
+
+                        context.HttpContext.Items[DisabledAccount] = disabled;
+                        context.Fail(disabled);
+                    },
+                    OnChallenge = async context =>
+                    {
+                        if (context.HttpContext.Items[DisabledAccount] is not string disabled) return;
+
+                        context.HandleResponse();
+                        context.Response.StatusCode = StatusCodes.Status401Unauthorized;
+                        await context.HttpContext.RequestServices.GetRequiredService<IProblemDetailsService>()
+                            .WriteAsync(new ProblemDetailsContext
+                            {
+                                HttpContext = context.HttpContext,
+                                ProblemDetails = { Status = StatusCodes.Status401Unauthorized, Detail = disabled }
+                            });
+                    }
+                };
             });
     }
+
+    private const string DisabledAccount = "DisabledAccount";
 
     public const string AuthRateLimit = "auth";
 
@@ -143,7 +243,7 @@ public static class ProgramServices
     public static void ConfigureOdata(this IServiceCollection services)
     {
         services.AddControllers().AddOData(opt =>
-            opt.Select().Count().Filter().Expand().OrderBy().SetMaxTop(TravelAgencyController.MaxPageSize));
+            opt.Select().Count().Filter().Expand().OrderBy().SetMaxTop(TravelAgencyController.MaxCatalogPageSize));
     }
 
     public static void ConfigurePolicies(this IServiceCollection service)

@@ -11,5 +11,6 @@ public class TouristConfiguration : EntityConfiguration<Tourist>
     public override void ConfigureEntity(EntityTypeBuilder<Tourist> builder)
     {
         builder.HasOne(x => x.UserIdentity).WithOne().HasForeignKey<Tourist>(x => x.UserIdentityId);
+        builder.Property(x => x.StripeCustomerId).HasMaxLength(255);
     }
 }

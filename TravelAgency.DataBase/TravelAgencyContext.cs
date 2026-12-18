@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using TravelAgency.Domain;
+using TravelAgency.Domain.Audit;
 using TravelAgency.Domain.Images;
 using TravelAgency.Domain.Offers;
 using TravelAgency.Domain.Packages;
@@ -36,6 +37,8 @@ public class TravelAgencyContext : DbContext
 
     public DbSet<City> Cities { get; set; } = null!;
 
+    public DbSet<Country> Countries { get; set; } = null!;
+
     public DbSet<Offer> Offers { get; set; } = null!;
 
     public DbSet<HotelOffer> HotelOffers { get; set; } = null!;
@@ -65,6 +68,28 @@ public class TravelAgencyContext : DbContext
     public DbSet<Reaction> Reactions { get; set; } = null!;
 
     public DbSet<UserIdentity> UserIdentities { get; set; } = null!;
+
+    public DbSet<AuditEntry> AuditEntries { get; set; } = null!;
+
+    public DbSet<Traveler> Travelers { get; set; } = null!;
+
+    public DbSet<AgencyDocument> AgencyDocuments { get; set; } = null!;
+
+    public DbSet<AgencyFee> AgencyFees { get; set; } = null!;
+
+    public DbSet<ProcessedWebhookEvent> ProcessedWebhookEvents { get; set; } = null!;
+
+    public DbSet<SavedPaymentMethod> SavedPaymentMethods { get; set; } = null!;
+
+    public DbSet<AgencyFeePayment> AgencyFeePayments { get; set; } = null!;
+
+    public DbSet<CommissionRate> CommissionRates { get; set; } = null!;
+
+    public DbSet<LedgerEntry> LedgerEntries { get; set; } = null!;
+
+    public DbSet<Settlement> Settlements { get; set; } = null!;
+
+    public DbSet<AgencyPayoutAccount> AgencyPayoutAccounts { get; set; } = null!;
 
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)

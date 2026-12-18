@@ -1,4 +1,6 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
 using TravelAgency.Core;
 using TravelAgency.Core.Enums;
 using TravelAgency.DataBase;
@@ -15,10 +17,20 @@ public class OfferService<T> : IOfferService<T> where T : Offer
 
     private readonly IPackageService _packageService;
 
-    public OfferService(TravelAgencyContext context, IPackageService packageService)
+    private readonly PlatformOptions _platform;
+
+    private readonly IAuditLog _audit;
+
+    private readonly ILogger<OfferService<T>> _logger;
+
+    public OfferService(TravelAgencyContext context, IPackageService packageService,
+        IOptions<PlatformOptions> platform, IAuditLog audit, ILogger<OfferService<T>> logger)
     {
         _context = context;
         _packageService = packageService;
+        _platform = platform.Value;
+        _audit = audit;
+        _logger = logger;
     }
 
     public async Task<ApiResponse<IdResponse>> CreateOffer(OfferRequest<T> offer, UserBasic user)
@@ -29,14 +41,8 @@ public class OfferService<T> : IOfferService<T> where T : Offer
 
         var agencyId = check.Value;
 
-        if (await _context.Offers.AnyAsync(o => o.Name == offer.Name))
-            return new BadRequest<IdResponse>("The offer already exists");
-
-        if (await _context.Packages.AnyAsync(p => p.Name == offer.Name))
-            return new BadRequest<IdResponse>("The package whit the same name already exists");
-
         if (!CheckValidity(offer))
-            return new BadRequest<IdResponse>("The offer is not valid");
+            return new BadRequest<IdResponse>(Messages.OfferNotValid);
 
         var response = await BuildRequest(offer, agencyId);
         if (!response.Ok) return response.ConvertApiResponse<IdResponse>();
@@ -45,6 +51,7 @@ public class OfferService<T> : IOfferService<T> where T : Offer
         await using var transaction = await _context.Database.BeginTransactionAsync();
 
         var entity = response.Value!;
+        entity.Currency = _platform.Currency;
         _context.Set<T>().Add(entity);
         await _context.SaveChangesAsync();
 
@@ -73,34 +80,46 @@ public class OfferService<T> : IOfferService<T> where T : Offer
         return new ApiResponse<IdResponse>(new IdResponse { Id = entity.Id });
     }
 
+    public async Task<ApiResponse<IdResponse>> Republish(Guid id, RepublishOfferRequest request, UserBasic user)
+    {
+        var source = await _context.Set<T>().Include(o => o.Facilities).SingleOrDefaultAsync(o => o.Id == id);
+        if (source is null) return new NotFound<IdResponse>(Messages.OfferNotFound);
+        var permissions = await CheckPermissions(user, source.AgencyId);
+        if (!permissions.Ok) return permissions.ConvertApiResponse<IdResponse>();
+        if (!source.HasDates()) return new BadRequest<IdResponse>(Messages.OfferNotValid);
+
+        var copy = OfferEdition.Copy(_context, source, request.StartDate.ToUniversalTime(),
+            request.EndDate.ToUniversalTime(), request.Availability ?? source.Availability, request.Price ?? source.Price);
+        await _context.SaveChangesAsync();
+        _logger.LogInformation("Offer {OfferId} republished as {EditionId} by user {UserId}", id, copy.Id, user.Id);
+        return new ApiResponse<IdResponse>(new IdResponse { Id = copy.Id });
+    }
+
     public async Task<ApiResponse> UpdateOffer(Guid id, OfferRequest<T> offerRequest, UserBasic user)
     {
         var offer = await _context.Set<T>().Include(x => x.Facilities).FirstOrDefaultAsync(x => x.Id == id);
         if (offer is null)
-            return new NotFound("Offer not found");
+            return new NotFound(Messages.OfferNotFound);
 
         var check = await CheckPermissions(user, offer.AgencyId);
         if (!check.Ok)
             return check.ConvertApiResponse();
 
-        if (await _context.Offers.AnyAsync(o => o.Name == offerRequest.Name && o.Id != offer.Id))
-            return new BadRequest("The offer already exists");
-        if (await _context.Packages.AnyAsync(p => p.Name == offerRequest.Name && !p.IsSingleOffer))
-            return new BadRequest("The package whit the same name already exists");
-
         if (!CheckValidity(offerRequest))
-            return new BadRequest("The offer is not valid");
+            return new BadRequest(Messages.OfferNotValid);
 
         if (!await CheckDependency(id))
-            return new BadRequest("The offer is in use");
+            return new BadRequest(Messages.OfferInUse);
         
         var package = await _context.Packages.FirstOrDefaultAsync(x => x.SingleOfferId == offer.Id);
-        if (package is null) return new BadRequest("The offer is not a single offer");
+        if (package is null) return new BadRequest(Messages.OfferNotSingle);
 
         var response = await BuildRequest(offerRequest, offer.AgencyId, offer);
         if (!response.Ok) return response.ConvertApiResponse();
         
         package.Name = offerRequest.Name;
+        // the offer is only in its own package (CheckDependency), which has no discount
+        package.Price = Money.Round(offerRequest.Price * (100 - package.Discount) / 100);
         
         _context.Packages.Update(package);
         _context.Update(response.Value!);
@@ -114,18 +133,18 @@ public class OfferService<T> : IOfferService<T> where T : Offer
         var offer = await _context.Set<T>().FindAsync(id);
 
         if (offer is null)
-            return new NotFound("Offer not found");
+            return new NotFound(Messages.OfferNotFound);
 
         var check = await CheckPermissions(user, offer.AgencyId);
         if (!check.Ok)
             return check.ConvertApiResponse();
 
         if (!await CheckDependency(id))
-            return new BadRequest("The offer is in use");
+            return new BadRequest(Messages.OfferInUse);
 
         var package = await _context.Packages.FirstOrDefaultAsync(x => x.SingleOfferId == offer.Id);
 
-        if (package is null) return new BadRequest("The offer is not a single offer");
+        if (package is null) return new BadRequest(Messages.OfferNotSingle);
 
         _context.Set<T>().Remove(offer);
         _context.Packages.Remove(package);
@@ -134,26 +153,52 @@ public class OfferService<T> : IOfferService<T> where T : Offer
         return new ApiResponse();
     }
 
+    // an inactive offer is not sold (nor are the packages that have it) but keeps its reserves
+    public async Task<ApiResponse> SetActive(Guid id, bool isActive, UserBasic user)
+    {
+        var offer = await _context.Set<T>().FindAsync(id);
+        if (offer is null)
+            return new NotFound(Messages.OfferNotFound);
+
+        var check = await CheckPermissions(user, offer.AgencyId);
+        if (!check.Ok)
+            return check.ConvertApiResponse();
+
+        if (offer.IsActive == isActive) return new ApiResponse();
+
+        offer.IsActive = isActive;
+        _audit.Record(user, AuditActions.Activation(typeof(T).Name, isActive), typeof(T).Name, id, offer.AgencyId,
+            new { IsActive = !isActive }, new { IsActive = isActive });
+        await _context.SaveChangesAsync();
+
+        _logger.LogInformation("Offer {OfferId} {State} by user {UserId}", id,
+            isActive ? "activated" : "deactivated", user.Id);
+
+        return new ApiResponse();
+    }
+
     private async Task<ApiResponse<Guid>> CheckPermissions(UserBasic user, Guid? agencyId = null)
     {
         if (!(user.Role == Roles.AdminAgency || user.Role == Roles.ManagerAgency))
-            return new Forbidden<Guid>("You don't have permissions");
+            return new Forbidden<Guid>(Messages.NoPermission);
 
         var fullUser = await _context.UserAgencies.FindAsync(user.Id);
 
-        if (fullUser is null) return new Forbidden<Guid>("You don't have permissions");
+        if (fullUser is null) return new Forbidden<Guid>(Messages.NoPermission);
 
         if (agencyId is not null && fullUser.AgencyId != agencyId)
-            return new Forbidden<Guid>("You don't have permissions");
+            return new Forbidden<Guid>(Messages.NoPermission);
 
         return new ApiResponse<Guid>(fullUser.AgencyId);
     }
 
-
     private static bool CheckValidity(OfferRequest<T> offer)
     {
-        return offer.Availability >= 0 && offer.Price >= 0 && offer.StartDate <= offer.EndDate &&
-               Helpers.ValidDate(offer.StartDate);
+        var dates = offer.StartDate is null
+            ? offer.EndDate is null && (offer.SaleUntil is null || Helpers.ValidDate(offer.SaleUntil.Value))
+            : offer.EndDate >= offer.StartDate && offer.SaleUntil is null && Helpers.ValidDate(offer.StartDate.Value);
+
+        return offer.Availability >= 0 && offer.Price >= 0 && dates;
     }
 
     // an offer cannot change while it is in a package (other than its own) or reserved
@@ -181,7 +226,7 @@ public class OfferService<T> : IOfferService<T> where T : Offer
         {
             var facility = await _context.Facilities.FindAsync(item);
             if (facility is null)
-                return new BadRequest<T>("Not found facility");
+                return new BadRequest<T>(Messages.FacilityNotFound);
 
             hotel = hotel || facility.Type == FacilityType.Hotel;
             excursion = excursion || facility.Type == FacilityType.Excursion;
@@ -191,11 +236,11 @@ public class OfferService<T> : IOfferService<T> where T : Offer
         }
 
         if (hotel && entity is not HotelOffer)
-            return new BadRequest<T>("The offer is not a hotel offer");
+            return new BadRequest<T>(Messages.OfferNotHotel);
         if (excursion && entity is not ExcursionOffer)
-            return new BadRequest<T>("The offer is not a excursion offer");
+            return new BadRequest<T>(Messages.OfferNotExcursion);
         if (flight && entity is not FlightOffer)
-            return new BadRequest<T>("The offer is not a flight offer");
+            return new BadRequest<T>(Messages.OfferNotFlight);
 
         return new ApiResponse<T>(entity);
     }
