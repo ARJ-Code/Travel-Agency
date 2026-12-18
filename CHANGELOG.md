@@ -6,6 +6,8 @@ follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [3.0.0] - 2026-12-17
+
 ### Added
 
 - Agency managers and admins can republish dated offers with `POST /HotelOffer/{id}/republish`
