@@ -26,6 +26,8 @@ services:
       dockerfile: TravelAgency.Seed/Dockerfile
     environment:
       <<: *database
+      # the demo data of the dashboards (README): SEED_DEMO=false docker compose up skips it
+      Seed__Demo: ${SEED_DEMO:-true}
     depends_on:
       db:
         condition: service_healthy

@@ -39,6 +39,13 @@ follows [Semantic Versioning](https://semver.org/).
   request, up to `Export:MaxRows` rows (50 000; over it 400). Exports of users and reserves go to the
   audit log (`ListExported`). CORS exposes `Content-Disposition`.
 
+- Demo data (#21): `TravelAgency.Seed --demo` (or `Seed__Demo=true`; `make seed-demo`, and by
+  default in `docker compose up`, `SEED_DEMO=false` to skip it) loads seven agencies in every state
+  with their users, tourists with saved travelers, open offers and monthly republished editions over
+  the last 12 months and the next 3, and a year of counter and online sales with cancellations,
+  refunds, fees, commissions and monthly settlements. Deterministic and idempotent; every demo user
+  logs in with `demo1234` (see the README). The seed exits with code 1 when it fails.
+
 - Countries of ISO 3166-1 as a read-only catalog (249, from Unicode CLDR,
   seeded by the migrations): `GET /Country` (OData, every country in one page,
   up to `$top=300`) and `GET /Country/{code}`, each with `code` (alpha-2),

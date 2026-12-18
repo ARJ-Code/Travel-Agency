@@ -28,6 +28,10 @@ build:
 seed:
 	dotnet run --project TravelAgency.Seed/TravelAgency.Seed.csproj
 	
+.PHONY: seed-demo
+seed-demo:
+	dotnet run --project TravelAgency.Seed/TravelAgency.Seed.csproj -- --demo
+
 .PHONY: client
 client:
 	cd Travel-Agency-Client && yarn start
